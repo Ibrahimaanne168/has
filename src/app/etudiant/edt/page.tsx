@@ -19,6 +19,7 @@ import {
   getStoredSeancesEDT,
   getStoredEDTs,
   syncSeancesWithServer,
+  DEFAULT_SEANCES_EDT,
 } from "@/lib/academicStorage";
 import { SeanceEDT, JourSemaine, EmploiDuTemps } from "@/lib/types";
 import { downloadOrOpenDocument } from "@/lib/fileDownload";
@@ -75,14 +76,36 @@ export default function EtudiantEDTPage() {
   const [edts, setEdts] = useState<EmploiDuTemps[]>([]);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
-  // Niveau et filière de l'étudiant
-  const detectedNiveau = (user.classe?.niveau || (user.classe?.code?.toUpperCase().includes("NB") ? "NB" : user.classe?.code?.startsWith("L2") ? "L2" : "L1")) as "L1" | "L2" | "NB";
-  const [selectedNiveau, setSelectedNiveau] = useState<"L1" | "L2" | "NB">(detectedNiveau);
+  // Détection robuste du niveau (classe, metadata ou profil stocké)
+  const detectedNiveau = useMemo(() => {
+    const rawCode = (user.classe?.code || "").toUpperCase();
+    const rawNiv = (user.classe?.niveau || "").toUpperCase();
+    if (rawCode.includes("NB") || rawNiv === "NB") return "NB";
+    if (rawCode.startsWith("L2") || rawNiv === "L2") return "L2";
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem("has_current_student_profile_v2");
+        if (stored) {
+          const p = JSON.parse(stored);
+          const c = (p.classe?.code || "").toUpperCase();
+          const n = (p.classe?.niveau || "").toUpperCase();
+          if (c.includes("NB") || n === "NB") return "NB";
+          if (c.startsWith("L2") || n === "L2") return "L2";
+        }
+      } catch {}
+    }
+    return "L1";
+  }, [user]);
 
-  // Mettre à jour si le profil utilisateur change
+  const [selectedNiveau, setSelectedNiveau] = useState<"L1" | "L2" | "NB">(detectedNiveau);
+  const [hasUserSwitchedTab, setHasUserSwitchedTab] = useState(false);
+
+  // Mettre à jour automatiquement si le profil utilisateur change, sauf si l'utilisateur a cliqué manuellement
   useEffect(() => {
-    setSelectedNiveau(detectedNiveau);
-  }, [detectedNiveau]);
+    if (!hasUserSwitchedTab) {
+      setSelectedNiveau(detectedNiveau);
+    }
+  }, [detectedNiveau, hasUserSwitchedTab]);
 
   const activeNiveau = selectedNiveau;
   const userNiveau = activeNiveau;
@@ -92,7 +115,8 @@ export default function EtudiantEDTPage() {
   const [filterMode, setFilterMode] = useState<string>("MINE");
 
   const reload = () => {
-    setSeances(getStoredSeancesEDT());
+    const stored = getStoredSeancesEDT();
+    setSeances(stored);
     setEdts(getStoredEDTs());
   };
 
@@ -102,7 +126,14 @@ export default function EtudiantEDTPage() {
     syncSeancesWithServer()
       .then((synced) => {
         if (synced && Array.isArray(synced) && synced.length > 0) {
-          setSeances(synced);
+          // Fusionner avec DEFAULT_SEANCES_EDT pour garantir qu'aucune séance NB ne soit perdue
+          const map = new Map<string, SeanceEDT>();
+          synced.forEach((s: SeanceEDT) => map.set(s.id, s));
+          DEFAULT_SEANCES_EDT.forEach((s: SeanceEDT) => {
+            if (!map.has(s.id)) map.set(s.id, s);
+          });
+          const merged = Array.from(map.values());
+          setSeances(merged);
         } else {
           reload();
         }
@@ -115,21 +146,35 @@ export default function EtudiantEDTPage() {
 
   // Séances strictement réservées à la promotion active (NB, L1 ou L2)
   const promoSeances = useMemo(() => {
-    return seances.filter((s) => (s.niveau || "L1") === activeNiveau);
+    const list = seances.filter((s: SeanceEDT) => (s.niveau || "L1") === activeNiveau);
+    // Si la liste est vide mais qu'on est sur NB, injecter par défaut les séances NB
+    if (list.length === 0 && activeNiveau === "NB") {
+      return DEFAULT_SEANCES_EDT.filter((s: SeanceEDT) => s.niveau === "NB");
+    }
+    return list;
   }, [seances, activeNiveau]);
 
   // Séances affichées selon le filtre choisi
   const displayedSeances = useMemo(() => {
     let list = promoSeances;
+    // Si c'est la promotion Nouveaux Bacheliers et que "MINE" est sélectionné,
+    // n'exclure que le cours réservé strictement à une autre filière (ex: Eco réservé MIASS ou Electricité hors MIASS)
     if (filterMode === "MINE") {
-      list = list.filter((s) => {
+      list = list.filter((s: SeanceEDT) => {
         if (!s.filieres || s.filieres.length === 0 || s.filieres.length >= 3) return true; // tronc commun
+        // Pour les NB : les cours communs aux 3 filières ou contenant la filière de l'étudiant
         return s.filieres.includes(userFiliere);
       });
     } else if (filterMode === "TRONC_COMMUN") {
-      list = list.filter((s) => !s.filieres || s.filieres.length === 0 || s.filieres.length >= 3);
+      list = list.filter((s: SeanceEDT) => !s.filieres || s.filieres.length === 0 || s.filieres.length >= 3);
     } else if (filterMode !== "ALL") {
-      list = list.filter((s) => s.filieres && s.filieres.includes(filterMode as any));
+      list = list.filter((s: SeanceEDT) => s.filieres && s.filieres.includes(filterMode as any));
+    }
+
+    // Sécurité absolue : si le filtre "MINE" aboutit à 0 cours pour la promotion NB,
+    // afficher l'ensemble des cours NB pour que l'étudiant voie son emploi du temps immédiatement !
+    if (list.length === 0 && activeNiveau === "NB") {
+      list = promoSeances;
     }
 
     return [...list].sort((a, b) => {
@@ -138,7 +183,7 @@ export default function EtudiantEDTPage() {
       if (idxA !== idxB) return idxA - idxB;
       return a.heure_debut.localeCompare(b.heure_debut);
     });
-  }, [promoSeances, filterMode, userFiliere]);
+  }, [promoSeances, filterMode, userFiliere, activeNiveau]);
 
   const handleCopyMeet = (url: string) => {
     navigator?.clipboard?.writeText(url);
@@ -213,7 +258,10 @@ export default function EtudiantEDTPage() {
             <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-[#151D27] p-1 border border-slate-200/80 dark:border-[#263241]">
               <button
                 type="button"
-                onClick={() => setSelectedNiveau("NB")}
+                onClick={() => {
+                  setSelectedNiveau("NB");
+                  setHasUserSwitchedTab(true);
+                }}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                   selectedNiveau === "NB"
                     ? "bg-[#e0521c] text-white shadow-xs"
@@ -224,7 +272,10 @@ export default function EtudiantEDTPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setSelectedNiveau("L1")}
+                onClick={() => {
+                  setSelectedNiveau("L1");
+                  setHasUserSwitchedTab(true);
+                }}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                   selectedNiveau === "L1"
                     ? "bg-[#0f2744] text-white shadow-xs"
@@ -235,7 +286,10 @@ export default function EtudiantEDTPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setSelectedNiveau("L2")}
+                onClick={() => {
+                  setSelectedNiveau("L2");
+                  setHasUserSwitchedTab(true);
+                }}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                   selectedNiveau === "L2"
                     ? "bg-[#0f2744] text-white shadow-xs"
