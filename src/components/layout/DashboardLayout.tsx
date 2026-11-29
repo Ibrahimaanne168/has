@@ -35,6 +35,7 @@ import { DriveRecordingsModal, GoogleDriveIcon } from "@/components/cours/DriveR
 import { DRIVE_RECORDINGS } from "@/lib/driveLinks";
 import { UserRole } from "@/lib/types";
 import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
+import { SessionTimer } from "@/components/cours/SessionTimer";
 
 interface NavItem {
   label: string;
@@ -98,6 +99,9 @@ export function DashboardLayout({
     return "L1";
   }, [userNiveau]);
 
+  // Niveau effectif pour le SessionTimer (NB, L1 ou L2)
+  const timerNiveau: "NB" | "L1" | "L2" = isNB ? "NB" : studentNiveau;
+
   const studentDrive = DRIVE_RECORDINGS[studentNiveau];
 
   // Navigation par rôle (interface simplifiée et épurée pour les Nouveaux Bacheliers)
@@ -105,6 +109,7 @@ export function DashboardLayout({
     ? [
         { label: "Vue d'ensemble", href: "/etudiant", icon: <LayoutDashboard className="w-5 h-5" /> },
         { label: "Emploi du temps (Fixe)", href: "/etudiant/edt", icon: <Calendar className="w-5 h-5" />, badge: "Important" },
+        { label: "Corps Professoral", href: "/etudiant/professeurs", icon: <Users className="w-5 h-5" />, badge: "Équipe" },
         { label: "Cours & Supports", href: "/etudiant/cours", icon: <BookOpen className="w-5 h-5" /> },
         { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-5 h-5" /> },
         { label: "Chat Nouveaux Bacheliers", href: "/etudiant/chat", icon: <MessagesSquare className="w-5 h-5" />, badge: "En direct" },
@@ -285,7 +290,9 @@ export function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F14] text-slate-900 dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
-      <NouveauxBacheliersTimer variant="banner" />
+      {/* Timer de session par niveau (uniquement pour les espaces connectés — étudiant et prof) */}
+      {role === "etudiant" && <SessionTimer niveau={timerNiveau} variant="banner" />}
+      {role === "professeur" && <SessionTimer niveau="L1" variant="banner" />}
       <NotificationBanner />
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#263241] transition-colors">
         <div className="px-4 sm:px-6 lg:px-8">

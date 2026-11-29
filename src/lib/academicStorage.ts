@@ -1345,7 +1345,7 @@ export async function clearAllMeetLinks(adminEmail?: string): Promise<void> {
 // Purge automatique pour réinitialiser le cache EDT obsolète sur tous les navigateurs étudiants & profs
 if (typeof window !== "undefined") {
   try {
-    const PURGE_FLAG = "has_edt_sync_v8_nb_fixed";
+    const PURGE_FLAG = "has_edt_sync_v9_nb_guaranteed";
     if (!localStorage.getItem(PURGE_FLAG)) {
       localStorage.setItem(PURGE_FLAG, "true");
       localStorage.removeItem(STORAGE_KEYS.MEET_LINKS);

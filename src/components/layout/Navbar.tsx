@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { useLanguage } from "@/context/LanguageContext";
-import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -24,8 +23,6 @@ export function Navbar() {
 
   return (
     <>
-      {/* Bandeau compte à rebours Nouveaux Bacheliers (devient rouge 5 jours avant la fin) */}
-      <NouveauxBacheliersTimer variant="banner" />
 
       <header
         className={`sticky top-0 z-40 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md transition-all duration-200 ${

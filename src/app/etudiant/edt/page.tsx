@@ -75,8 +75,17 @@ export default function EtudiantEDTPage() {
   const [edts, setEdts] = useState<EmploiDuTemps[]>([]);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
-  // Niveau et filière de l'étudiant (strictement cloisonné : NB, L1 ou L2)
-  const userNiveau = (user.classe?.niveau || (user.classe?.code?.toUpperCase().includes("NB") ? "NB" : user.classe?.code?.startsWith("L2") ? "L2" : "L1")) as "L1" | "L2" | "NB";
+  // Niveau et filière de l'étudiant
+  const detectedNiveau = (user.classe?.niveau || (user.classe?.code?.toUpperCase().includes("NB") ? "NB" : user.classe?.code?.startsWith("L2") ? "L2" : "L1")) as "L1" | "L2" | "NB";
+  const [selectedNiveau, setSelectedNiveau] = useState<"L1" | "L2" | "NB">(detectedNiveau);
+
+  // Mettre à jour si le profil utilisateur change
+  useEffect(() => {
+    setSelectedNiveau(detectedNiveau);
+  }, [detectedNiveau]);
+
+  const activeNiveau = selectedNiveau;
+  const userNiveau = activeNiveau;
   const userFiliere = (user.filiere?.code || (user.classe?.code?.includes("MPI") ? "MPI" : user.classe?.code?.includes("SML") ? "SML" : "MIASS")) as "MPI" | "SML" | "MIASS";
 
   // Filtre d'affichage : "MINE" (ses cours), "ALL" (tous les cours de sa promotion), ou par filière
@@ -104,10 +113,10 @@ export default function EtudiantEDTPage() {
     return () => window.removeEventListener("has_academic_storage_updated", reload);
   }, []);
 
-  // Séances strictement réservées à la promotion de l'étudiant (NB, L1 ou L2)
+  // Séances strictement réservées à la promotion active (NB, L1 ou L2)
   const promoSeances = useMemo(() => {
-    return seances.filter((s) => (s.niveau || "L1") === userNiveau);
-  }, [seances, userNiveau]);
+    return seances.filter((s) => (s.niveau || "L1") === activeNiveau);
+  }, [seances, activeNiveau]);
 
   // Séances affichées selon le filtre choisi
   const displayedSeances = useMemo(() => {
@@ -137,11 +146,11 @@ export default function EtudiantEDTPage() {
     setTimeout(() => setCopiedLink(null), 2500);
   };
 
-  const currentEDT = edts.find((e) => e.classe?.niveau === userNiveau);
+  const currentEDT = edts.find((e) => e.classe?.niveau === activeNiveau);
 
-  const promotionLabel = userNiveau === "NB"
+  const promotionLabel = activeNiveau === "NB"
     ? "Nouveaux Bacheliers"
-    : userNiveau === "L2"
+    : activeNiveau === "L2"
     ? "Licence 2"
     : "Licence 1";
 
@@ -198,12 +207,48 @@ export default function EtudiantEDTPage() {
 
         {/* Barre de filtre par filière pour l'étudiant */}
         <div className="flex items-center justify-between gap-3 p-3 bg-white dark:bg-[#111821] rounded-2xl border border-slate-200/90 dark:border-[#263241] shadow-xs flex-wrap">
+          {/* Sélecteur de promotion / niveau */}
           <div className="flex items-center gap-1.5">
-            <Filter className="w-4 h-4 text-slate-400" />
-            <span className="text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">Filtrer les cours :</span>
+            <span className="text-xs font-bold text-slate-500 dark:text-[#AAB4C0]">Promotion :</span>
+            <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-[#151D27] p-1 border border-slate-200/80 dark:border-[#263241]">
+              <button
+                type="button"
+                onClick={() => setSelectedNiveau("NB")}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  selectedNiveau === "NB"
+                    ? "bg-[#e0521c] text-white shadow-xs"
+                    : "text-slate-600 dark:text-[#AAB4C0] hover:text-[#e0521c]"
+                }`}
+              >
+                Nouveaux Bacheliers (NB)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedNiveau("L1")}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  selectedNiveau === "L1"
+                    ? "bg-[#0f2744] text-white shadow-xs"
+                    : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
+                }`}
+              >
+                Licence 1
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedNiveau("L2")}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  selectedNiveau === "L2"
+                    ? "bg-[#0f2744] text-white shadow-xs"
+                    : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
+                }`}
+              >
+                Licence 2
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
+            <Filter className="w-4 h-4 text-slate-400" />
             <button
               onClick={() => setFilterMode("MINE")}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -212,7 +257,7 @@ export default function EtudiantEDTPage() {
                   : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
               }`}
             >
-              Mes cours ({userFiliere} {userNiveau === "NB" ? "" : "& Tronc Commun"})
+              Mes cours ({userFiliere})
             </button>
             <button
               onClick={() => setFilterMode("ALL")}
