@@ -87,9 +87,35 @@ export default function AdminInscriptionsPage() {
     setActionLoading(studentId);
     setNotification(null);
 
+    // Mise à jour optimiste immédiate :
+    // - En cas de suppression ou si l'action fait sortir l'étudiant de l'onglet actif (ex: accept/reject quand on est sur "pending", accept sur "expired", reject sur "valide"),
+    // l'étudiant disparaît instantanément de la liste affichée sans attendre le re-fetch !
     if (action === "delete") {
       markAccountAsDeleted(studentId, email);
       setCandidates((prev) => prev.filter((c) => c.id !== studentId && (!email || c.email?.toLowerCase() !== email.toLowerCase())));
+      setCounts((prev) => ({ ...prev, total: Math.max(0, prev.total - 1) }));
+    } else if (statusFilter === "pending" && (action === "accept" || action === "reject")) {
+      setCandidates((prev) => prev.filter((c) => c.id !== studentId && (!email || c.email?.toLowerCase() !== email.toLowerCase())));
+      setCounts((prev) => ({
+        ...prev,
+        pending: Math.max(0, prev.pending - 1),
+        validated: action === "accept" ? prev.validated + 1 : prev.validated,
+        rejected: action === "reject" ? prev.rejected + 1 : prev.rejected,
+      }));
+    } else if (statusFilter === "expired" && (action === "renew_payment" || action === "accept")) {
+      setCandidates((prev) => prev.filter((c) => c.id !== studentId && (!email || c.email?.toLowerCase() !== email.toLowerCase())));
+      setCounts((prev) => ({
+        ...prev,
+        expired: Math.max(0, prev.expired - 1),
+        validated: prev.validated + 1,
+      }));
+    } else if (statusFilter === "valide" && action === "reject") {
+      setCandidates((prev) => prev.filter((c) => c.id !== studentId && (!email || c.email?.toLowerCase() !== email.toLowerCase())));
+      setCounts((prev) => ({
+        ...prev,
+        validated: Math.max(0, prev.validated - 1),
+        rejected: prev.rejected + 1,
+      }));
     }
 
     try {
@@ -110,12 +136,14 @@ export default function AdminInscriptionsPage() {
           type: "error",
           message: data.error || "Une erreur est survenue lors de l'exécution de l'action.",
         });
+        loadCandidates();
       }
     } catch {
       setNotification({
         type: "error",
         message: "Erreur réseau lors de la communication avec le serveur.",
       });
+      loadCandidates();
     } finally {
       setActionLoading(null);
     }
