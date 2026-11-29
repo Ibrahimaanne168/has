@@ -418,13 +418,25 @@ export default function AdminEtudiantsPage() {
   };
 
   // Supprimer un étudiant
-  const handleDeleteStudent = (id: string, email: string) => {
+  const handleDeleteStudent = async (id: string, email: string) => {
     deleteStudent(id, email);
     setStudents((prev) => prev.filter((s) => s.id !== id && s.email.toLowerCase() !== email.toLowerCase()));
     setDeleteConfirmId(null);
+
+    // Supprimer également définitivement dans Supabase Auth et PostgreSQL pour libérer l'email
+    try {
+      await fetch("/api/admin/validation-inscriptions", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId: id, email }),
+      });
+    } catch (err) {
+      console.warn("[DELETE-STUDENT-API-WARN]", err);
+    }
+
     setNotification({
       type: "success",
-      message: "L'étudiant a été retiré de la liste avec succès.",
+      message: "L'étudiant a été retiré avec succès et son adresse email a été libérée.",
     });
     setTimeout(() => setNotification(null), 4000);
   };

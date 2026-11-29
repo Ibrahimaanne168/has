@@ -50,7 +50,7 @@ const ENSEIGNANTS_PRESETS = [
 const CATALOGUE_MATIERES: Record<
   string,
   {
-    niveau: "L1" | "L2" | "TOUS";
+    niveau: "L1" | "L2" | "NB" | "TOUS";
     filieres: ("MPI" | "SML" | "MIASS")[];
     professeurDefaut: string;
   }
@@ -60,6 +60,28 @@ const CATALOGUE_MATIERES: Record<
     filieres: ["MPI", "SML", "MIASS"],
     professeurDefaut: "Administration HAS",
   },
+  // --- NOUVEAUX BACHELIERS (NB) ---
+  "Algorithme et programmation": {
+    niveau: "NB",
+    filieres: ["MPI", "SML", "MIASS"],
+    professeurDefaut: "Ibrahima Anne",
+  },
+  "Analyse 1 (NB)": {
+    niveau: "NB",
+    filieres: ["MPI", "SML", "MIASS"],
+    professeurDefaut: "Pape Ibrahima Samb",
+  },
+  "Electricité (NB)": {
+    niveau: "NB",
+    filieres: ["MPI", "SML"],
+    professeurDefaut: "Ndiogou Ndiaye",
+  },
+  "Economie (NB)": {
+    niveau: "NB",
+    filieres: ["MIASS"],
+    professeurDefaut: "Jean Pierre Ndong (JP)",
+  },
+
   // --- LICENCE 1 ---
   "Analyse 1": {
     niveau: "L1",
@@ -263,7 +285,7 @@ function getFiliereBadgeInfo(filieres?: ("MPI" | "SML" | "MIASS")[]) {
   };
 }
 
-function loadPromoSlots(niveau: "L1" | "L2"): string[] {
+function loadPromoSlots(niveau: "L1" | "L2" | "NB"): string[] {
   if (typeof window === "undefined") return DEFAULT_SLOTS;
   try {
     const raw = localStorage.getItem(`has_edt_slots_${niveau}`);
@@ -283,7 +305,7 @@ function loadPromoSlots(niveau: "L1" | "L2"): string[] {
   return DEFAULT_SLOTS;
 }
 
-function savePromoSlots(niveau: "L1" | "L2", slots: string[]) {
+function savePromoSlots(niveau: "L1" | "L2" | "NB", slots: string[]) {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(`has_edt_slots_${niveau}`, JSON.stringify(slots));
@@ -307,19 +329,20 @@ export default function AdminEDTPage() {
     return getStoredMatieres();
   });
 
-  // Promotion sélectionnée : L1 ou L2 (un seul EDT par promo)
-  const [activeNiveau, setActiveNiveau] = useState<"L1" | "L2">("L2");
+  // Promotion sélectionnée : NB, L1 ou L2
+  const [activeNiveau, setActiveNiveau] = useState<"L1" | "L2" | "NB">("NB");
   // Filtre filière interne
   const [filiereFilter, setFiliereFilter] = useState<string>("ALL");
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
   // Lignes / tranches horaires par promotion
-  const [slotsMap, setSlotsMap] = useState<Record<"L1" | "L2", string[]>>(() => {
-    if (typeof window === "undefined") return { L1: DEFAULT_SLOTS, L2: DEFAULT_SLOTS };
+  const [slotsMap, setSlotsMap] = useState<Record<"L1" | "L2" | "NB", string[]>>(() => {
+    if (typeof window === "undefined") return { L1: DEFAULT_SLOTS, L2: DEFAULT_SLOTS, NB: DEFAULT_SLOTS };
     return {
       L1: loadPromoSlots("L1"),
       L2: loadPromoSlots("L2"),
+      NB: loadPromoSlots("NB"),
     };
   });
 
@@ -354,6 +377,7 @@ export default function AdminEDTPage() {
     setSlotsMap({
       L1: loadPromoSlots("L1"),
       L2: loadPromoSlots("L2"),
+      NB: loadPromoSlots("NB"),
     });
   }, []);
 
@@ -383,20 +407,20 @@ export default function AdminEDTPage() {
     return Array.from(new Set([...ENSEIGNANTS_PRESETS, ...fromProfs]));
   }, [profs]);
 
-  // Matières disponibles pour la promotion active (L1 ou L2)
+  // Matières disponibles pour la promotion active (NB, L1 ou L2)
   const matieresForCurrentLevel = useMemo(() => {
     const fromCatalogue = Object.entries(CATALOGUE_MATIERES)
       .filter(([, info]) => info.niveau === activeNiveau || (info.niveau as string) === "TOUS")
       .map(([name]) => name);
 
     const fromStorage = matieresList
-      .filter((m) => (m.niveau || (m.classes?.some((c) => c.startsWith("L2")) ? "L2" : "L1")) === activeNiveau)
+      .filter((m) => (m.niveau || (m.classes?.some((c) => c.toUpperCase().includes("NB")) ? "NB" : m.classes?.some((c) => c.startsWith("L2")) ? "L2" : "L1")) === activeNiveau)
       .map((m) => m.name);
 
     return Array.from(new Set([...fromCatalogue, ...fromStorage]));
   }, [activeNiveau, matieresList]);
 
-  // Séances de la promotion active (L1 ou L2)
+  // Séances de la promotion active (NB, L1 ou L2)
   const promoSeances = useMemo(() => {
     return seances.filter((s) => (s.niveau || "L1") === activeNiveau);
   }, [seances, activeNiveau]);
@@ -435,6 +459,7 @@ export default function AdminEDTPage() {
   }, [slotsMap, activeNiveau, promoSeances]);
 
   // Compteurs
+  const countNB = useMemo(() => seances.filter((s) => s.niveau === "NB").length, [seances]);
   const countL1 = useMemo(() => seances.filter((s) => (s.niveau || "L1") === "L1").length, [seances]);
   const countL2 = useMemo(() => seances.filter((s) => s.niveau === "L2").length, [seances]);
 
@@ -519,7 +544,7 @@ export default function AdminEDTPage() {
     setFormMeetUrl("");
 
     // Choix d'une première matière par défaut selon le niveau
-    const defaultMatiere = activeNiveau === "L2" ? "Analyse 4" : "Analyse 2";
+    const defaultMatiere = activeNiveau === "NB" ? "Algorithme et programmation" : activeNiveau === "L2" ? "Analyse 4" : "Analyse 2";
     handleSelectMatiere(defaultMatiere);
     setModalOpen(true);
   };
@@ -541,8 +566,9 @@ export default function AdminEDTPage() {
     const newSlotsMap = { ...slotsMap, [activeNiveau]: next };
     setSlotsMap(newSlotsMap);
     savePromoSlots(activeNiveau, next);
-    pushSeancesToServer(seances, "direction@halil-academie.com", newSlotsMap);
-    flash(`✓ Ligne horaire « ${slotStr} » ajoutée à l'EDT Licence ${activeNiveau === "L2" ? "2" : "1"}`);
+    pushSeancesToServer(seances, "direction@halil-academie.com", newSlotsMap as any);
+    const promoNom = activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`;
+    flash(`✓ Ligne horaire « ${slotStr} » ajoutée à l'EDT ${promoNom}`);
     setAddLineModalOpen(false);
   };
 
@@ -552,8 +578,9 @@ export default function AdminEDTPage() {
       (s) => `${s.heure_debut}–${s.heure_fin}` === slotStr
     );
     if (inSlot.length > 0) {
+      const promoNom = activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`;
       const ok = confirm(
-        `Attention : la ligne « ${slotStr} » contient ${inSlot.length} cours pour la Licence ${activeNiveau === "L2" ? "2" : "1"}.\n\nVoulez-vous supprimer cette ligne ET supprimer tous les cours qui s'y trouvent ?`
+        `Attention : la ligne « ${slotStr} » contient ${inSlot.length} cours pour la promotion ${promoNom}.\n\nVoulez-vous supprimer cette ligne ET supprimer tous les cours qui s'y trouvent ?`
       );
       if (!ok) return;
       inSlot.forEach((s) => {
@@ -894,12 +921,15 @@ export default function AdminEDTPage() {
           </div>
         )}
 
-        {/* ── SÉLECTION DES PROMOTIONS (L1 vs L2) & FILTRES ─────────── */}
+        {/* ── SÉLECTION DES PROMOTIONS (NB vs L1 vs L2) & FILTRES ─────────── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-2 bg-slate-100/90 dark:bg-[#151D27] rounded-2xl border border-slate-200 dark:border-[#263241]">
-          <div className="flex gap-2">
-            {(["L1", "L2"] as const).map((niv) => {
+          <div className="flex gap-2 flex-wrap">
+            {[
+              { id: "NB" as const, label: "Nouveaux Bacheliers (NB)", count: countNB },
+              { id: "L1" as const, label: "Licence 1 (L1)", count: countL1 },
+              { id: "L2" as const, label: "Licence 2 (L2)", count: countL2 },
+            ].map(({ id: niv, label, count }) => {
               const isActive = activeNiveau === niv;
-              const count = niv === "L1" ? countL1 : countL2;
               return (
                 <button
                   key={niv}
@@ -911,7 +941,7 @@ export default function AdminEDTPage() {
                       : "bg-white dark:bg-[#111821] text-slate-700 dark:text-[#AAB4C0] hover:text-slate-900 border border-slate-200/60 dark:border-[#263241]"
                   }`}
                 >
-                  <span>Licence {niv === "L1" ? "1 (L1)" : "2 (L2)"}</span>
+                  <span>{label}</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                     isActive ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-[#263241] text-slate-600 dark:text-[#AAB4C0]"
                   }`}>
@@ -971,10 +1001,10 @@ export default function AdminEDTPage() {
             <div>
               <h2 className="font-serif text-base font-bold text-[#0f2744] dark:text-[#F5F7FA] flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#e0521c]" />
-                Grille Tableau — Licence {activeNiveau === "L2" ? "2" : "1"} (Lundi au Dimanche)
+                Grille Tableau — {activeNiveau === "NB" ? "Nouveaux Bacheliers (NB)" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`} (Lundi au Dimanche)
               </h2>
               <p className="text-xs text-slate-400 dark:text-[#AAB4C0] mt-0.5">
-                Cliquez sur un cours pour le modifier, ou sur une case vide pour y ajouter un cours directement en Licence {activeNiveau === "L2" ? "2" : "1"}.
+                Cliquez sur un cours pour le modifier, ou sur une case vide pour y ajouter un cours directement ({activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`}).
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -1210,7 +1240,7 @@ export default function AdminEDTPage() {
           {/* Pied de grille : Bouton d'ajout de ligne */}
           <div className="p-3.5 bg-slate-50/80 dark:bg-[#151D27]/80 border-t border-slate-100 dark:border-[#263241] flex items-center justify-between">
             <span className="text-xs text-slate-500 dark:text-[#AAB4C0]">
-              {distinctSlots.length} lignes d&apos;horaires configurées pour Licence {activeNiveau === "L2" ? "2" : "1"}
+              {distinctSlots.length} lignes d&apos;horaires configurées pour {activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`}
             </span>
             <button
               type="button"
@@ -1228,7 +1258,7 @@ export default function AdminEDTPage() {
           <div className="p-4 border-b border-slate-100 dark:border-[#263241] flex items-center justify-between">
             <h2 className="font-serif text-base font-bold text-[#0f2744] dark:text-[#F5F7FA] flex items-center gap-2">
               <TableIcon className="w-4 h-4 text-[#e0521c]" />
-              Tableau des Cours — Licence {activeNiveau === "L2" ? "2" : "1"} ({filteredSeances.length} séance{filteredSeances.length !== 1 ? "s" : ""})
+              Tableau des Cours — {activeNiveau === "NB" ? "Nouveaux Bacheliers (NB)" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`} ({filteredSeances.length} séance{filteredSeances.length !== 1 ? "s" : ""})
             </h2>
             <span className="text-xs text-slate-400 dark:text-[#687585]">
               Filières différenciées (MPI, SML, MIASS) — Cliquez sur une ligne pour la modifier
@@ -1509,7 +1539,7 @@ export default function AdminEDTPage() {
                     Ajouter une ligne d&apos;horaires
                   </h3>
                   <p className="text-xs text-slate-400 dark:text-[#AAB4C0] mt-0.5">
-                    Grille Licence {activeNiveau === "L2" ? "2" : "1"}
+                    Grille {activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`}
                   </p>
                 </div>
                 <button
@@ -1605,7 +1635,7 @@ export default function AdminEDTPage() {
                   </h3>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-[#0f2744] dark:bg-[#e0521c] text-white">
-                      Licence {activeNiveau === "L2" ? "2 (L2)" : "1 (L1)"}
+                      {activeNiveau === "NB" ? "Nouveaux Bacheliers (NB)" : `Licence ${activeNiveau === "L2" ? "2 (L2)" : "1 (L1)"}`}
                     </span>
                     <span className="text-xs text-slate-400">
                       Promotion automatiquement définie
@@ -1627,7 +1657,7 @@ export default function AdminEDTPage() {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
-                      Matière au programme (Licence {activeNiveau === "L2" ? "2" : "1"}) * :
+                      Matière au programme ({activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`}) * :
                     </label>
                     <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
                       ⚡ Règle auto : filières & prof pré-remplis

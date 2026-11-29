@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { useLanguage } from "@/context/LanguageContext";
+import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -22,8 +23,12 @@ export function Navbar() {
   const close = () => setMobileMenuOpen(false);
 
   return (
-    <header
-      className={`sticky top-0 z-40 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md transition-all duration-200 ${
+    <>
+      {/* Bandeau compte à rebours Nouveaux Bacheliers (devient rouge 5 jours avant la fin) */}
+      <NouveauxBacheliersTimer variant="banner" />
+
+      <header
+        className={`sticky top-0 z-40 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md transition-all duration-200 ${
         scrolled
           ? "shadow-sm border-b border-slate-200/90 dark:border-[#263241]"
           : "border-b border-slate-200/60 dark:border-[#263241]/70"
@@ -194,5 +199,6 @@ export function Navbar() {
         </div>
       )}
     </header>
+    </>
   );
 }

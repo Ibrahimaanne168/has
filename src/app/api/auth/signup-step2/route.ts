@@ -91,26 +91,48 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 2.6 Vérification email : Si l'email appartenait à un compte refusé, on purge l'ancien compte pour libérer l'email
+    // 2.6 Vérification email : Si l'email appartenait à un compte supprimé, inactif ou refusé, on purge l'ancien compte pour libérer l'email
     const existingSameEmailUser = usersList.find(
       (u) => (u.email || "").toLowerCase() === cleanEmail
     );
 
     if (existingSameEmailUser) {
-      const isRefused = existingSameEmailUser.user_metadata?.statut_inscription === "refuse";
-      if (isRefused) {
+      const meta = existingSameEmailUser.user_metadata || {};
+      const isRefused = meta.statut_inscription === "refuse";
+      const isInactive = meta.is_active === false;
+      const isPending = meta.statut_inscription === "en_attente";
+
+      // Vérifier également dans la table profiles
+      let profileDeletedOrInactive = false;
+      try {
+        const { data: prof } = await supabaseAdmin
+          .from("profiles")
+          .select("is_active, statut_inscription")
+          .eq("id", existingSameEmailUser.id)
+          .maybeSingle();
+        if (prof) {
+          if (prof.statut_inscription === "refuse" || prof.is_active === false) {
+            profileDeletedOrInactive = true;
+          }
+        } else {
+          // Aucun profil trouvé en DB => compte résiduel/supprimé
+          profileDeletedOrInactive = true;
+        }
+      } catch {}
+
+      if (isRefused || isInactive || profileDeletedOrInactive) {
         try {
-          // Supprimer l'ancien compte rejeté dans auth.users pour réactiver l'email
+          // Supprimer l'ancien compte dans auth.users pour réactiver l'email
           await supabaseAdmin.auth.admin.deleteUser(existingSameEmailUser.id);
         } catch (delErr) {
-          console.warn("[DELETE-REFUSED-USER-WARN]", delErr);
+          console.warn("[DELETE-OLD-USER-WARN]", delErr);
         }
         try {
           await supabaseAdmin.from("profiles").delete().eq("id", existingSameEmailUser.id);
         } catch {}
       } else {
         return NextResponse.json(
-          { error: "Cette adresse email est déjà associée à un compte valide ou en cours d'examen." },
+          { error: "Cette adresse email est déjà associée à un compte actif. Si vous aviez un compte supprimé, contactez l'administration." },
           { status: 409 }
         );
       }

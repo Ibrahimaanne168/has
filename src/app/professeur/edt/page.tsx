@@ -63,7 +63,7 @@ export default function ProfesseurEDTPage() {
     if (typeof window === "undefined") return [];
     return getStoredSeancesEDT();
   });
-  const [activeNiveau, setActiveNiveau] = useState<"L1" | "L2">("L1");
+  const [activeNiveau, setActiveNiveau] = useState<"L1" | "L2" | "NB">("NB");
   const [viewMode, setViewMode] = useState<"tableau" | "grille">("tableau");
   const [filterScope, setFilterScope] = useState<"ALL" | "MINE">("ALL");
   const [filiereFilter, setFiliereFilter] = useState<string>("ALL");
@@ -150,8 +150,10 @@ export default function ProfesseurEDTPage() {
   };
 
   // Compteurs globaux
+  const countNBTotal = useMemo(() => seances.filter((s) => s.niveau === "NB").length, [seances]);
   const countL1Total = useMemo(() => seances.filter((s) => (s.niveau || "L1") === "L1").length, [seances]);
   const countL2Total = useMemo(() => seances.filter((s) => s.niveau === "L2").length, [seances]);
+  const countMyNB = useMemo(() => seances.filter((s) => s.niveau === "NB" && isMyCourse(s)).length, [seances, isMyCourse]);
   const countMyL1 = useMemo(() => seances.filter((s) => (s.niveau || "L1") === "L1" && isMyCourse(s)).length, [seances, isMyCourse]);
   const countMyL2 = useMemo(() => seances.filter((s) => s.niveau === "L2" && isMyCourse(s)).length, [seances, isMyCourse]);
 
@@ -214,10 +216,25 @@ export default function ProfesseurEDTPage() {
           </div>
         </div>
 
-        {/* Sélection de la promotion (L1 ou L2) & Filtres */}
+        {/* Sélection de la promotion (NB, L1 ou L2) & Filtres */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 bg-white dark:bg-[#111821] rounded-2xl border border-slate-200/90 dark:border-[#263241] shadow-xs flex-wrap">
-          {/* Onglets L1 / L2 */}
-          <div className="flex gap-2 p-1 bg-slate-100/90 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] rounded-xl">
+          {/* Onglets NB / L1 / L2 */}
+          <div className="flex gap-2 p-1 bg-slate-100/90 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] rounded-xl flex-wrap">
+            <button
+              onClick={() => setActiveNiveau("NB")}
+              className={`px-4 py-2 rounded-lg text-xs font-black transition-all flex items-center gap-2 cursor-pointer ${
+                activeNiveau === "NB"
+                  ? "bg-[#0f2744] dark:bg-[#e0521c] text-white shadow-sm"
+                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
+              }`}
+            >
+              Nouveaux Bacheliers (NB)
+              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                activeNiveau === "NB" ? "bg-white/20 text-white" : "bg-slate-200 dark:bg-[#263241] text-slate-600 dark:text-[#AAB4C0]"
+              }`}>
+                {countNBTotal} cours
+              </span>
+            </button>
             <button
               onClick={() => setActiveNiveau("L1")}
               className={`px-4 py-2 rounded-lg text-xs font-black transition-all flex items-center gap-2 cursor-pointer ${
@@ -271,7 +288,7 @@ export default function ProfesseurEDTPage() {
               }`}
             >
               <User className="w-3 h-3" />
-              Mes cours ({activeNiveau === "L1" ? countMyL1 : countMyL2})
+              Mes cours ({activeNiveau === "NB" ? countMyNB : activeNiveau === "L1" ? countMyL1 : countMyL2})
             </button>
 
             {/* Filtres par filière */}
@@ -301,7 +318,7 @@ export default function ProfesseurEDTPage() {
               <div>
                 <h2 className="font-serif text-base font-bold text-[#0f2744] dark:text-[#F5F7FA] flex items-center gap-2">
                   <TableIcon className="w-4 h-4 text-[#e0521c]" />
-                  Emploi du Temps Licence {activeNiveau === "L2" ? "2" : "1"} ({displayedSeances.length} séance{displayedSeances.length !== 1 ? "s" : ""})
+                  Emploi du Temps {activeNiveau === "NB" ? "Nouveaux Bacheliers (NB)" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`} ({displayedSeances.length} séance{displayedSeances.length !== 1 ? "s" : ""})
                 </h2>
                 <p className="text-xs text-slate-400 dark:text-[#687585]">
                   {filterScope === "ALL" ? "Tous les cours officiels de la promotion" : "Vos cours assignés uniquement"} · Filières différenciées (MPI, SML, MIASS)
@@ -614,7 +631,7 @@ export default function ProfesseurEDTPage() {
             {timeSlots.length === 0 ? (
               <div className="bg-white dark:bg-[#111821] rounded-2xl border border-slate-200/90 dark:border-[#263241] shadow-sm p-12 text-center">
                 <Calendar className="w-10 h-10 text-slate-200 dark:text-[#263241] mx-auto mb-3" />
-                <p className="text-sm font-semibold text-slate-500 dark:text-[#AAB4C0]">Aucun cours trouvé pour Licence {activeNiveau === "L2" ? "2" : "1"}</p>
+                <p className="text-sm font-semibold text-slate-500 dark:text-[#AAB4C0]">Aucun cours trouvé pour {activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`}</p>
               </div>
             ) : (
               <div className="overflow-x-auto rounded-2xl border border-slate-200/90 dark:border-[#263241] shadow-sm">

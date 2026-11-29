@@ -34,6 +34,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { DriveRecordingsModal, GoogleDriveIcon } from "@/components/cours/DriveRecordingsModal";
 import { DRIVE_RECORDINGS } from "@/lib/driveLinks";
 import { UserRole } from "@/lib/types";
+import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
 
 interface NavItem {
   label: string;
@@ -284,6 +285,7 @@ export function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F14] text-slate-900 dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
+      <NouveauxBacheliersTimer variant="banner" />
       <NotificationBanner />
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#263241] transition-colors">
         <div className="px-4 sm:px-6 lg:px-8">
