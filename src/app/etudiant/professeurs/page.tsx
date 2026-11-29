@@ -80,7 +80,7 @@ export default function EtudiantProfesseursPage() {
                   Équipe Pédagogique — Nouveaux Bacheliers (Session 2026)
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed">
-                  Voici vos enseignants référents pour la session intensive préparatoire jusqu&apos;au 27 décembre : Prof <strong>Ibrahima Anne</strong> (Algorithme & Programmation), Prof <strong>Pape Ibrahima Samb</strong> (Analyse 1), Prof <strong>Ndiogou Ndiaye</strong> (Électricité), et Prof <strong>Jean Pierre Ndong (JP)</strong> (Économie MIASS).
+                  Voici vos enseignants référents pour la session intensive préparatoire jusqu&apos;au 27 décembre : Prof <strong>Ibrahima Anne</strong> (Algorithme & Programmation), Prof <strong>Pape Ibrahima Samb</strong> (Analyse 1), Prof <strong>Ndiogou Ndiaye</strong> (Électricité), et Prof <strong>Jp</strong> (Économie MIASS).
                 </p>
               </div>
             </div>

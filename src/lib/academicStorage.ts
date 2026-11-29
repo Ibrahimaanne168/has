@@ -1228,7 +1228,7 @@ export const DEFAULT_SEANCES_EDT: SeanceEDT[] = [
     heure_fin: "23:00",
     matiere_nom: "Economie",
     matiere_code: "MAT014",
-    professeur_nom: "Jean Pierre Ndong (JP)",
+    professeur_nom: "Jp",
     professeur_id: "prof-jp-ndong",
     type_seance: "COURS",
     meet_url: null,

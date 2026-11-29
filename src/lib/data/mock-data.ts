@@ -379,7 +379,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
     username: "jp",
     prenom: "Jean Pierre",
     nom: "Ndong",
-    full_name: "Jean Pierre Ndong (JP)",
+    full_name: "Jp",
     role: "professeur",
     phone: "+221 77 000 00 00",
     matricule: "PROF009",
