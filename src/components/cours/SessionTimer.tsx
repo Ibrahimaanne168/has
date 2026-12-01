@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Sparkles, CheckCircle2, Flame, AlertTriangle } from "lucide-react";
 
 interface TimeLeft {
@@ -70,7 +70,7 @@ export function SessionTimer({
   variant = "full",
   className = "",
 }: SessionTimerProps) {
-  const config = getSessionConfig(niveau);
+  const config = useMemo(() => getSessionConfig(niveau), [niveau]);
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
   const [phase, setPhase] = useState<"before_start" | "in_session" | "ended">("in_session");
   const [isAlertRed, setIsAlertRed] = useState(false);

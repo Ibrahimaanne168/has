@@ -71,7 +71,7 @@ function getFiliereBadgeInfo(filieres?: ("MPI" | "SML" | "MIASS")[]) {
 }
 
 export default function EtudiantEDTPage() {
-  const { user } = useCurrentUser();
+  const { user, loading: userLoading } = useCurrentUser();
   const [seances, setSeances] = useState<SeanceEDT[]>([]);
   const [edts, setEdts] = useState<EmploiDuTemps[]>([]);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
@@ -92,20 +92,35 @@ export default function EtudiantEDTPage() {
           if (c.includes("NB") || n === "NB") return "NB";
           if (c.startsWith("L2") || n === "L2") return "L2";
         }
-      } catch {}
+      } catch { }
     }
     return "L1";
   }, [user]);
 
-  const [selectedNiveau, setSelectedNiveau] = useState<"L1" | "L2" | "NB">(detectedNiveau);
+  // Initialiser depuis le cache localStorage immédiatement (évite le flash L1 → NB)
+  const [selectedNiveau, setSelectedNiveau] = useState<"L1" | "L2" | "NB">(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem("has_current_student_profile_v2");
+        if (stored) {
+          const p = JSON.parse(stored);
+          const c = (p.classe?.code || "").toUpperCase();
+          const n = (p.classe?.niveau || "").toUpperCase();
+          if (c.includes("NB") || n === "NB") return "NB";
+          if (c.startsWith("L2") || n === "L2") return "L2";
+        }
+      } catch { }
+    }
+    return "L1";
+  });
   const [hasUserSwitchedTab, setHasUserSwitchedTab] = useState(false);
 
-  // Mettre à jour automatiquement si le profil utilisateur change, sauf si l'utilisateur a cliqué manuellement
+  // Mettre à jour uniquement une fois le profil auth chargé (évite le flash/écrasement transitoire vers L1)
   useEffect(() => {
-    if (!hasUserSwitchedTab) {
+    if (!userLoading && !hasUserSwitchedTab) {
       setSelectedNiveau(detectedNiveau);
     }
-  }, [detectedNiveau, hasUserSwitchedTab]);
+  }, [userLoading, detectedNiveau, hasUserSwitchedTab]);
 
   const activeNiveau = selectedNiveau;
   const userNiveau = activeNiveau;
@@ -196,8 +211,8 @@ export default function EtudiantEDTPage() {
   const promotionLabel = activeNiveau === "NB"
     ? "Nouveaux Bacheliers"
     : activeNiveau === "L2"
-    ? "Licence 2"
-    : "Licence 1";
+      ? "Licence 2"
+      : "Licence 1";
 
   return (
     <DashboardLayout
@@ -262,11 +277,10 @@ export default function EtudiantEDTPage() {
                   setSelectedNiveau("NB");
                   setHasUserSwitchedTab(true);
                 }}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                  selectedNiveau === "NB"
-                    ? "bg-[#e0521c] text-white shadow-xs"
-                    : "text-slate-600 dark:text-[#AAB4C0] hover:text-[#e0521c]"
-                }`}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${selectedNiveau === "NB"
+                  ? "bg-[#e0521c] text-white shadow-xs"
+                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-[#e0521c]"
+                  }`}
               >
                 Nouveaux Bacheliers (NB)
               </button>
@@ -276,11 +290,10 @@ export default function EtudiantEDTPage() {
                   setSelectedNiveau("L1");
                   setHasUserSwitchedTab(true);
                 }}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                  selectedNiveau === "L1"
-                    ? "bg-[#0f2744] text-white shadow-xs"
-                    : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
-                }`}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${selectedNiveau === "L1"
+                  ? "bg-[#0f2744] text-white shadow-xs"
+                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
+                  }`}
               >
                 Licence 1
               </button>
@@ -290,11 +303,10 @@ export default function EtudiantEDTPage() {
                   setSelectedNiveau("L2");
                   setHasUserSwitchedTab(true);
                 }}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                  selectedNiveau === "L2"
-                    ? "bg-[#0f2744] text-white shadow-xs"
-                    : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
-                }`}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${selectedNiveau === "L2"
+                  ? "bg-[#0f2744] text-white shadow-xs"
+                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
+                  }`}
               >
                 Licence 2
               </button>
@@ -305,21 +317,19 @@ export default function EtudiantEDTPage() {
             <Filter className="w-4 h-4 text-slate-400" />
             <button
               onClick={() => setFilterMode("MINE")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                filterMode === "MINE"
-                  ? "bg-[#e0521c] text-white shadow-xs"
-                  : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${filterMode === "MINE"
+                ? "bg-[#e0521c] text-white shadow-xs"
+                : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
+                }`}
             >
               Mes cours ({userFiliere})
             </button>
             <button
               onClick={() => setFilterMode("ALL")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                filterMode === "ALL"
-                  ? "bg-[#0f2744] text-white dark:bg-slate-700 shadow-xs"
-                  : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${filterMode === "ALL"
+                ? "bg-[#0f2744] text-white dark:bg-slate-700 shadow-xs"
+                : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
+                }`}
             >
               Tous les cours {userNiveau === "NB" ? "NB" : `L${userNiveau === "L2" ? "2" : "1"}`} ({promoSeances.length})
             </button>
@@ -327,11 +337,10 @@ export default function EtudiantEDTPage() {
               <button
                 key={fil}
                 onClick={() => setFilterMode(fil)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  filterMode === fil
-                    ? "bg-[#0f2744] text-white dark:bg-[#e0521c] shadow-xs"
-                    : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
-                }`}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${filterMode === fil
+                  ? "bg-[#0f2744] text-white dark:bg-[#e0521c] shadow-xs"
+                  : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
+                  }`}
               >
                 {fil}
               </button>
@@ -400,9 +409,8 @@ export default function EtudiantEDTPage() {
 
                           {/* Filière badge */}
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`inline-block px-2.5 py-1 rounded-lg text-[11px] font-black border ${fBadge.color} ${
-                              isMyFiliere ? "ring-2 ring-[#e0521c]/40" : ""
-                            }`}>
+                            <span className={`inline-block px-2.5 py-1 rounded-lg text-[11px] font-black border ${fBadge.color} ${isMyFiliere ? "ring-2 ring-[#e0521c]/40" : ""
+                              }`}>
                               {fBadge.label}
                             </span>
                           </div>
@@ -475,9 +483,8 @@ export default function EtudiantEDTPage() {
                         return (
                           <tr
                             key={s.id}
-                            className={`transition-colors hover:bg-slate-50/80 dark:hover:bg-[#151D27]/80 ${
-                              isEven ? "bg-white dark:bg-[#111821]" : "bg-slate-50/40 dark:bg-[#151D27]/30"
-                            }`}
+                            className={`transition-colors hover:bg-slate-50/80 dark:hover:bg-[#151D27]/80 ${isEven ? "bg-white dark:bg-[#111821]" : "bg-slate-50/40 dark:bg-[#151D27]/30"
+                              }`}
                           >
                             <td className="py-3.5 px-4 text-center font-bold text-xs text-[#0f2744] dark:text-[#F5F7FA]">
                               <span className="inline-block px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-900/50 text-[#0f2744] dark:text-blue-300 font-extrabold">
@@ -501,9 +508,8 @@ export default function EtudiantEDTPage() {
 
                             {/* FILIÈRE DIFFÉRENCIÉE */}
                             <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                              <span className={`inline-block px-2.5 py-1 rounded-lg text-xs font-black border ${fBadge.color} ${
-                                isMyFiliere ? "ring-2 ring-[#e0521c]/40 font-black" : ""
-                              }`}>
+                              <span className={`inline-block px-2.5 py-1 rounded-lg text-xs font-black border ${fBadge.color} ${isMyFiliere ? "ring-2 ring-[#e0521c]/40 font-black" : ""
+                                }`}>
                                 {fBadge.label}
                               </span>
                             </td>

@@ -1376,6 +1376,13 @@ export function getStoredSeancesEDT(): SeanceEDT[] {
 
   const filtered = baseList.filter((s) => !obsoleteIds.has(s.id) && !deletedSet.has(s.id));
 
+  // Garantir que les séances fixes Nouveaux Bacheliers (NB) ne disparaissent jamais du cache local
+  if (!filtered.some((s) => s.niveau === "NB")) {
+    DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB" && !deletedSet.has(s.id)).forEach((nb) => {
+      filtered.push({ ...nb });
+    });
+  }
+
   // Migrer M. Diop et préserver les liens Meet configurés
   for (const s of filtered) {
     if (
@@ -1514,6 +1521,14 @@ export async function syncSeancesWithServer(): Promise<SeanceEDT[]> {
         "seance-has-l1-economie",
       ]);
       const cleaned = serverSeances.filter((s) => !obsoleteIds.has(s.id));
+
+      // Garantir que les séances fixes NB sont toujours préservées même si le manifeste cloud n'est pas à jour
+      if (!cleaned.some((s) => s.niveau === "NB")) {
+        const deletedSet = new Set(getDeletedSeanceIds());
+        DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB" && !deletedSet.has(s.id)).forEach((nb) => {
+          cleaned.push({ ...nb });
+        });
+      }
 
       // Mémoriser les liens Meet renvoyés par le serveur
       const meetLinks: Record<string, string> = {};

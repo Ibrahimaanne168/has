@@ -155,13 +155,17 @@ export async function GET() {
       memorySeancesStore.length > 0 &&
       Date.now() - lastSeancesFetchTime < SEANCES_CACHE_TTL_MS
     ) {
+      const hasNBInMem = memorySeancesStore.some((s) => s.niveau === "NB");
+      const servedList = hasNBInMem
+        ? memorySeancesStore
+        : [...memorySeancesStore, ...DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB")];
       return NextResponse.json(
         {
           success: true,
           hasSavedData: true,
-          seances: memorySeancesStore,
+          seances: servedList,
           slots: memorySlotsStore || undefined,
-          count: memorySeancesStore.length,
+          count: servedList.length,
         },
         { headers: noCacheHeaders }
       );
@@ -200,6 +204,12 @@ export async function GET() {
     const baseList: SeanceEDT[] = isFirstInit ? DEFAULT_SEANCES_EDT : loadedSeances;
 
     const cleanedList = baseList.filter((s) => s && s.id && !obsoleteIds.has(s.id));
+
+    // Garantir la présence des cours Nouveaux Bacheliers (NB) même si le manifeste cloud date d'avant NB
+    if (!cleanedList.some((s) => s.niveau === "NB")) {
+      const nbDefaults = DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB");
+      cleanedList.push(...nbDefaults);
+    }
 
     // Mettre à jour le cache mémoire serveur
     memorySeancesStore = cleanedList;

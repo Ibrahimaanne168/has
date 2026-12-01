@@ -60,6 +60,7 @@ export default function EtudiantChatPage() {
       userName={user.full_name}
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
+      userNiveau={niveau}
     >
       <div className="space-y-6 max-w-7xl mx-auto">
         {/* Entête de page */}

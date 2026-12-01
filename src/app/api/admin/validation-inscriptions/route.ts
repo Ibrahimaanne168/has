@@ -114,11 +114,22 @@ export async function GET(request: NextRequest) {
       if (profileList) {
         for (const p of profileList) {
           const existing = studentsMap.get(p.id) || {};
+          const resolvedStatut =
+            p.statut_inscription ||
+            existing.statut_inscription ||
+            (p.is_active || existing.is_active ? "valide" : "en_attente");
+          const resolvedActive =
+            resolvedStatut === "valide"
+              ? true
+              : resolvedStatut === "refuse"
+              ? false
+              : Boolean(p.is_active ?? existing.is_active);
           studentsMap.set(p.id, {
             ...existing,
             ...p,
             username: p.username || existing.username || null,
-            statut_inscription: p.statut_inscription || (p.is_active ? "valide" : "en_attente"),
+            is_active: resolvedActive,
+            statut_inscription: resolvedStatut,
             date_validation_paiement: p.date_validation_paiement || existing.date_validation_paiement || null,
             date_expiration_paiement: p.date_expiration_paiement || existing.date_expiration_paiement || null,
             statut_paiement: p.statut_paiement || existing.statut_paiement || null,
@@ -409,25 +420,39 @@ export async function POST(request: NextRequest) {
       console.warn("[AUTH-UPDATE-ERR]", authErr);
     }
 
-    // 2. Mettre à jour dans la table profiles (colonnes existantes uniquement)
+    // 2. Mettre à jour dans la table profiles (avec fallback si colonne statut_inscription absente)
     try {
-      const profileUpdates: Record<string, any> = {
+      const baseProfileUpdates: Record<string, any> = {
         is_active: isAccepting,
-        statut_inscription: newStatus,
         updated_at: new Date().toISOString(),
       };
       if (action === "reject") {
-        profileUpdates.username = null;
+        baseProfileUpdates.username = null;
       }
 
-      const { data: upProfile } = await supabaseAdmin
+      const { data: upProfile, error: upProfErr } = await supabaseAdmin
         .from("profiles")
-        .update(profileUpdates)
+        .update({
+          ...baseProfileUpdates,
+          statut_inscription: newStatus,
+        })
         .eq("id", studentId)
         .select()
         .maybeSingle();
 
-      if (upProfile) {
+      if (upProfErr) {
+        const { data: fallbackProfile } = await supabaseAdmin
+          .from("profiles")
+          .update(baseProfileUpdates)
+          .eq("id", studentId)
+          .select()
+          .maybeSingle();
+        if (fallbackProfile) {
+          if (fallbackProfile.email) targetEmail = fallbackProfile.email;
+          if (fallbackProfile.full_name) targetFullName = fallbackProfile.full_name;
+          if (fallbackProfile.matricule) targetMatricule = fallbackProfile.matricule;
+        }
+      } else if (upProfile) {
         if (upProfile.email) targetEmail = upProfile.email;
         if (upProfile.full_name) targetFullName = upProfile.full_name;
         if (upProfile.matricule) targetMatricule = upProfile.matricule;

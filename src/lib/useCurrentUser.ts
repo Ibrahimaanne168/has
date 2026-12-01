@@ -95,10 +95,35 @@ export function useCurrentUser() {
           const username = dbProfile?.username || meta.username || authUser.email?.split("@")[0] || "ibou";
           const matricule = dbProfile?.matricule || meta.matricule || "ETU001";
           const filiereCode = meta.filiere || "MPI";
-          const niveau = meta.niveau || "L1";
+          const metaClasseUpper = String(meta.classe || "").toUpperCase();
+          // Lire le niveau depuis les metadata Supabase, sinon depuis meta.classe ou le cache localStorage (utile pour les NB)
+          let niveau =
+            meta.niveau ||
+            (metaClasseUpper.includes("NB")
+              ? "NB"
+              : metaClasseUpper.startsWith("L2")
+              ? "L2"
+              : "");
+          if (!niveau && typeof window !== "undefined") {
+            try {
+              const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+              if (cached) {
+                const p = JSON.parse(cached);
+                const c = (p.classe?.code || "").toUpperCase();
+                const n = (p.classe?.niveau || "").toUpperCase();
+                if (c.includes("NB") || n === "NB") niveau = "NB";
+                else if (c.startsWith("L2") || n === "L2") niveau = "L2";
+              }
+            } catch {}
+          }
+          if (!niveau) niveau = "L1";
           const classeCode = `${niveau}-${filiereCode}`;
 
-          const foundClasse = MOCK_CLASSES.find((c) => c.code === classeCode) || MOCK_CLASSES[0];
+          // Chercher la classe par code exact, puis par niveau (evite de tomber sur L1 si NB-MPI n'existe pas)
+          const foundClasse =
+            MOCK_CLASSES.find((c) => c.code === classeCode) ||
+            MOCK_CLASSES.find((c) => c.niveau === niveau) ||
+            MOCK_CLASSES[0];
           const foundFiliere = MOCK_FILIERES.find((f) => f.code === filiereCode) || MOCK_FILIERES[0];
 
           const updated: Profile = {

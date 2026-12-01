@@ -79,7 +79,7 @@ const CATALOGUE_MATIERES: Record<
   "Economie (NB)": {
     niveau: "NB",
     filieres: ["MIASS"],
-    professeurDefaut: "Jean Pierre Ndong (JP)",
+    professeurDefaut: "Jp",
   },
 
   // --- LICENCE 1 ---
