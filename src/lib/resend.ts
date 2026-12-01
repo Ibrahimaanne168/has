@@ -12,6 +12,46 @@ interface SendEmailParams {
   textContent?: string;
 }
 
+/**
+ * Convertit proprement le contenu HTML d'un email en version texte brut fidèle
+ * (indispensable pour la délivrabilité anti-spam afin d'aligner text/plain et text/html).
+ */
+function htmlToPlainText(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<a\s+[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, "$2 ($1)")
+    .replace(/<\/(p|div|h1|h2|h3|h4|tr|li)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/td>/gi, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&rarr;/gi, "->")
+    .replace(/&apos;|&#39;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function wrapEmailDocument(title: string, innerHtml: string): string {
+  if (/<!doctype\s+html/i.test(innerHtml)) {
+    return innerHtml;
+  }
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</title>
+</head>
+<body style="margin: 0; padding: 16px; background-color: #f8fafc;">
+${innerHtml}
+</body>
+</html>`;
+}
+
 export async function sendTransactionalEmail({
   toEmail,
   toName,
@@ -20,12 +60,15 @@ export async function sendTransactionalEmail({
   textContent,
 }: SendEmailParams): Promise<{ success: boolean; messageId?: string; simulated?: boolean; error?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
-  // Toujours formater l'expéditeur avec nom d'affichage pour Resend
-  const rawSender = process.env.RESEND_SENDER_EMAIL || "onboarding@resend.dev";
-  // Si déjà au format "Nom <email>", on le garde, sinon on ajoute le nom
+  // Toujours formater l'expéditeur avec le domaine vérifié has-academie.online (jamais onboarding@resend.dev)
+  const rawSender = process.env.RESEND_SENDER_EMAIL || "noreply@has-academie.online";
   const senderEmail = rawSender.includes("<")
     ? rawSender
     : `Halil Académie Scientifique <${rawSender}>`;
+
+  const fullHtml = wrapEmailDocument(subject, htmlContent);
+  const plainText = (textContent && textContent.trim()) || htmlToPlainText(fullHtml) || subject;
+  const replyToEmail = process.env.RESEND_REPLY_TO?.trim();
 
   // Si pas de clé configurée en développement, on journalise et simule l'envoi sans bloquer l'expérience
   if (!apiKey || apiKey.trim() === "" || apiKey.includes("votre-cle") || apiKey.includes("re_placeholder")) {
@@ -41,14 +84,13 @@ export async function sendTransactionalEmail({
     const resend = new Resend(apiKey);
     const { data, error } = await resend.emails.send({
       from: senderEmail,
-      replyTo: "noreply@has-academie.online",
+      ...(replyToEmail ? { replyTo: replyToEmail } : {}),
       to: [toEmail],
       subject,
-      html: htmlContent,
-      text: textContent || subject,
+      html: fullHtml,
+      text: plainText,
       headers: {
         "X-Entity-Ref-ID": `has-${Date.now()}`,
-        "List-Unsubscribe": "<mailto:noreply@has-academie.online>",
       },
     });
 
@@ -178,7 +220,7 @@ export async function sendRegistrationAcceptedEmail({
   matricule?: string | null;
   loginUrl: string;
 }) {
-  const subject = `Félicitations ! Votre inscription est validée — Halil Académie Scientifique`;
+  const subject = `Votre inscription est validée — Halil Académie Scientifique`;
   const htmlContent = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
       <div style="background-color: #0f2744; padding: 28px 24px; text-align: center;">
@@ -375,7 +417,7 @@ export async function sendCourseReminderEmail({
       <div style="padding: 32px 26px; background-color: #ffffff;">
         <div style="text-align: center; margin-bottom: 20px;">
           <span style="display: inline-block; background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 14px; border-radius: 9999px;">
-            🔔 Début dans ${delai} — ${jour}
+            Début dans ${delai} — ${jour}
           </span>
         </div>
 
@@ -468,7 +510,7 @@ export async function sendProfesseurMeetReminderEmail({
   filieres?: string[] | null;
   meetUrl?: string | null;
 }) {
-  const subject = `⏰ Rappel : Votre cours de ${matiereNom} débute dans 1h (${horaireDebut}) — Créez votre lien Meet`;
+  const subject = `Rappel : Votre cours de ${matiereNom} débute dans 1h (${horaireDebut}) — HAS`;
   const htmlContent = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
       <div style="background-color: #0f2744; padding: 26px 24px; text-align: center;">
@@ -479,7 +521,7 @@ export async function sendProfesseurMeetReminderEmail({
       <div style="padding: 32px 26px; background-color: #ffffff;">
         <div style="text-align: center; margin-bottom: 20px;">
           <span style="display: inline-block; background-color: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 14px; border-radius: 9999px;">
-            ⚡ Votre cours débute dans 1 heure — ${jour} à ${horaireDebut}
+            Votre cours débute dans 1 heure — ${jour} à ${horaireDebut}
           </span>
         </div>
 
@@ -497,7 +539,7 @@ export async function sendProfesseurMeetReminderEmail({
 
         <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 16px 18px; margin: 0 0 22px 0;">
           <p style="color: #166534; font-size: 13px; font-weight: 700; margin: 0 0 6px 0;">
-            📌 Action à effectuer avant le début du cours :
+            Action à effectuer avant le début du cours :
           </p>
           <p style="color: #15803d; font-size: 13px; line-height: 1.5; margin: 0;">
             Veuillez entrer dans votre espace HAS pour <strong>créer votre réunion Google Meet</strong> et y coller le lien afin que vos étudiants puissent vous rejoindre à l'heure.
@@ -536,12 +578,9 @@ export async function sendProfesseurMeetReminderEmail({
           </table>
         </div>
 
-        <div style="text-align: center; margin: 26px 0; display: flex; flex-direction: column; gap: 10px; align-items: center;">
+        <div style="text-align: center; margin: 26px 0;">
           <a href="https://www.has-academie.online/professeur/edt" style="display: inline-block; background-color: #0f2744; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; padding: 14px 28px; border-radius: 8px; box-shadow: 0 2px 6px rgba(15,39,68,0.25);">
-            ➡️ Entrer sur HAS pour ajouter mon Meet
-          </a>
-          <a href="https://meet.google.com/new" target="_blank" style="display: inline-block; background-color: #059669; color: #ffffff; font-size: 13px; font-weight: 700; text-decoration: none; padding: 10px 22px; border-radius: 8px;">
-            🎥 Ouvrir Google Meet pour créer une réunion (meet.new)
+            Accéder à mon emploi du temps HAS &rarr;
           </a>
         </div>
 
