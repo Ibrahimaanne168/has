@@ -23,52 +23,35 @@ interface SessionConfig {
   endDateLabel: string;
 }
 
-function getMonthPeriod(): { monthLabel: string; endDate: Date; endDateLabel: string } {
-  const now = new Date();
-  const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-  const monthLabel = now.toLocaleDateString("fr-FR", {
-    month: "long",
-    year: "numeric",
-    timeZone: "Africa/Dakar",
-  });
-  const endDateLabelRaw = endDate.toLocaleDateString("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Africa/Dakar",
-  });
-  const endDateLabel = endDateLabelRaw.charAt(0).toUpperCase() + endDateLabelRaw.slice(1);
-  return { monthLabel, endDate, endDateLabel };
-}
+// Date générale officielle de fermeture : Dimanche 27 Décembre 2026 à 23h59:59 GMT (heure de Dakar)
+const GENERAL_CLOSING_DATE = new Date(Date.UTC(2026, 11, 27, 23, 59, 59));
+const GENERAL_CLOSING_LABEL = "Dimanche 27 Décembre 2026";
 
 function getSessionConfig(niveau: Niveau): SessionConfig {
-  const { monthLabel, endDate, endDateLabel } = getMonthPeriod();
-
-  // Timer général du mois (Espace Professeur & Administration)
+  // Timer général (Espace Professeur & Administration)
   if (niveau === "GENERAL") {
     return {
-      label: `Cycle Mensuel — ${monthLabel}`,
-      shortLabel: "Mois académique",
-      bannerText: `Cycle mensuel en cours (${monthLabel})`,
+      label: "Calendrier Académique HAS",
+      shortLabel: "Session générale",
+      bannerText: "Session académique en cours",
       color: "slate",
-      endDate,
-      description: `Suivi du calendrier mensuel de Halil Académie Scientifique pour ${monthLabel}.`,
-      endDateLabel,
+      endDate: GENERAL_CLOSING_DATE,
+      description: `Suivi du calendrier général de Halil Académie Scientifique jusqu'au ${GENERAL_CLOSING_LABEL}.`,
+      endDateLabel: GENERAL_CLOSING_LABEL,
     };
   }
 
-  // Session NB : jusqu'au Dimanche 27 Décembre 2026 à 23:59:59 GMT (heure de Dakar)
+  // Session NB : spécifique Nouveaux Bacheliers
   if (niveau === "NB") {
     return {
       label: "Session Intensive Nouveaux Bacheliers",
       shortLabel: "Session NB",
-      bannerText: "Session Nouveaux Bacheliers — Date d'arrêt le Dimanche 27 Décembre 2026",
+      bannerText: "Session Intensive Nouveaux Bacheliers en cours",
       color: "coral",
       startDate: new Date(Date.UTC(2026, 10, 28, 20, 0, 0)),
-      endDate: new Date(Date.UTC(2026, 11, 27, 23, 59, 59)),
-      description: "Session préparatoire Nouveaux Bacheliers jusqu'au dimanche 27 décembre 2026 inclus (date d'arrêt des cours).",
-      endDateLabel: "Dimanche 27 Décembre 2026",
+      endDate: GENERAL_CLOSING_DATE,
+      description: `Session préparatoire Nouveaux Bacheliers jusqu'au ${GENERAL_CLOSING_LABEL} inclus. Restez assidus !`,
+      endDateLabel: GENERAL_CLOSING_LABEL,
     };
   }
 
@@ -77,11 +60,11 @@ function getSessionConfig(niveau: Niveau): SessionConfig {
     return {
       label: "Programme Licence 1 (MPI • SML • MIASS)",
       shortLabel: "Licence 1 (L1)",
-      bannerText: `Programme Licence 1 en cours (${monthLabel})`,
+      bannerText: "Programme Licence 1 (MPI • SML • MIASS) en cours",
       color: "blue",
-      endDate,
-      description: "Vos cours et supports officiels de Licence 1 se poursuivent tout au long du mois. Restez réguliers !",
-      endDateLabel,
+      endDate: GENERAL_CLOSING_DATE,
+      description: `Vos cours et supports officiels de Licence 1 se poursuivent jusqu'au ${GENERAL_CLOSING_LABEL}. Restez réguliers !`,
+      endDateLabel: GENERAL_CLOSING_LABEL,
     };
   }
 
@@ -89,11 +72,11 @@ function getSessionConfig(niveau: Niveau): SessionConfig {
   return {
     label: "Programme Licence 2 (MPI • SML • MIASS)",
     shortLabel: "Licence 2 (L2)",
-    bannerText: `Programme Licence 2 en cours (${monthLabel})`,
+    bannerText: "Programme Licence 2 (MPI • SML • MIASS) en cours",
     color: "navy",
-    endDate,
-    description: "Vos cours et évaluations de Licence 2 se poursuivent tout au long du mois. Continuez sur votre lancée !",
-    endDateLabel,
+    endDate: GENERAL_CLOSING_DATE,
+    description: `Vos cours et évaluations de Licence 2 se poursuivent jusqu'au ${GENERAL_CLOSING_LABEL}. Continuez sur votre lancée !`,
+    endDateLabel: GENERAL_CLOSING_LABEL,
   };
 }
 
@@ -231,16 +214,16 @@ export function SessionTimer({
                 {niveau === "NB"
                   ? "Dernière ligne droite Session NB ! Moins de 5 jours"
                   : niveau === "L1"
-                  ? "Fin du mois Licence 1 imminente ! Moins de 5 jours"
+                  ? "Fermeture Licence 1 imminente ! Moins de 5 jours"
                   : niveau === "L2"
-                  ? "Fin du mois Licence 2 imminente ! Moins de 5 jours"
-                  : "Fin du mois académique — Moins de 5 jours restants"}
+                  ? "Fermeture Licence 2 imminente ! Moins de 5 jours"
+                  : "Fermeture de session — Moins de 5 jours restants"}
               </strong>
             ) : (
               <span>{config.bannerText}</span>
             )}
             {" — "}
-            Fin le {config.endDateLabel}
+            Fermeture le {config.endDateLabel}
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0 font-mono font-bold text-[11px] sm:text-xs">
