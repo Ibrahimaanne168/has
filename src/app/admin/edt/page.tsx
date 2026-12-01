@@ -44,6 +44,7 @@ const ENSEIGNANTS_PRESETS = [
   "El Hadji Ibrahima Diop Sow",
   "Pape Thiam",
   "Kalidou Ba",
+  "Jean Pierre Ndong",
 ];
 
 // Catalogue des matières officielles avec mapping rigoureux filières & professeur attitré (liens Meet non fixes)
@@ -79,7 +80,7 @@ const CATALOGUE_MATIERES: Record<
   "Economie (NB)": {
     niveau: "NB",
     filieres: ["MIASS"],
-    professeurDefaut: "Jp",
+    professeurDefaut: "Jean Pierre Ndong",
   },
 
   // --- LICENCE 1 ---

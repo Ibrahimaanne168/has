@@ -203,7 +203,19 @@ export async function GET() {
     const isFirstInit = loadedSeances.length === 0;
     const baseList: SeanceEDT[] = isFirstInit ? DEFAULT_SEANCES_EDT : loadedSeances;
 
-    const cleanedList = baseList.filter((s) => s && s.id && !obsoleteIds.has(s.id));
+    const cleanedList = baseList
+      .filter((s) => s && s.id && !obsoleteIds.has(s.id))
+      .map((s) =>
+        s.professeur_id === "prof-jp-ndong" ||
+        s.professeur_nom === "Jp" ||
+        s.professeur_nom === "Jean Pierre Ndong (JP)"
+          ? {
+              ...s,
+              professeur_nom: "Jean Pierre Ndong",
+              professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817",
+            }
+          : s
+      );
 
     // Garantir la présence des cours Nouveaux Bacheliers (NB) même si le manifeste cloud date d'avant NB
     if (!cleanedList.some((s) => s.niveau === "NB")) {

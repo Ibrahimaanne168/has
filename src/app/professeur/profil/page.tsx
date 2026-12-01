@@ -205,7 +205,7 @@ export default function ProfesseurProfilPage() {
                   <span className="text-[11px] font-bold uppercase tracking-wider text-blue-300">Actif</span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-bold text-white font-serif leading-tight">{prof.full_name}</h1>
-                <p className="text-sm text-white/60 mt-0.5">{prof.specialite || "Enseignant-Chercheur HAS"}</p>
+                <p className="text-sm text-white/60 mt-0.5">{prof.specialite || "Étudiant spécialiste de matière"}</p>
                 <div className="flex flex-wrap items-center gap-3 mt-2">
                   <span className="flex items-center gap-1.5 text-xs text-white/70">
                     <Hash className="w-3.5 h-3.5 text-[#e0521c]" />

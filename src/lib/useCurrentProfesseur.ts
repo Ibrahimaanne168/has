@@ -122,7 +122,7 @@ export function useCurrentProfesseur() {
               phone: meta.phone || null,
               matricule: meta.matricule || (isAdmin ? (authUsername === "ibou" || authEmail.startsWith("ibou@") ? "ADM002" : "ADM001") : "PROF-HAS"),
               specialite: isAdmin ? "Administration HAS" : (meta.specialite || "Informatique"),
-              bio: isAdmin ? "Administrateur officiel de HAS." : (meta.bio || "Enseignant-chercheur à Halil Académie Scientifique."),
+              bio: isAdmin ? "Administrateur officiel de HAS." : (meta.bio || "Étudiant spécialiste de matière à Halil Académie Scientifique."),
               is_active: true,
               matieres: [],
               niveaux: ["L1", "L2"],

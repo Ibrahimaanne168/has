@@ -155,7 +155,7 @@ export default function ProfesseurDashboard() {
           </div>
           <div className="flex items-center gap-2">
             <span className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#151D27] border border-transparent dark:border-[#263241] text-xs font-semibold text-slate-700 dark:text-[#F5F7FA]">
-              {prof.specialite || "Enseignant-Chercheur"}
+              {prof.specialite || "Étudiant spécialiste de matière"}
             </span>
             <span className="px-3 py-1.5 rounded-lg bg-[#0f2744]/10 dark:bg-[#151D27] border border-transparent dark:border-[#263241] text-xs font-mono font-bold text-[#0f2744] dark:text-[#e0521c]">
               {prof.matricule && prof.matricule !== "PROF-HAS" ? prof.matricule : "PRF001"}

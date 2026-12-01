@@ -372,7 +372,7 @@ export function getStoredProfesseurs(): Professeur[] {
     matricule: "PROF008",
     filiere_id: "33333333-3333-3333-3333-333333333333",
     classe_id: null,
-    bio: "Enseignant-chercheur en Économie, Finance des entreprises et Gestion financière pour la filière MIASS.",
+    bio: "Étudiant spécialiste en Économie, Finance des entreprises et Gestion financière pour la filière MIASS.",
     specialite: "Economie",
     avatar_url: null,
     photo: null,
@@ -389,6 +389,7 @@ export function getStoredProfesseurs(): Professeur[] {
   };
 
   let migrated = false;
+  const jpOfficial = MOCK_PROFESSEURS.find((p) => p.username === "jp");
   list = list.map((p) => {
     if (
       p.id === "prof-m-diop" ||
@@ -407,6 +408,37 @@ export function getStoredProfesseurs(): Professeur[] {
         username: "mamour",
         email: "mamour@has.sn",
         specialite: "Economie",
+      };
+    }
+    if (
+      jpOfficial &&
+      (p.id === "prof-jp-ndong" ||
+        p.username === "jp" ||
+        p.email?.toLowerCase() === "jp.ndong@halil-academie.com" ||
+        p.full_name === "Jp" ||
+        p.full_name === "Jean Pierre Ndong (JP)")
+    ) {
+      migrated = true;
+      return {
+        ...jpOfficial,
+        ...p,
+        id: jpOfficial.id,
+        email: jpOfficial.email,
+        username: "jp",
+        password: jpOfficial.password || "professeur",
+        prenom: "Jean Pierre",
+        nom: "Ndong",
+        full_name: "Jean Pierre Ndong",
+        bio: jpOfficial.bio,
+      };
+    }
+    if (p.bio && /enseignant[- ]chercheur/i.test(p.bio)) {
+      migrated = true;
+      return {
+        ...p,
+        bio: p.bio
+          .replace(/Enseignant[- ]chercheur/g, "Étudiant spécialiste")
+          .replace(/enseignant[- ]chercheur/g, "étudiant spécialiste"),
       };
     }
     return p;
@@ -1228,8 +1260,8 @@ export const DEFAULT_SEANCES_EDT: SeanceEDT[] = [
     heure_fin: "23:00",
     matiere_nom: "Economie",
     matiere_code: "MAT014",
-    professeur_nom: "Jp",
-    professeur_id: "prof-jp-ndong",
+    professeur_nom: "Jean Pierre Ndong",
+    professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817",
     type_seance: "COURS",
     meet_url: null,
     niveau: "NB",
@@ -1392,6 +1424,15 @@ export function getStoredSeancesEDT(): SeanceEDT[] {
     ) {
       s.professeur_nom = "El Hadji Mamour Seynabou Diop";
       s.professeur_id = "prof-mamour";
+    }
+
+    if (
+      s.professeur_id === "prof-jp-ndong" ||
+      s.professeur_nom === "Jp" ||
+      s.professeur_nom === "Jean Pierre Ndong (JP)"
+    ) {
+      s.professeur_nom = "Jean Pierre Ndong";
+      s.professeur_id = "33787d28-ede4-4bc1-aa39-689241d3d817";
     }
 
     const saved = meetLinks[s.id];
