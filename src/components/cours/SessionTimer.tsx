@@ -58,16 +58,16 @@ function getSessionConfig(niveau: Niveau): SessionConfig {
     };
   }
 
-  // Session NB : du 28 Nov 2026 au 27 Déc 2026 (spécifique Nouveaux Bacheliers)
+  // Session NB : jusqu'au Dimanche 27 Décembre 2026 à 23:59:59 GMT (heure de Dakar)
   if (niveau === "NB") {
     return {
       label: "Session Intensive Nouveaux Bacheliers",
       shortLabel: "Session NB",
-      bannerText: "Session Intensive Nouveaux Bacheliers en cours",
+      bannerText: "Session Nouveaux Bacheliers — Date d'arrêt le Dimanche 27 Décembre 2026",
       color: "coral",
-      startDate: new Date(2026, 10, 28, 20, 0, 0),
-      endDate: new Date(2026, 11, 27, 23, 59, 59),
-      description: "Session préparatoire Nouveaux Bacheliers jusqu'au dimanche 27 décembre 2026 inclus. Restez assidus !",
+      startDate: new Date(Date.UTC(2026, 10, 28, 20, 0, 0)),
+      endDate: new Date(Date.UTC(2026, 11, 27, 23, 59, 59)),
+      description: "Session préparatoire Nouveaux Bacheliers jusqu'au dimanche 27 décembre 2026 inclus (date d'arrêt des cours).",
       endDateLabel: "Dimanche 27 Décembre 2026",
     };
   }

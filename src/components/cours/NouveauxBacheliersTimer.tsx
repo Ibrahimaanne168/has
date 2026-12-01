@@ -25,10 +25,10 @@ export function NouveauxBacheliersTimer({
   const [isAlertRed, setIsAlertRed] = useState(false);
 
   useEffect(() => {
-    // 28 Nov 2026 à 20h00
-    const startDate = new Date(2026, 10, 28, 20, 0, 0);
-    // 27 Décembre 2026 à 23h59:59
-    const endDate = new Date(2026, 11, 27, 23, 59, 59);
+    // 28 Nov 2026 à 20h00 GMT
+    const startDate = new Date(Date.UTC(2026, 10, 28, 20, 0, 0));
+    // Date d'arrêt : Dimanche 27 Décembre 2026 à 23h59:59 GMT (heure de Dakar)
+    const endDate = new Date(Date.UTC(2026, 11, 27, 23, 59, 59));
 
     const calculateTime = () => {
       const now = new Date();
@@ -93,10 +93,10 @@ export function NouveauxBacheliersTimer({
                 Dernière ligne droite ! Moins de 5 jours restants
               </strong>
             ) : (
-              <span>Session Nouveaux Bacheliers en cours</span>
+              <span>Session Nouveaux Bacheliers — Date d&apos;arrêt</span>
             )}
-            {" — "}
-            Fin le Dimanche 27 Décembre
+            {" : "}
+            Dimanche 27 Décembre 2026
           </span>
         </div>
 
@@ -226,7 +226,7 @@ export function NouveauxBacheliersTimer({
               ? "Démarrage imminent des cours intensifs"
               : isAlertRed
               ? "Dernière ligne droite — Fin de la session le 27 Décembre !"
-              : "Session préparatoire en cours — Compte à rebours"}
+              : "Date d'arrêt des cours : Dimanche 27 Décembre 2026"}
           </h3>
 
           <p className="text-xs text-slate-300 leading-relaxed">
@@ -234,7 +234,7 @@ export function NouveauxBacheliersTimer({
               ? "Vos cours démarrent. Tenez-vous prêts pour la session d'intégration académique !"
               : isAlertRed
               ? "Attention : la session des Nouveaux Bacheliers s'achève ce dimanche 27 décembre à 23h59. Profitez au maximum des dernières séances en direct !"
-              : "Vos cours se poursuivent jusqu'au dimanche 27 décembre 2026 inclus. Restez assidus !"}
+              : "Vos cours préparatoires se poursuivent jusqu'au dimanche 27 décembre 2026 inclus (date d'arrêt officielle). Restez assidus !"}
           </p>
         </div>
 

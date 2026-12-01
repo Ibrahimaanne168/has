@@ -71,13 +71,20 @@ function getFiliereBadgeInfo(filieres?: ("MPI" | "SML" | "MIASS")[]) {
 }
 
 export default function EtudiantEDTPage() {
-  const { user, loading: userLoading } = useCurrentUser();
-  const [seances, setSeances] = useState<SeanceEDT[]>([]);
-  const [edts, setEdts] = useState<EmploiDuTemps[]>([]);
+  const { user } = useCurrentUser();
+  const [seances, setSeances] = useState<SeanceEDT[]>(() => {
+    if (typeof window === "undefined") return DEFAULT_SEANCES_EDT;
+    const stored = getStoredSeancesEDT();
+    return stored.length > 0 ? stored : DEFAULT_SEANCES_EDT;
+  });
+  const [edts, setEdts] = useState<EmploiDuTemps[]>(() => {
+    if (typeof window === "undefined") return [];
+    return getStoredEDTs();
+  });
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
   // Détection robuste du niveau (classe, metadata ou profil stocké)
-  const detectedNiveau = useMemo(() => {
+  const detectedNiveau = useMemo<"L1" | "L2" | "NB">(() => {
     const rawCode = (user.classe?.code || "").toUpperCase();
     const rawNiv = (user.classe?.niveau || "").toUpperCase();
     if (rawCode.includes("NB") || rawNiv === "NB") return "NB";
@@ -97,30 +104,8 @@ export default function EtudiantEDTPage() {
     return "L1";
   }, [user]);
 
-  // Initialiser depuis le cache localStorage immédiatement (évite le flash L1 → NB)
-  const [selectedNiveau, setSelectedNiveau] = useState<"L1" | "L2" | "NB">(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("has_current_student_profile_v2");
-        if (stored) {
-          const p = JSON.parse(stored);
-          const c = (p.classe?.code || "").toUpperCase();
-          const n = (p.classe?.niveau || "").toUpperCase();
-          if (c.includes("NB") || n === "NB") return "NB";
-          if (c.startsWith("L2") || n === "L2") return "L2";
-        }
-      } catch { }
-    }
-    return "L1";
-  });
-  const [hasUserSwitchedTab, setHasUserSwitchedTab] = useState(false);
-
-  // Mettre à jour uniquement une fois le profil auth chargé (évite le flash/écrasement transitoire vers L1)
-  useEffect(() => {
-    if (!userLoading && !hasUserSwitchedTab) {
-      setSelectedNiveau(detectedNiveau);
-    }
-  }, [userLoading, detectedNiveau, hasUserSwitchedTab]);
+  const [manualNiveau, setManualNiveau] = useState<"L1" | "L2" | "NB" | null>(null);
+  const selectedNiveau = manualNiveau ?? detectedNiveau;
 
   const activeNiveau = selectedNiveau;
   const userNiveau = activeNiveau;
@@ -136,19 +121,17 @@ export default function EtudiantEDTPage() {
   };
 
   useEffect(() => {
-    reload();
     // Synchroniser avec Supabase pour obtenir instantanément l'EDT officiel mis à jour
     syncSeancesWithServer()
       .then((synced) => {
         if (synced && Array.isArray(synced) && synced.length > 0) {
-          // Fusionner avec DEFAULT_SEANCES_EDT pour garantir qu'aucune séance NB ne soit perdue
-          const map = new Map<string, SeanceEDT>();
-          synced.forEach((s: SeanceEDT) => map.set(s.id, s));
-          DEFAULT_SEANCES_EDT.forEach((s: SeanceEDT) => {
-            if (!map.has(s.id)) map.set(s.id, s);
-          });
-          const merged = Array.from(map.values());
-          setSeances(merged);
+          // N'injecter les séances NB par défaut QUE si aucune séance NB n'existe déjà sur le serveur
+          // (évite les doublons quand l'admin a créé/personnalisé les séances NB avec leurs propres IDs)
+          const hasNB = synced.some((s: SeanceEDT) => s.niveau === "NB");
+          const finalList = hasNB
+            ? synced
+            : [...synced, ...DEFAULT_SEANCES_EDT.filter((s: SeanceEDT) => s.niveau === "NB")];
+          setSeances(finalList);
         } else {
           reload();
         }
@@ -159,14 +142,40 @@ export default function EtudiantEDTPage() {
     return () => window.removeEventListener("has_academic_storage_updated", reload);
   }, []);
 
-  // Séances strictement réservées à la promotion active (NB, L1 ou L2)
+  // Séances strictement réservées à la promotion active (NB, L1 ou L2), sans doublons
   const promoSeances = useMemo(() => {
-    const list = seances.filter((s: SeanceEDT) => (s.niveau || "L1") === activeNiveau);
+    const rawList = seances.filter((s: SeanceEDT) => (s.niveau || "L1") === activeNiveau);
     // Si la liste est vide mais qu'on est sur NB, injecter par défaut les séances NB
-    if (list.length === 0 && activeNiveau === "NB") {
+    if (rawList.length === 0 && activeNiveau === "NB") {
       return DEFAULT_SEANCES_EDT.filter((s: SeanceEDT) => s.niveau === "NB");
     }
-    return list;
+
+    const normalizeMatiere = (name: string) =>
+      (name || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\((nb|l1|l2)\)/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const seen = new Map<string, SeanceEDT>();
+    for (const s of rawList) {
+      const key = `${s.jour}|${s.heure_debut}|${s.heure_fin}|${normalizeMatiere(s.matiere_nom)}`;
+      const existing = seen.get(key);
+      if (!existing) {
+        seen.set(key, s);
+      } else {
+        const existingIsDefault = existing.id.startsWith("seance-has-");
+        const currentIsDefault = s.id.startsWith("seance-has-");
+        if (existingIsDefault && !currentIsDefault) {
+          seen.set(key, s);
+        } else if (existingIsDefault === currentIsDefault && !existing.meet_url && s.meet_url) {
+          seen.set(key, s);
+        }
+      }
+    }
+    return Array.from(seen.values());
   }, [seances, activeNiveau]);
 
   // Séances affichées selon le filtre choisi
@@ -273,10 +282,7 @@ export default function EtudiantEDTPage() {
             <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-[#151D27] p-1 border border-slate-200/80 dark:border-[#263241]">
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedNiveau("NB");
-                  setHasUserSwitchedTab(true);
-                }}
+                onClick={() => setManualNiveau("NB")}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${selectedNiveau === "NB"
                   ? "bg-[#e0521c] text-white shadow-xs"
                   : "text-slate-600 dark:text-[#AAB4C0] hover:text-[#e0521c]"
@@ -286,10 +292,7 @@ export default function EtudiantEDTPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedNiveau("L1");
-                  setHasUserSwitchedTab(true);
-                }}
+                onClick={() => setManualNiveau("L1")}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${selectedNiveau === "L1"
                   ? "bg-[#0f2744] text-white shadow-xs"
                   : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
@@ -299,10 +302,7 @@ export default function EtudiantEDTPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedNiveau("L2");
-                  setHasUserSwitchedTab(true);
-                }}
+                onClick={() => setManualNiveau("L2")}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${selectedNiveau === "L2"
                   ? "bg-[#0f2744] text-white shadow-xs"
                   : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
