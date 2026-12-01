@@ -136,19 +136,32 @@ function ConnexionForm() {
 
         // VÉRIFICATION SYSTÉMATIQUE DU STATUT ÉTUDIANT (Validation administrative obligatoire)
         let isEtudiant = role === "etudiant" || meta.role === "etudiant";
-        let isAccepted = meta.is_active === true && meta.statut_inscription === "valide";
+        let isAccepted = meta.statut_inscription
+          ? meta.is_active === true && meta.statut_inscription === "valide"
+          : meta.is_active === true;
         let isRejected = meta.statut_inscription === "refuse";
 
-        let fetchedProfile: any = null;
+        let fetchedProfile: Record<string, unknown> | null = null;
         try {
-          const { data: profile } = await supabase
+          let { data: profile, error: profErr } = await supabase
             .from("profiles")
             .select("role, is_active, statut_inscription, full_name")
             .eq("id", data.user.id)
             .maybeSingle();
 
+          if (profErr) {
+            const fallback = await supabase
+              .from("profiles")
+              .select("role, is_active, full_name")
+              .eq("id", data.user.id)
+              .maybeSingle();
+            if (!fallback.error && fallback.data) {
+              profile = { ...fallback.data, statut_inscription: null } as typeof profile;
+            }
+          }
+
           if (profile) {
-            fetchedProfile = profile;
+            fetchedProfile = profile as Record<string, unknown>;
             if (profile.role) {
               role = profile.role;
               isEtudiant = profile.role === "etudiant";
@@ -156,6 +169,11 @@ function ConnexionForm() {
             if (profile.statut_inscription) {
               isAccepted = profile.is_active === true && profile.statut_inscription === "valide";
               isRejected = profile.statut_inscription === "refuse";
+            } else if (meta.statut_inscription) {
+              isAccepted =
+                meta.statut_inscription === "valide" &&
+                (profile.is_active === true || meta.is_active === true);
+              isRejected = meta.statut_inscription === "refuse";
             } else if (profile.is_active !== undefined && profile.is_active !== null) {
               isAccepted = profile.is_active === true;
             }

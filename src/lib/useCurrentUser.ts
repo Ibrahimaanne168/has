@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MOCK_STUDENT, MOCK_CLASSES, MOCK_FILIERES } from "@/lib/data/mock-data";
 import { Profile } from "@/lib/types";
-import { getStudentPaymentStatus } from "@/lib/paymentValidation";
 
 const LOCAL_STORAGE_KEY = "has_current_student_profile_v2";
 
@@ -143,8 +142,8 @@ export function useCurrentUser() {
             has_paid: dbProfile?.has_paid !== undefined ? dbProfile.has_paid : true,
             payment_status: dbProfile?.payment_status || "paid",
             date_validation_paiement: dbProfile?.date_validation_paiement || meta.date_validation_paiement || null,
-            date_expiration_paiement: (dbProfile as any)?.date_expiration_paiement || meta.date_expiration_paiement || null,
-            statut_paiement: (dbProfile as any)?.statut_paiement || meta.statut_paiement || "a_jour",
+            date_expiration_paiement: dbProfile?.date_expiration_paiement || meta.date_expiration_paiement || null,
+            statut_paiement: dbProfile?.statut_paiement || meta.statut_paiement || "a_jour",
             created_at: authUser.created_at,
             updated_at: new Date().toISOString(),
             classe: foundClasse,
@@ -169,7 +168,7 @@ export function useCurrentUser() {
 
   const updateProfile = async (updates: {
     filiere?: "MPI" | "SML" | "MIASS";
-    niveau?: "L1" | "L2";
+    niveau?: "L1" | "L2" | "NB";
     phone?: string;
     specialite?: string;
     bio?: string;
@@ -185,7 +184,10 @@ export function useCurrentUser() {
       const nextAvatar = updates.avatar_url !== undefined ? updates.avatar_url : (user.avatar_url || currentMeta.avatar_url || null);
       const nextClasseCode = `${nextNiveau}-${nextFiliere}`;
 
-      const foundClasse = MOCK_CLASSES.find((c) => c.code === nextClasseCode) || MOCK_CLASSES[0];
+      const foundClasse =
+        MOCK_CLASSES.find((c) => c.code === nextClasseCode) ||
+        MOCK_CLASSES.find((c) => c.niveau === nextNiveau) ||
+        MOCK_CLASSES[0];
       const foundFiliere = MOCK_FILIERES.find((f) => f.code === nextFiliere) || MOCK_FILIERES[0];
 
       // Mettre à jour Supabase Auth metadata (SANS avatar_url pour éviter l'erreur HTTP 431 / header data too large)

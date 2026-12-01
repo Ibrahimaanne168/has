@@ -83,7 +83,7 @@ export async function GET(request: NextRequest) {
     const nowIso = new Date().toISOString();
     const newExpiration = isAccepting ? calculateNextRenewalExpiration() : nowIso;
 
-    const { data: upProfile } = await supabaseAdmin
+    let { data: upProfile, error: upProfErr } = await supabaseAdmin
       .from("profiles")
       .update({
         is_active: isAccepting,
@@ -93,6 +93,21 @@ export async function GET(request: NextRequest) {
       .eq("id", studentId)
       .select()
       .maybeSingle();
+
+    if (upProfErr) {
+      const fallbackUp = await supabaseAdmin
+        .from("profiles")
+        .update({
+          is_active: isAccepting,
+          updated_at: nowIso,
+        })
+        .eq("id", studentId)
+        .select()
+        .maybeSingle();
+      if (!fallbackUp.error && fallbackUp.data) {
+        upProfile = fallbackUp.data;
+      }
+    }
 
     if (upProfile) {
       updateSuccess = true;

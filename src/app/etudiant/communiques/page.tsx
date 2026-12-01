@@ -30,12 +30,19 @@ export default function EtudiantCommuniquesPage() {
     return matchesSearch && matchesImportant;
   });
 
+  const userClasseUpper = (user.classe?.code || "").toUpperCase();
+  const userNiveau = (
+    user.classe?.niveau ||
+    (userClasseUpper.includes("NB") ? "NB" : userClasseUpper.startsWith("L2") ? "L2" : "L1")
+  ) as "L1" | "L2" | "NB";
+
   return (
     <DashboardLayout
       role="etudiant"
       userName={user.full_name}
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
+      userNiveau={userNiveau}
     >
       <div className="space-y-6">
         <div>

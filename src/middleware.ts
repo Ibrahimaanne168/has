@@ -96,25 +96,47 @@ export async function middleware(request: NextRequest) {
   // Récupération du rôle : vérification profiles si possible, avec fallback robuste sur user_metadata et email
   let userRole = (user.user_metadata?.role as string) || null;
   const meta = user.user_metadata || {};
-  let profileData: any = null;
+  let profileData: Record<string, unknown> | null = null;
   let isActive = true;
 
   if (userRole === "etudiant") {
-    isActive = meta.is_active === true && meta.statut_inscription === "valide";
+    isActive = meta.statut_inscription
+      ? meta.is_active === true && meta.statut_inscription === "valide"
+      : meta.is_active === true;
   }
 
   try {
-    const { data: profile } = await supabase
+    const { data: initialProfile, error: profQueryErr } = await supabase
       .from("profiles")
       .select("role, is_active, statut_inscription")
       .eq("id", user.id)
       .maybeSingle();
 
+    let profile = initialProfile;
+    if (profQueryErr) {
+      const fallbackRes = await supabase
+        .from("profiles")
+        .select("role, is_active")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (!fallbackRes.error && fallbackRes.data) {
+        profile = { ...fallbackRes.data, statut_inscription: null } as typeof profile;
+      }
+    }
+
     if (profile) {
-      profileData = profile;
+      profileData = profile as Record<string, unknown>;
       if (profile.role) userRole = profile.role;
       if (profile.role === "etudiant") {
-        isActive = profile.is_active === true && profile.statut_inscription === "valide";
+        if (profile.statut_inscription) {
+          isActive = profile.is_active === true && profile.statut_inscription === "valide";
+        } else if (meta.statut_inscription) {
+          isActive =
+            meta.statut_inscription === "valide" &&
+            (profile.is_active === true || meta.is_active === true);
+        } else if (profile.is_active !== undefined && profile.is_active !== null) {
+          isActive = profile.is_active === true;
+        }
       } else if (profile.is_active !== undefined && profile.is_active !== null) {
         isActive = profile.is_active;
       }

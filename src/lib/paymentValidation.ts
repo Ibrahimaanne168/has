@@ -78,18 +78,13 @@ export function calculateNextRenewalExpiration(
   currentExpiration?: string | Date | null,
   referenceDate: Date = new Date()
 ): string {
-  const minFirstCycle = new Date(OFFICIAL_FIRST_CYCLE_EXPIRATION_ISO);
   if (currentExpiration) {
     const exp = new Date(currentExpiration);
     if (!isNaN(exp.getTime()) && exp.getTime() > referenceDate.getTime()) {
       return addOneMonth(exp).toISOString();
-      const baseDate = exp.getTime() < minFirstCycle.getTime() ? minFirstCycle : exp;
-      return addOneMonth(baseDate).toISOString();
     }
   }
   return addOneMonth(referenceDate).toISOString();
-  const base = referenceDate.getTime() < minFirstCycle.getTime() ? minFirstCycle : referenceDate;
-  return addOneMonth(base).toISOString();
 }
 
 export interface StudentPaymentStatus {
@@ -117,7 +112,6 @@ export function getStudentPaymentStatus(
     statut_inscription?: string | null;
     is_active?: boolean | null;
     role?: string | null;
-    [key: string]: any;
   } | null | undefined,
   referenceDate: Date = new Date()
 ): StudentPaymentStatus {

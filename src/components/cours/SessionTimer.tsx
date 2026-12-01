@@ -10,52 +10,90 @@ interface TimeLeft {
   seconds: number;
 }
 
-type Niveau = "NB" | "L1" | "L2";
+type Niveau = "GENERAL" | "NB" | "L1" | "L2";
 
 interface SessionConfig {
   label: string;
   shortLabel: string;
-  color: "coral" | "blue" | "navy";
+  bannerText: string;
+  color: "coral" | "blue" | "navy" | "slate";
   endDate: Date;
   startDate?: Date;
   description: string;
   endDateLabel: string;
 }
 
+function getMonthPeriod(): { monthLabel: string; endDate: Date; endDateLabel: string } {
+  const now = new Date();
+  const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+  const monthLabel = now.toLocaleDateString("fr-FR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Dakar",
+  });
+  const endDateLabelRaw = endDate.toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Dakar",
+  });
+  const endDateLabel = endDateLabelRaw.charAt(0).toUpperCase() + endDateLabelRaw.slice(1);
+  return { monthLabel, endDate, endDateLabel };
+}
+
 function getSessionConfig(niveau: Niveau): SessionConfig {
-  // Session NB : du 28 Nov 2026 au 27 Déc 2026
+  const { monthLabel, endDate, endDateLabel } = getMonthPeriod();
+
+  // Timer général du mois (Espace Professeur & Administration)
+  if (niveau === "GENERAL") {
+    return {
+      label: `Cycle Mensuel — ${monthLabel}`,
+      shortLabel: "Mois académique",
+      bannerText: `Cycle mensuel en cours (${monthLabel})`,
+      color: "slate",
+      endDate,
+      description: `Suivi du calendrier mensuel de Halil Académie Scientifique pour ${monthLabel}.`,
+      endDateLabel,
+    };
+  }
+
+  // Session NB : du 28 Nov 2026 au 27 Déc 2026 (spécifique Nouveaux Bacheliers)
   if (niveau === "NB") {
     return {
       label: "Session Intensive Nouveaux Bacheliers",
       shortLabel: "Session NB",
+      bannerText: "Session Intensive Nouveaux Bacheliers en cours",
       color: "coral",
       startDate: new Date(2026, 10, 28, 20, 0, 0),
       endDate: new Date(2026, 11, 27, 23, 59, 59),
-      description: "Vos cours se poursuivent jusqu'au dimanche 27 décembre 2026 inclus. Restez assidus !",
+      description: "Session préparatoire Nouveaux Bacheliers jusqu'au dimanche 27 décembre 2026 inclus. Restez assidus !",
       endDateLabel: "Dimanche 27 Décembre 2026",
     };
   }
-  // Session L1 : même période académique — Semestre 2 jusqu'au 31 Mai 2027
+
+  // Session L1 : spécifique Licence 1
   if (niveau === "L1") {
     return {
-      label: "Semestre 2 — Licence 1",
-      shortLabel: "Semestre L1",
+      label: "Programme Licence 1 (MPI • SML • MIASS)",
+      shortLabel: "Licence 1 (L1)",
+      bannerText: `Programme Licence 1 en cours (${monthLabel})`,
       color: "blue",
-      startDate: new Date(2027, 0, 1, 0, 0, 0),
-      endDate: new Date(2027, 4, 31, 23, 59, 59),
-      description: "Vos cours du Semestre 2 se poursuivent. Restez réguliers et assidus !",
-      endDateLabel: "Samedi 31 Mai 2027",
+      endDate,
+      description: "Vos cours et supports officiels de Licence 1 se poursuivent tout au long du mois. Restez réguliers !",
+      endDateLabel,
     };
   }
-  // Session L2 : même période académique — Semestre 4 jusqu'au 31 Mai 2027
+
+  // Session L2 : spécifique Licence 2
   return {
-    label: "Semestre 4 — Licence 2",
-    shortLabel: "Semestre L2",
+    label: "Programme Licence 2 (MPI • SML • MIASS)",
+    shortLabel: "Licence 2 (L2)",
+    bannerText: `Programme Licence 2 en cours (${monthLabel})`,
     color: "navy",
-    startDate: new Date(2027, 0, 1, 0, 0, 0),
-    endDate: new Date(2027, 4, 31, 23, 59, 59),
-    description: "Vos cours du Semestre 4 se poursuivent. Continuez sur votre lancée !",
-    endDateLabel: "Samedi 31 Mai 2027",
+    endDate,
+    description: "Vos cours et évaluations de Licence 2 se poursuivent tout au long du mois. Continuez sur votre lancée !",
+    endDateLabel,
   };
 }
 
@@ -117,45 +155,57 @@ export function SessionTimer({
       ? "from-[#0f2744] via-[#16365c] to-[#0f2744]"
       : niveau === "L1"
       ? "from-[#1a3c5e] via-[#1f4a75] to-[#1a3c5e]"
-      : "from-[#0f2744] via-[#152e55] to-[#0f2744]";
+      : niveau === "L2"
+      ? "from-[#0f2744] via-[#152e55] to-[#0f2744]"
+      : "from-[#0f2744] via-[#1b314b] to-[#0f2744]";
 
   const accentColor =
-    niveau === "NB" ? "#e0521c" : niveau === "L1" ? "#3b82f6" : "#6366f1";
+    niveau === "NB" ? "#e0521c" : niveau === "L1" ? "#3b82f6" : niveau === "L2" ? "#6366f1" : "#94a3b8";
 
   const accentBorderClass =
     niveau === "NB"
       ? "border-[#e0521c]/40"
       : niveau === "L1"
       ? "border-blue-500/40"
-      : "border-indigo-500/40";
+      : niveau === "L2"
+      ? "border-indigo-500/40"
+      : "border-slate-500/40";
 
   const badgeClass =
     niveau === "NB"
       ? "bg-[#e0521c] text-white"
       : niveau === "L1"
       ? "bg-blue-600 text-white"
-      : "bg-indigo-600 text-white";
+      : niveau === "L2"
+      ? "bg-indigo-600 text-white"
+      : "bg-slate-600 text-white";
 
   const sepClass =
     niveau === "NB"
       ? "text-[#e0521c]"
       : niveau === "L1"
       ? "text-blue-400"
-      : "text-indigo-400";
+      : niveau === "L2"
+      ? "text-indigo-400"
+      : "text-slate-300";
 
   const secBlockClass =
     niveau === "NB"
       ? "bg-[#e0521c]/25 border-[#e0521c]/40"
       : niveau === "L1"
       ? "bg-blue-500/25 border-blue-400/40"
-      : "bg-indigo-500/25 border-indigo-400/40";
+      : niveau === "L2"
+      ? "bg-indigo-500/25 border-indigo-400/40"
+      : "bg-slate-500/25 border-slate-400/40";
 
   const secTextClass =
     niveau === "NB"
       ? "text-[#e0521c]"
       : niveau === "L1"
       ? "text-blue-300"
-      : "text-indigo-300";
+      : niveau === "L2"
+      ? "text-indigo-300"
+      : "text-slate-200";
 
   // ── VARIANT BANNER ──
   if (variant === "banner") {
@@ -178,10 +228,16 @@ export function SessionTimer({
           <span className="truncate">
             {isAlertRed ? (
               <strong className="text-amber-200 uppercase tracking-wide">
-                Dernière ligne droite ! Moins de 5 jours
+                {niveau === "NB"
+                  ? "Dernière ligne droite Session NB ! Moins de 5 jours"
+                  : niveau === "L1"
+                  ? "Fin du mois Licence 1 imminente ! Moins de 5 jours"
+                  : niveau === "L2"
+                  ? "Fin du mois Licence 2 imminente ! Moins de 5 jours"
+                  : "Fin du mois académique — Moins de 5 jours restants"}
               </strong>
             ) : (
-              <span>{config.label} en cours</span>
+              <span>{config.bannerText}</span>
             )}
             {" — "}
             Fin le {config.endDateLabel}

@@ -34,7 +34,13 @@ export default function EtudiantProfilPage() {
 
   const [phone, setPhone] = useState("");
   const [filiere, setFiliere] = useState<"MPI" | "SML" | "MIASS">("MPI");
-  const [niveau, setNiveau] = useState<"L1" | "L2">("L1");
+  const [niveau, setNiveau] = useState<"L1" | "L2" | "NB">("L1");
+
+  const userClasseUpper = (user.classe?.code || "").toUpperCase();
+  const userNiveau = (
+    user.classe?.niveau ||
+    (userClasseUpper.includes("NB") ? "NB" : userClasseUpper.startsWith("L2") ? "L2" : "L1")
+  ) as "L1" | "L2" | "NB";
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -53,7 +59,10 @@ export default function EtudiantProfilPage() {
       else if (user.classe?.code?.includes("MIASS")) setFiliere("MIASS");
       else setFiliere("MPI");
 
-      if (user.classe?.code?.startsWith("L2") || user.classe?.niveau === "L2") setNiveau("L2");
+      const codeUpper = (user.classe?.code || "").toUpperCase();
+      const nivUpper = (user.classe?.niveau || "").toUpperCase();
+      if (codeUpper.includes("NB") || nivUpper === "NB") setNiveau("NB");
+      else if (codeUpper.startsWith("L2") || nivUpper === "L2") setNiveau("L2");
       else setNiveau("L1");
     }
   }, [user]);
@@ -169,6 +178,7 @@ export default function EtudiantProfilPage() {
       userName={user.full_name}
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
+      userNiveau={userNiveau}
     >
       <div className="space-y-6 max-w-4xl">
 
@@ -322,9 +332,10 @@ export default function EtudiantProfilPage() {
                     <label className="block text-xs font-semibold text-slate-700 dark:text-[#F5F7FA] mb-1.5">Niveau</label>
                     <select
                       value={niveau}
-                      onChange={(e) => setNiveau(e.target.value as "L1" | "L2")}
+                      onChange={(e) => setNiveau(e.target.value as "L1" | "L2" | "NB")}
                       className="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-xs font-medium text-slate-900 dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
                     >
+                      <option value="NB">Nouveaux Bacheliers (NB)</option>
                       <option value="L1">Licence 1 (L1)</option>
                       <option value="L2">Licence 2 (L2)</option>
                     </select>

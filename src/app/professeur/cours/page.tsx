@@ -125,7 +125,9 @@ export default function ProfesseurCoursPage() {
     // Classes cibles garanties (si la matière n'a pas de classes, on met les classes du niveau pour que tous les étudiants le voient)
     let targetClasses = matiere?.classes || [];
     if (!targetClasses || targetClasses.length === 0) {
-      if (matiere?.niveau === "L2") {
+      if (matiere?.niveau === "NB") {
+        targetClasses = ["NB-MPI", "NB-SML", "NB-MIASS"];
+      } else if (matiere?.niveau === "L2") {
         targetClasses = ["L2-MPI", "L2-SML", "L2-MIASS"];
       } else {
         targetClasses = ["L1-MPI", "L1-SML", "L1-MIASS"];
@@ -136,7 +138,13 @@ export default function ProfesseurCoursPage() {
       targetClasses.some((tc) => tc.replace(/[\s-_]/g, "").toUpperCase() === c.code.replace(/[\s-_]/g, "").toUpperCase())
     ) || classes[0];
 
-    const matiereLevel = matiere?.niveau || (matiere?.code?.includes("2") ? "L2" : "L1");
+    const matiereLevel =
+      matiere?.niveau ||
+      (targetClasses.some((tc) => tc.toUpperCase().includes("NB"))
+        ? "NB"
+        : matiere?.code?.includes("2")
+        ? "L2"
+        : "L1");
     const completeMatiere = matiere ? { ...matiere, niveau: matiereLevel, classes: targetClasses } : undefined;
 
     const defaultSupportUrl =

@@ -181,7 +181,7 @@ export default function ProfesseurEDTPage() {
               Emploi du Temps des Cours
             </h1>
             <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-1">
-              Consultez l&apos;intégralité des cours officiels de <strong>Licence 1</strong> et <strong>Licence 2</strong> avec les liens Google Meet associés.
+              Consultez l&apos;intégralité des cours officiels des <strong>Nouveaux Bacheliers (NB)</strong>, de <strong>Licence 1</strong> et de <strong>Licence 2</strong> avec les liens Google Meet associés.
             </p>
           </div>
 

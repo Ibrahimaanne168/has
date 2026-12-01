@@ -16,7 +16,6 @@ import {
   MessageSquare,
   MessagesSquare,
   Users,
-  Settings,
   LayoutDashboard,
   FolderPlus,
   FileText,
@@ -34,7 +33,6 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { DriveRecordingsModal, GoogleDriveIcon } from "@/components/cours/DriveRecordingsModal";
 import { DRIVE_RECORDINGS } from "@/lib/driveLinks";
 import { UserRole } from "@/lib/types";
-import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
 import { SessionTimer } from "@/components/cours/SessionTimer";
 
 interface NavItem {
@@ -79,7 +77,7 @@ export function DashboardLayout({
           const niv = (parsed.classe?.niveau || parsed.classe?.code || "").toUpperCase();
           if (niv.includes("NB")) return true;
         }
-      } catch {}
+      } catch { }
     }
     return false;
   }, [userNiveau]);
@@ -94,7 +92,7 @@ export function DashboardLayout({
           const niv = parsed.classe?.niveau || parsed.classe?.code;
           if (niv && (niv.includes("2") || niv.toUpperCase().includes("L2"))) return "L2";
         }
-      } catch {}
+      } catch { }
     }
     return "L1";
   }, [userNiveau]);
@@ -107,25 +105,25 @@ export function DashboardLayout({
   // Navigation par rôle (interface simplifiée et épurée pour les Nouveaux Bacheliers)
   const etudiantNav: NavItem[] = isNB
     ? [
-        { label: "Vue d'ensemble", href: "/etudiant", icon: <LayoutDashboard className="w-5 h-5" /> },
-        { label: "Emploi du temps (Fixe)", href: "/etudiant/edt", icon: <Calendar className="w-5 h-5" />, badge: "Important" },
-        { label: "Corps Professoral", href: "/etudiant/professeurs", icon: <Users className="w-5 h-5" />, badge: "Équipe" },
-        { label: "Cours & Supports", href: "/etudiant/cours", icon: <BookOpen className="w-5 h-5" /> },
-        { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-5 h-5" /> },
-        { label: "Chat Nouveaux Bacheliers", href: "/etudiant/chat", icon: <MessagesSquare className="w-5 h-5" />, badge: "En direct" },
-        { label: "Mon Profil", href: "/etudiant/profil", icon: <User className="w-5 h-5" /> },
-      ]
+      { label: "Vue d'ensemble", href: "/etudiant", icon: <LayoutDashboard className="w-5 h-5" /> },
+      { label: "Emploi du temps (Fixe)", href: "/etudiant/edt", icon: <Calendar className="w-5 h-5" />, badge: "Important" },
+      { label: "Corps Professoral", href: "/etudiant/professeurs", icon: <Users className="w-5 h-5" />, badge: "Équipe" },
+      { label: "Cours & Supports", href: "/etudiant/cours", icon: <BookOpen className="w-5 h-5" /> },
+      { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-5 h-5" /> },
+      { label: "Chat Nouveaux Bacheliers", href: "/etudiant/chat", icon: <MessagesSquare className="w-5 h-5" />, badge: "En direct" },
+      { label: "Mon Profil", href: "/etudiant/profil", icon: <User className="w-5 h-5" /> },
+    ]
     : [
-        { label: "Vue d'ensemble", href: "/etudiant", icon: <LayoutDashboard className="w-5 h-5" /> },
-        { label: "Cours & Supports", href: "/etudiant/cours", icon: <BookOpen className="w-5 h-5" /> },
-        { label: "Marketplace PDF", href: "/marketplace", icon: <ShoppingBag className="w-5 h-5" />, badge: "Boutique" },
-        { label: "Emploi du temps", href: "/etudiant/edt", icon: <Calendar className="w-5 h-5" /> },
-        { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-5 h-5" />, badge: "Important" },
-        { label: "Corps Professoral", href: "/etudiant/professeurs", icon: <Users className="w-5 h-5" /> },
-        { label: "Messagerie", href: "/etudiant/messages", icon: <MessageSquare className="w-5 h-5" /> },
-        { label: "Chat Général", href: "/etudiant/chat", icon: <MessagesSquare className="w-5 h-5" />, badge: "En direct" },
-        { label: "Mon Profil", href: "/etudiant/profil", icon: <User className="w-5 h-5" /> },
-      ];
+      { label: "Vue d'ensemble", href: "/etudiant", icon: <LayoutDashboard className="w-5 h-5" /> },
+      { label: "Cours & Supports", href: "/etudiant/cours", icon: <BookOpen className="w-5 h-5" /> },
+      { label: "Marketplace PDF", href: "/marketplace", icon: <ShoppingBag className="w-5 h-5" />, badge: "Boutique" },
+      { label: "Emploi du temps", href: "/etudiant/edt", icon: <Calendar className="w-5 h-5" /> },
+      { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-5 h-5" />, badge: "Important" },
+      { label: "Corps Professoral", href: "/etudiant/professeurs", icon: <Users className="w-5 h-5" /> },
+      { label: "Messagerie", href: "/etudiant/messages", icon: <MessageSquare className="w-5 h-5" /> },
+      { label: "Chat Général", href: "/etudiant/chat", icon: <MessagesSquare className="w-5 h-5" />, badge: "En direct" },
+      { label: "Mon Profil", href: "/etudiant/profil", icon: <User className="w-5 h-5" /> },
+    ];
 
   const professeurNav: NavItem[] = [
     { label: "Tableau de bord", href: "/professeur", icon: <LayoutDashboard className="w-5 h-5" /> },
@@ -185,7 +183,7 @@ export function DashboardLayout({
       try {
         const cached = localStorage.getItem("has_active_admin_session");
         if (cached) return JSON.parse(cached);
-      } catch {}
+      } catch { }
     }
     return null;
   });
@@ -213,7 +211,7 @@ export function DashboardLayout({
               if (p.username) username = p.username;
               if (p.matricule) mat = p.matricule;
             }
-          } catch {}
+          } catch { }
 
           const uEmail = (authUser.email || "").toLowerCase();
           const isIbou = username.toLowerCase() === "ibou" || uEmail.includes("ibou") || (name && name.toLowerCase() === "el hadji");
@@ -240,7 +238,7 @@ export function DashboardLayout({
             }
           }
         }
-      } catch {}
+      } catch { }
     }
     detectAdmin();
   }, [userEmail]);
@@ -273,15 +271,15 @@ export function DashboardLayout({
     isAdminSession && currentAdminInfo
       ? currentAdminInfo.name
       : role === "etudiant" && userName.toLowerCase().includes("administration")
-      ? "Ibrahima Anne"
-      : userName;
+        ? "Ibrahima Anne"
+        : userName;
 
   const displayMatricule =
     isAdminSession && currentAdminInfo
       ? currentAdminInfo.matricule
       : role === "etudiant" && (matriculeOrTitle === "ADM001" || !matriculeOrTitle)
-      ? "ETU001"
-      : matriculeOrTitle;
+        ? "ETU001"
+        : matriculeOrTitle;
 
   const displayEmail =
     isAdminSession && currentAdminInfo
@@ -290,9 +288,9 @@ export function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F14] text-slate-900 dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
-      {/* Timer de session par niveau (uniquement pour les espaces connectés — étudiant et prof) */}
+      {/* Timer : spécifique par niveau côté étudiant (NB/L1/L2), et timer général du mois côté prof/admin */}
       {role === "etudiant" && <SessionTimer niveau={timerNiveau} variant="banner" />}
-      {role === "professeur" && <SessionTimer niveau="L1" variant="banner" />}
+      {(role === "professeur" || role === "admin") && <SessionTimer niveau="GENERAL" variant="banner" />}
       <NotificationBanner />
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#263241] transition-colors">
         <div className="px-4 sm:px-6 lg:px-8">
@@ -369,11 +367,10 @@ export function DashboardLayout({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-[#0f2744] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
-                        : "text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#151D27] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
-                    }`}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
+                      ? "bg-[#0f2744] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
+                      : "text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#151D27] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
+                      }`}
                   >
                     <div className="flex items-center gap-3">
                       <span className={isActive ? "text-[#e0521c]" : "text-slate-400 dark:text-[#687585]"}>
@@ -383,13 +380,12 @@ export function DashboardLayout({
                     </div>
                     {item.badge && (
                       <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                          isActive
-                            ? "bg-white/20 text-white"
-                            : item.badge === "En direct"
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${isActive
+                          ? "bg-white/20 text-white"
+                          : item.badge === "En direct"
                             ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
                             : "bg-[#e0521c]/10 text-[#e0521c] dark:bg-[#e0521c]/20 dark:text-[#f69562]"
-                        }`}
+                          }`}
                       >
                         {item.badge}
                       </span>
@@ -477,11 +473,10 @@ export function DashboardLayout({
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileSidebarOpen(false)}
-                        className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium ${
-                          isActive
-                            ? "bg-[#0f2744] dark:bg-[#1a385c] text-white"
-                            : "text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#151D27]"
-                        }`}
+                        className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium ${isActive
+                          ? "bg-[#0f2744] dark:bg-[#1a385c] text-white"
+                          : "text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#151D27]"
+                          }`}
                       >
                         <div className="flex items-center gap-3">
                           <span>{item.icon}</span>

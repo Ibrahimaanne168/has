@@ -45,6 +45,12 @@ export default function AdminAuditPage() {
   const [search, setSearch] = useState("");
   const [selectedAction, setSelectedAction] = useState<string>("ALL");
   const [selectedEntry, setSelectedEntry] = useState<AuditEntry | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   const loadLogs = useCallback(async () => {
     setLoading(true);
@@ -83,7 +89,7 @@ export default function AdminAuditPage() {
 
   const formatRelativeTime = (dateStr: string) => {
     try {
-      const diff = Date.now() - new Date(dateStr).getTime();
+      const diff = nowMs - new Date(dateStr).getTime();
       const mins = Math.floor(diff / 60000);
       if (mins < 1) return "À l'instant";
       if (mins < 60) return `Il y a ${mins} min`;

@@ -34,8 +34,12 @@ function EtudiantMessagesContent() {
   const preDestId = searchParams.get("dest");
   const preDestName = searchParams.get("name");
 
-  const niveau = user.classe?.niveau || "L1";
   const classeCode = user.classe?.code || "L1-MPI";
+  const classeUpper = classeCode.toUpperCase();
+  const niveau = (
+    user.classe?.niveau ||
+    (classeUpper.includes("NB") ? "NB" : classeUpper.startsWith("L2") ? "L2" : "L1")
+  ) as "L1" | "L2" | "NB";
 
   const [tab, setTab] = useState<"inbox" | "sent">("inbox");
   const [allMessages, setAllMessages] = useState<Message[]>([]);
@@ -167,6 +171,7 @@ function EtudiantMessagesContent() {
       userName={user.full_name}
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
+      userNiveau={niveau}
     >
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

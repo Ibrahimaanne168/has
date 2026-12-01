@@ -82,6 +82,8 @@ export async function handleReminderNotification(params: {
 
     if (allSeances.length === 0) {
       allSeances = DEFAULT_SEANCES_EDT;
+    } else if (!allSeances.some((s) => s.niveau === "NB")) {
+      allSeances = [...allSeances, ...DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB")];
     }
   }
 
@@ -315,12 +317,21 @@ export async function handleReminderNotification(params: {
         continue;
       }
 
-      const seanceNiveau = seance.niveau || (seance.classe_nom?.includes("Licence 2") ? "L2" : "L1");
+      const seanceNiveau =
+        seance.niveau ||
+        (seance.classe_nom?.toUpperCase().includes("BACHELIER") || seance.classe_nom?.toUpperCase().includes("NB")
+          ? "NB"
+          : seance.classe_nom?.includes("Licence 2")
+          ? "L2"
+          : "L1");
       const seanceFilieres = seance.filieres || [];
 
       const targetedStudents = students.filter((stu) => {
         const meta = stu.user_metadata || {};
-        const stuNiveau = meta.niveau || (meta.classe?.includes("L2") ? "L2" : "L1");
+        const stuClasseUpper = String(meta.classe || "").toUpperCase();
+        const stuNiveau =
+          meta.niveau ||
+          (stuClasseUpper.includes("NB") ? "NB" : stuClasseUpper.includes("L2") ? "L2" : "L1");
         const stuFiliere = (meta.filiere || meta.classe || "").toUpperCase();
         if (stuNiveau !== seanceNiveau) return false;
         if (seanceFilieres.length === 0 || seanceFilieres.length >= 3) return true;

@@ -375,7 +375,7 @@ export default function EtudiantEDTPage() {
                   Aucun cours programmé pour ce filtre
                 </p>
                 <p className="text-xs text-slate-400 dark:text-[#687585]">
-                  Sélectionnez « Tous les cours L{userNiveau === "L2" ? "2" : "1"} » ou vérifiez ultérieurement.
+                  Sélectionnez « Tous les cours {userNiveau === "NB" ? "NB" : `L${userNiveau === "L2" ? "2" : "1"}`} » ou vérifiez ultérieurement.
                 </p>
               </div>
             ) : (
