@@ -16,8 +16,6 @@ import {
   XCircle,
   Clock,
   X,
-  Sparkles,
-  Copy,
 } from "lucide-react";
 import { AuthShell } from "@/components/layout/AuthShell";
 import { Button } from "@/components/ui/Button";
@@ -71,7 +69,6 @@ function InscriptionContent() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [copiedPwd, setCopiedPwd] = useState(false);
 
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -415,58 +412,6 @@ function InscriptionContent() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleGenerateSecurePassword = () => {
-    const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-    const lower = "abcdefghijkmnopqrstuvwxyz";
-    const digits = "23456789";
-    const specials = "@$!%*?&_-";
-    const all = upper + lower + digits + specials;
-
-    const pick = (pool: string) => {
-      if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
-        const arr = new Uint32Array(1);
-        window.crypto.getRandomValues(arr);
-        return pool[arr[0] % pool.length];
-      }
-      return pool[Math.floor(Math.random() * pool.length)];
-    };
-
-    const chars = [
-      pick(upper),
-      pick(upper),
-      pick(lower),
-      pick(lower),
-      pick(digits),
-      pick(digits),
-      pick(specials),
-    ];
-    while (chars.length < 14) {
-      chars.push(pick(all));
-    }
-    for (let i = chars.length - 1; i > 0; i--) {
-      const randIdx =
-        typeof window !== "undefined" && window.crypto?.getRandomValues
-          ? window.crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1)
-          : Math.floor(Math.random() * (i + 1));
-      [chars[i], chars[randIdx]] = [chars[randIdx], chars[i]];
-    }
-
-    const generated = chars.join("");
-    setPassword(generated);
-    setConfirmPassword(generated);
-    setShowPassword(true);
-    setCopiedPwd(false);
-  };
-
-  const handleCopyPassword = async () => {
-    if (!password) return;
-    try {
-      await navigator.clipboard.writeText(password);
-      setCopiedPwd(true);
-      setTimeout(() => setCopiedPwd(false), 2000);
-    } catch { }
   };
 
   // Finalisation Login + Mot de passe + Validation mot de passe
@@ -1000,72 +945,36 @@ function InscriptionContent() {
                   )}
                 </div>
 
-                <div className="space-y-2">
-                  <Input
-                    id="signup-password"
-                    name="password"
-                    label="Mot de passe"
-                    type={showPassword ? "text" : "password"}
-                    required
-                    minLength={8}
-                    placeholder="••••••••••••"
-                    autoComplete="new-password"
-                    rightIcon={
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        aria-label={
-                          showPassword
-                            ? "Masquer le mot de passe"
-                            : "Afficher le mot de passe"
-                        }
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] rounded-lg cursor-pointer"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="w-4 h-4" strokeWidth={1.8} />
-                        ) : (
-                          <Eye className="w-4 h-4" strokeWidth={1.8} />
-                        )}
-                      </button>
-                    }
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      setCopiedPwd(false);
-                    }}
-                  />
-
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                <Input
+                  id="signup-password"
+                  name="password"
+                  label="Mot de passe"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  placeholder="••••••••••••"
+                  autoComplete="new-password"
+                  rightIcon={
                     <button
                       type="button"
-                      onClick={handleGenerateSecurePassword}
-                      className="min-h-[36px] px-3 py-1.5 rounded-[10px] bg-[#eef2f7] hover:bg-[#e6ebf2] dark:bg-[#151D27] dark:hover:bg-[#1c2633] border border-[#e6ebf2] dark:border-[#263241] text-xs font-semibold text-[#0e2643] dark:text-[#F5F7FA] inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={
+                        showPassword
+                          ? "Masquer le mot de passe"
+                          : "Afficher le mot de passe"
+                      }
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] rounded-lg cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#c2410c] dark:text-[#e0511b]" strokeWidth={1.8} />
-                      <span>Proposer un mot de passe sécurisé</span>
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" strokeWidth={1.8} />
+                      ) : (
+                        <Eye className="w-4 h-4" strokeWidth={1.8} />
+                      )}
                     </button>
-
-                    {password && (
-                      <button
-                        type="button"
-                        onClick={handleCopyPassword}
-                        className="min-h-[36px] px-3 py-1.5 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        {copiedPwd ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600" strokeWidth={2} />
-                            <span className="text-emerald-700 dark:text-emerald-400">Copié</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5 text-[#5a6a80]" strokeWidth={1.8} />
-                            <span>Copier</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
-                </div>
+                  }
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
 
                 <Input
                   id="signup-confirm-password"
