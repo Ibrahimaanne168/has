@@ -8,12 +8,12 @@ export function Footer() {
   const { t } = useLanguage();
 
   return (
-    <footer className="bg-[#0f2744] dark:bg-[#070b10] border-t border-slate-800 dark:border-[#263241] transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+    <footer className="bg-[#0e2643] dark:bg-[#070b10] border-t border-white/10 dark:border-[#263241] transition-colors">
+      <div className="max-w-[1120px] mx-auto px-5 sm:px-8 py-8 sm:py-6">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#e6ebf2]/75">
           {/* Logo + Nom */}
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-full overflow-hidden bg-white shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/20">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo-has.jpg"
@@ -21,29 +21,31 @@ export function Footer() {
                 className="w-full h-full object-cover"
               />
             </div>
-            <span className="font-serif font-bold text-white text-sm">
+            <span className="font-serif font-bold text-white text-base">
               Halil Académie Scientifique
-            </span>
-            <span className="hidden sm:inline text-slate-600">·</span>
-            <span className="hidden sm:inline text-slate-400">
-              © {new Date().getFullYear()} {t("footer_rights")}
             </span>
           </div>
 
-          {/* Copyright mobile */}
-          <span className="sm:hidden text-slate-500">
-            © {new Date().getFullYear()} {t("footer_rights")}
-          </span>
-
           {/* Liens */}
-          <div className="flex items-center gap-5">
-            <Link href="/#contact" className="hover:text-white transition-colors">
+          <div className="flex items-center gap-6 text-[13px] font-medium text-[#e6ebf2]/85">
+            <Link
+              href="/#contact"
+              className="py-1.5 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff] rounded-md"
+            >
               {t("footer_contact")}
             </Link>
-            <Link href="/connexion" className="hover:text-white transition-colors">
+            <Link
+              href="/connexion"
+              className="py-1.5 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff] rounded-md"
+            >
               {t("footer_ent")}
             </Link>
           </div>
+
+          {/* Copyright unique */}
+          <p className="text-xs text-[#e6ebf2]/55 text-center sm:text-right">
+            © {new Date().getFullYear()} {t("footer_rights")}.
+          </p>
         </div>
       </div>
     </footer>

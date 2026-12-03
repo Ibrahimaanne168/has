@@ -1,148 +1,126 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calculator, Atom, Code2, Sparkles, BookOpen } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+
+interface MatiereEntry {
+  name: string;
+  detail?: string;
+}
 
 interface MatiereCategory {
   title: string;
-  icon: React.ReactNode;
-  iconBg: string;
-  items: string[];
+  items: MatiereEntry[];
 }
 
 const MATIERES_FR_L1: MatiereCategory[] = [
   {
-    title: "Mathématiques L1",
-    icon: <Calculator className="w-5 h-5 text-[#0f2744]" />,
-    iconBg: "bg-[#0f2744]/5 border-[#0f2744]/15",
+    title: "Mathématiques",
     items: [
-      "Analyse 1 (Suites, Limites & Continuité)",
-      "Algèbre 1 (Espaces Vectoriels & Matrices)",
-      "Analyse 2 (Calcul Intégral & Développements)",
-      "Algèbre 2 (Déterminants & Espaces Euclidiens)",
+      { name: "Analyse 1", detail: "Suites, Limites et Continuité" },
+      { name: "Algèbre 1", detail: "Espaces Vectoriels et Matrices" },
+      { name: "Analyse 2", detail: "Calcul Intégral et Développements" },
+      { name: "Algèbre 2", detail: "Déterminants et Espaces Euclidiens" },
     ],
   },
   {
-    title: "Physique L1",
-    icon: <Atom className="w-5 h-5 text-[#e0521c]" />,
-    iconBg: "bg-amber-500/10 border-amber-300/40 text-amber-800",
+    title: "Physique",
     items: [
-      "Mécanique du Point",
-      "Électricité (Régimes continu & transitoire)",
-      "Optique Géométrique",
+      { name: "Mécanique du Point" },
+      { name: "Électricité", detail: "Régimes continu et transitoire" },
+      { name: "Optique Géométrique" },
     ],
   },
   {
-    title: "Informatique L1",
-    icon: <Code2 className="w-5 h-5 text-emerald-700" />,
-    iconBg: "bg-emerald-50 border-emerald-300/40 text-emerald-800",
+    title: "Informatique",
     items: [
-      "Programmation Python Fondamentale",
-      "Langage C & Gestion Mémoire",
-      "Algorithmique & Structures de Données",
+      { name: "Programmation Python Fondamentale" },
+      { name: "Langage C et Gestion Mémoire" },
+      { name: "Algorithmique et Structures de Données" },
     ],
   },
 ];
 
 const MATIERES_FR_L2: MatiereCategory[] = [
   {
-    title: "Mathématiques L2",
-    icon: <Calculator className="w-5 h-5 text-[#0f2744]" />,
-    iconBg: "bg-[#0f2744]/5 border-[#0f2744]/15",
+    title: "Mathématiques",
     items: [
-      "Analyse 3 (Séries numériques & Fourier)",
-      "Algèbre 3 (Réduction & Diagonalisation)",
-      "Analyse Numérique Matricielle (LU, QR)",
-      "Probabilités & Statistique Inférentielle",
+      { name: "Analyse 3", detail: "Séries numériques et Fourier" },
+      { name: "Algèbre 3", detail: "Réduction et Diagonalisation" },
+      { name: "Analyse Numérique Matricielle", detail: "LU, QR" },
+      { name: "Probabilités et Statistique Inférentielle" },
     ],
   },
   {
-    title: "Physique L2",
-    icon: <Atom className="w-5 h-5 text-[#e0521c]" />,
-    iconBg: "bg-amber-500/10 border-amber-300/40 text-amber-800",
+    title: "Physique",
     items: [
-      "Mécanique Générale des Solides",
-      "Thermodynamique & Cycles Thermiques",
-      "Magnétostatique & Induction Électromagnétique",
+      { name: "Mécanique Générale des Solides" },
+      { name: "Thermodynamique et Cycles Thermiques" },
+      { name: "Magnétostatique et Induction Électromagnétique" },
     ],
   },
   {
-    title: "Informatique L2",
-    icon: <Code2 className="w-5 h-5 text-emerald-700" />,
-    iconBg: "bg-emerald-50 border-emerald-300/40 text-emerald-800",
+    title: "Informatique",
     items: [
-      "POO Python Avancée & Design Patterns",
-      "Bases de Données Relationnelles & SQL",
-      "Architecture des Ordinateurs",
+      { name: "POO Python Avancée et Design Patterns" },
+      { name: "Bases de Données Relationnelles et SQL" },
+      { name: "Architecture des Ordinateurs" },
     ],
   },
 ];
 
 const MATIERES_EN_L1: MatiereCategory[] = [
   {
-    title: "Mathematics Year 1",
-    icon: <Calculator className="w-5 h-5 text-[#0f2744]" />,
-    iconBg: "bg-[#0f2744]/5 border-[#0f2744]/15",
+    title: "Mathematics",
     items: [
-      "Calculus 1 (Sequences, Limits & Continuity)",
-      "Linear Algebra 1 (Vector Spaces & Matrices)",
-      "Calculus 2 (Integration & Taylor Expansions)",
-      "Linear Algebra 2 (Determinants & Euclidean Spaces)",
+      { name: "Calculus 1", detail: "Sequences, Limits and Continuity" },
+      { name: "Linear Algebra 1", detail: "Vector Spaces and Matrices" },
+      { name: "Calculus 2", detail: "Integration and Taylor Expansions" },
+      { name: "Linear Algebra 2", detail: "Determinants and Euclidean Spaces" },
     ],
   },
   {
-    title: "Physics Year 1",
-    icon: <Atom className="w-5 h-5 text-[#e0521c]" />,
-    iconBg: "bg-amber-500/10 border-amber-300/40 text-amber-800",
+    title: "Physics",
     items: [
-      "Point Particle Mechanics",
-      "Electromagnetism (DC & Transient Circuits)",
-      "Geometrical Optics",
+      { name: "Point Particle Mechanics" },
+      { name: "Electromagnetism", detail: "DC and Transient Circuits" },
+      { name: "Geometrical Optics" },
     ],
   },
   {
-    title: "Computer Science Year 1",
-    icon: <Code2 className="w-5 h-5 text-emerald-700" />,
-    iconBg: "bg-emerald-50 border-emerald-300/40 text-emerald-800",
+    title: "Computer Science",
     items: [
-      "Core Python Programming",
-      "C Language & Dynamic Memory",
-      "Algorithms & Fundamental Data Structures",
+      { name: "Core Python Programming" },
+      { name: "C Language and Dynamic Memory" },
+      { name: "Algorithms and Fundamental Data Structures" },
     ],
   },
 ];
 
 const MATIERES_EN_L2: MatiereCategory[] = [
   {
-    title: "Mathematics Year 2",
-    icon: <Calculator className="w-5 h-5 text-[#0f2744]" />,
-    iconBg: "bg-[#0f2744]/5 border-[#0f2744]/15",
+    title: "Mathematics",
     items: [
-      "Analysis 3 (Infinite Series & Fourier Analysis)",
-      "Linear Algebra 3 (Matrix Diagonalization & Jordan)",
-      "Numerical Matrix Analysis (LU, QR Decompositions)",
-      "Probability & Inferential Statistics",
+      { name: "Analysis 3", detail: "Infinite Series and Fourier Analysis" },
+      { name: "Linear Algebra 3", detail: "Matrix Diagonalization and Jordan" },
+      { name: "Numerical Matrix Analysis", detail: "LU, QR Decompositions" },
+      { name: "Probability and Inferential Statistics" },
     ],
   },
   {
-    title: "Physics Year 2",
-    icon: <Atom className="w-5 h-5 text-[#e0521c]" />,
-    iconBg: "bg-amber-500/10 border-amber-300/40 text-amber-800",
+    title: "Physics",
     items: [
-      "Rigid Body Mechanics",
-      "Thermodynamics & Heat Engines",
-      "Magnetostatics & Electromagnetic Induction",
+      { name: "Rigid Body Mechanics" },
+      { name: "Thermodynamics and Heat Engines" },
+      { name: "Magnetostatics and Electromagnetic Induction" },
     ],
   },
   {
-    title: "Computer Science Year 2",
-    icon: <Code2 className="w-5 h-5 text-emerald-700" />,
-    iconBg: "bg-emerald-50 border-emerald-300/40 text-emerald-800",
+    title: "Computer Science",
     items: [
-      "Advanced OOP Python & Software Patterns",
-      "Relational Databases, Schema Design & SQL",
-      "Computer Architecture & Low-Level Systems",
+      { name: "Advanced OOP Python and Software Patterns" },
+      { name: "Relational Databases, Schema Design and SQL" },
+      { name: "Computer Architecture and Low-Level Systems" },
     ],
   },
 ];
@@ -152,90 +130,91 @@ export function MatieresSection() {
   const [activeSpace, setActiveSpace] = useState<"L1" | "L2">("L1");
 
   const isEn = language === "en";
-  const listL1 = isEn ? MATIERES_EN_L1 : MATIERES_FR_L1;
-  const listL2 = isEn ? MATIERES_EN_L2 : MATIERES_FR_L2;
-  const currentList = activeSpace === "L1" ? listL1 : listL2;
+  const currentList =
+    activeSpace === "L1"
+      ? isEn
+        ? MATIERES_EN_L1
+        : MATIERES_FR_L1
+      : isEn
+        ? MATIERES_EN_L2
+        : MATIERES_FR_L2;
 
   return (
-    <section id="matieres" className="py-16 sm:py-24 bg-[#F8FAFC] dark:bg-[#0B0F14] border-b border-slate-200/80 dark:border-[#263241] transition-colors">
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-12 gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#0f2744]/8 dark:bg-[#151D27] text-[#0f2744] dark:text-[#e0521c] text-[11px] font-bold tracking-wider uppercase mb-3 border border-[#0f2744]/15 dark:border-[#263241]">
-              {t("matieres_kicker")}
-            </div>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              {t("matieres_title")}
-            </h2>
+    <section
+      id="matieres"
+      className="py-16 sm:py-24 bg-white dark:bg-[#0E131B] border-b border-[#e6ebf2] dark:border-[#263241] transition-colors"
+    >
+      <div className="max-w-[1120px] mx-auto px-5 sm:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+          <h2 className="font-serif text-[26px] sm:text-[36px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
+            {isEn ? "Our Subjects" : "Nos Matières"}
+          </h2>
+
+          {/* Sélecteur L1 / L2 type maquette */}
+          <div
+            role="tablist"
+            aria-label="Niveau universitaire"
+            className="grid grid-cols-2 sm:inline-grid p-1 rounded-[14px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] w-full sm:w-auto"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSpace === "L1"}
+              onClick={() => setActiveSpace("L1")}
+              className={`min-h-[44px] px-5 rounded-[10px] text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
+                activeSpace === "L1"
+                  ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
+                  : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
+              }`}
+            >
+              {t("tab_l1")}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSpace === "L2"}
+              onClick={() => setActiveSpace("L2")}
+              className={`min-h-[44px] px-5 rounded-[10px] text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
+                activeSpace === "L2"
+                  ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
+                  : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
+              }`}
+            >
+              {t("tab_l2")}
+            </button>
           </div>
-          <p className="text-slate-500 dark:text-[#AAB4C0] text-sm sm:text-base max-w-md">
-            {t("matieres_desc")}
-          </p>
         </div>
 
-        {/* 2 Espaces distincts : Matières L1 & Matières L2 */}
-        <div className="flex items-center justify-center sm:justify-start gap-2 mb-8 p-1.5 bg-slate-200/70 dark:bg-[#151D27] border border-transparent dark:border-[#263241] rounded-2xl w-fit mx-auto sm:mx-0">
-          <button
-            type="button"
-            onClick={() => setActiveSpace("L1")}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeSpace === "L1"
-                ? "bg-[#0f2744] dark:bg-[#e0521c] text-white shadow-md"
-                : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
-            }`}
-          >
-            <BookOpen className="w-4 h-4 text-[#e0521c] dark:text-white" />
-            <span>{t("tab_l1")}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveSpace("L2")}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeSpace === "L2"
-                ? "bg-[#0f2744] dark:bg-[#e0521c] text-white shadow-md"
-                : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-[#e0521c] dark:text-white" />
-            <span>{t("tab_l2")}</span>
-          </button>
-        </div>
-
-        {/* Grille du niveau sélectionné */}
-        <div className="space-y-4">
+        {/* Cartes par discipline */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           {currentList.map((category) => (
             <div
               key={category.title}
-              className="bg-white dark:bg-[#111821] border border-slate-200/90 dark:border-[#263241] rounded-xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_20px_-4px_rgba(0,0,0,0.5)] hover:shadow-md transition-all duration-200"
+              className="bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] p-5 sm:p-6 shadow-[0_1px_2px_rgba(13,27,47,0.04)] transition-colors"
             >
-              <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
-                <div className="flex items-center gap-3 md:w-56 shrink-0">
-                  <div
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border ${category.iconBg}`}
-                  >
-                    {category.icon}
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-tight">
-                      {category.title}
-                    </h3>
-                    <span className="text-[11px] font-mono font-bold text-[#e0521c] tracking-wider">
-                      {activeSpace}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex-1 flex flex-wrap gap-2">
-                  {category.items.map((item) => (
-                    <span
-                      key={item}
-                      className="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-100/80 dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] text-xs sm:text-sm font-medium border border-slate-200/80 dark:border-[#263241] hover:bg-slate-200/70 dark:hover:bg-[#1a2533] transition-colors"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <h3 className="font-serif text-[20px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
+                  {category.title}
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#e6ebf2] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] text-xs font-semibold">
+                  {activeSpace}
+                </span>
               </div>
+
+              <ul className="space-y-3">
+                {category.items.map((item) => (
+                  <li key={item.name} className="leading-snug">
+                    <p className="text-[14px] sm:text-[15px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      {item.name}
+                    </p>
+                    {item.detail && (
+                      <p className="text-xs sm:text-[13px] text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5">
+                        {item.detail}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>

@@ -33,68 +33,57 @@ export function MarketplaceCard({ item }: MarketplaceCardProps) {
       : null;
 
   return (
-    <div className="group bg-white dark:bg-[#111821] rounded-2xl border border-slate-200/90 dark:border-[#263241] transition-all duration-300 flex flex-col overflow-hidden hover:shadow-[0_12px_28px_-8px_rgba(15,39,68,0.12)] dark:hover:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.6)]">
-      {/* ============================================================== */}
-      {/* VIGNETTE 1:1 CONSERVÉE TELLE QUELLE (SANS ROGNAGE NI ÉTIREMENT) */}
-      {/* ============================================================== */}
+    <div className="group bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_1px_2px_rgba(13,27,47,0.04)] transition-all duration-200 flex flex-col overflow-hidden hover:border-[#cdd7e5] dark:hover:border-[#354559]">
+      {/* Vignette 1:1 sur fond gris-bleu doux fidèle à la maquette */}
       <Link
         href={`/marketplace/${item.id}`}
-        className="relative aspect-square bg-[#0f2744]/[0.03] dark:bg-[#151D27]/60 overflow-hidden block p-2 sm:p-3 flex items-center justify-center"
+        className="relative aspect-[4/3] sm:aspect-square bg-[#eef2f7] dark:bg-[#151D27] m-2.5 sm:m-3 rounded-[14px] overflow-hidden flex items-center justify-center p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={item.cover_image_url}
           alt={item.title}
-          className="w-full h-full object-contain drop-shadow-sm transition-transform duration-500 group-hover:scale-105"
+          className="w-full h-full object-contain drop-shadow-xs transition-transform duration-300 group-hover:scale-[1.03]"
         />
 
-        {/* Badge réduction avec les couleurs du site (Navy HAS ou Noir) */}
         {(discountPercent || item.badge) && (
-          <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10">
-            <span className="px-2 py-0.5 rounded-md bg-[#0f2744] dark:bg-black/90 text-white text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow-xs">
+          <div className="absolute top-2 right-2 z-10">
+            <span className="px-2 py-0.5 rounded-md bg-[#0e2643] dark:bg-[#16355c] text-white text-[10px] font-bold tracking-wide">
               {discountPercent ? `-${discountPercent}%` : item.badge}
             </span>
           </div>
         )}
       </Link>
 
-      {/* ============================================================== */}
-      {/* INFOS DU PRODUIT & BOUTON COMMANDE COULEURS DU SITE HAS        */}
-      {/* ============================================================== */}
-      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between space-y-2.5 sm:space-y-3">
+      {/* Infos produit */}
+      <div className="px-3 pb-3.5 pt-1 sm:px-4 sm:pb-4 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-1">
-          {/* Titre */}
           <Link href={`/marketplace/${item.id}`} className="block">
-            <h3 className="font-serif font-bold text-xs sm:text-sm text-slate-900 dark:text-[#F5F7FA] leading-snug line-clamp-2 hover:text-[#e0521c] transition-colors">
+            <h3 className="font-serif font-bold text-[15px] sm:text-base text-[#0d1b2f] dark:text-[#F5F7FA] leading-snug line-clamp-2 hover:text-[#c2410c] dark:hover:text-[#e0511b] transition-colors">
               {item.title}
             </h3>
           </Link>
 
-          <p className="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">
+          <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] truncate">
             {t("mkt_downloadable_pdf")}
           </p>
         </div>
 
-        {/* ============================================================== */}
-        {/* PRIX BARRÉ + PRIX ACCENT HAS (#e0521c) + BOUTON HAS             */}
-        {/* ============================================================== */}
-        <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-[#263241]">
-          {/* Ligne de prix */}
-          <div className="flex items-baseline gap-1.5 flex-wrap">
+        <div className="space-y-2.5">
+          <div className="flex items-baseline gap-2 flex-wrap">
             {item.original_price && (
-              <span className="text-[10px] sm:text-xs text-slate-400 line-through font-semibold">
+              <span className="text-xs text-[#5a6a80] line-through font-medium">
                 {item.original_price.toLocaleString("fr-FR")} F
               </span>
             )}
-            <span className="font-serif text-sm sm:text-base font-black text-[#e0521c] dark:text-[#ff6b35]">
+            <span className="font-serif text-[18px] sm:text-[20px] font-bold text-[#c2410c] dark:text-[#f27237] tabular-nums">
               {item.price.toLocaleString("fr-FR")} {item.currency || "FCFA"}
             </span>
           </div>
 
-          {/* Bouton Acheter / Commander aux couleurs de HAS */}
           <Link
             href={`/marketplace/${item.id}`}
-            className="w-full py-2 px-2.5 sm:px-4 rounded-xl bg-[#0f2744] hover:bg-[#1a3a60] dark:bg-[#e0521c] dark:hover:bg-[#c94210] text-white font-bold text-[11px] sm:text-xs flex items-center justify-center transition-all shadow-xs active:scale-98 text-center"
+            className="w-full min-h-[44px] px-3 rounded-[12px] bg-[#0e2643] hover:bg-[#16355c] dark:bg-[#d84a14] dark:hover:bg-[#e0511b] text-white font-semibold text-xs sm:text-[13px] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] active:scale-[0.99] text-center"
           >
             {t("mkt_buy_now")}
           </Link>

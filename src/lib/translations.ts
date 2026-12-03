@@ -18,7 +18,7 @@ export const translations = {
     hero_title_prefix: "Halil Académie",
     hero_title_highlight: "Scientifique",
     hero_desc:
-      "Donner à chaque étudiant les clés méthodologiques et scientifiques de sa réussite. Accompagnement ciblé et intensif en Mathématiques, Physique et Informatique pour les niveaux Licence 1 & Licence 2.",
+      "Donner à chaque étudiant les clés méthodologiques et scientifiques de sa réussite. Accompagnement ciblé en Mathématiques, Physique et Informatique pour les niveaux Licence 1 et Licence 2.",
     hero_cta_matieres: "Découvrir les matières",
     hero_cta_join: "Rejoindre HAS",
     hero_cta_director: "Mot du Directeur",
@@ -37,7 +37,7 @@ export const translations = {
     pillar3_title: "Soutien des Profs",
     pillar3_desc:
       "Encadrement personnalisé par des enseignants dévoués, toujours disponibles pour répondre à vos interrogations et guider votre progression.",
-    values_bold: "Rigueur & Fraternité",
+    values_bold: "Rigueur et Fraternité",
     values_text:
       "— les valeurs cardinales qui guident chaque séance et chaque étudiant vers l'excellence académique.",
 
@@ -93,9 +93,9 @@ export const translations = {
 
     // Section Marketplace Accueil
     mkt_sec_badge: "Boutique Académique · Ressources Professeurs",
-    mkt_sec_title: "Marketplace HAS : Fascicules & Corrigés",
+    mkt_sec_title: "Marketplace HAS : Fascicules et Corrigés",
     mkt_sec_desc:
-      "Procurez-vous les supports PDF de haute valeur rédigés par vos enseignants : recueils d'examens décortiqués, formulaires et synthèses méthodologiques. Commandez directement sur WhatsApp avec validation administrative.",
+      "Supports rédigés par nos enseignants : recueils d'examens corrigés, formulaires et synthèses. Commande directe sur WhatsApp, après validation administrative.",
     mkt_sec_explore: "Explorer tout le catalogue",
     mkt_sec_empty_title: "Le catalogue des fascicules est en cours d'enrichissement",
     mkt_sec_empty_desc:
@@ -106,7 +106,7 @@ export const translations = {
       "Consultez les exercices d'examens de L1 et L2 en Analyse, Algèbre, Physique, et Informatique.",
 
     // Page Catalogue (/marketplace)
-    mkt_page_title: "Fascicules & Ressources Officielles",
+    mkt_page_title: "Fascicules et Ressources Officielles",
     mkt_page_desc:
       "Commandez vos supports de cours directement via WhatsApp. Téléchargement immédiat et sécurisé de vos PDF après validation.",
     mkt_search_placeholder: "Rechercher par titre, enseignant ou matière...",
@@ -126,7 +126,7 @@ export const translations = {
     mkt_view_all_docs: "Voir tous les fascicules",
 
     // Guide de commande
-    mkt_guide_badge: "Processus Simple & Rapide",
+    mkt_guide_badge: "Processus Simple et Rapide",
     mkt_guide_title: "Comment commander un document ?",
     mkt_step1_title: "Sélectionnez le document",
     mkt_step1_desc: "Consultez la description, le sommaire, le nombre de pages et le prix fixé.",
@@ -144,7 +144,7 @@ export const translations = {
       "Ce document n'existe pas ou a été retiré de la vente par l'administration.",
     mkt_files_included: "Fichiers inclus (1)",
     mkt_details: "Détails",
-    mkt_description_summary: "Description & Sommaire",
+    mkt_description_summary: "Description et Sommaire",
     mkt_no_description: "Aucune description détaillée fournie pour ce fascicule.",
     mkt_official_badge_notice: "Fascicule officiel HAS · Format PDF haute qualité",
     mkt_order_sent_title: "Commande envoyée sur WhatsApp !",
@@ -166,7 +166,7 @@ export const translations = {
     mkt_download_btn: "Télécharger",
     mkt_admin_guarantee: "Validation administrative manuelle sécurisée par code.",
     mkt_download_success:
-      "✓ Commande validée ! Votre document PDF est en cours de téléchargement sur votre appareil...",
+      "Commande validée ! Votre document PDF est en cours de téléchargement sur votre appareil...",
     mkt_download_pending:
       "Votre commande est bien reçue mais toujours en attente de validation par l'administration après confirmation de votre paiement.",
     mkt_download_error_prefix: "Aucune commande validée trouvée avec ce code ou numéro.",
@@ -188,7 +188,7 @@ export const translations = {
     hero_title_prefix: "Halil Academic",
     hero_title_highlight: "Science",
     hero_desc:
-      "Equipping every student with the methodological and scientific keys to succeed. Targeted and intensive support in Mathematics, Physics and Computer Science for Bachelor Years 1 & 2.",
+      "Equipping every student with the methodological and scientific keys to succeed. Targeted support in Mathematics, Physics and Computer Science for Bachelor Years 1 and 2.",
     hero_cta_matieres: "Explore Subjects",
     hero_cta_join: "Join HAS",
     hero_cta_director: "Director's Address",
@@ -336,7 +336,7 @@ export const translations = {
     mkt_download_btn: "Download",
     mkt_admin_guarantee: "Secure manual administrative validation by code.",
     mkt_download_success:
-      "✓ Order validated! Your PDF document is downloading to your device...",
+      "Order validated! Your PDF document is downloading to your device...",
     mkt_download_pending:
       "Your order has been received but is pending validation by administration after payment verification.",
     mkt_download_error_prefix: "No validated order found with this code or phone number.",

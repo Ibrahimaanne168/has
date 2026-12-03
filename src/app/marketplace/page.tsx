@@ -4,14 +4,9 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
   Search,
-  Filter,
-  ShoppingBag,
-  Sparkles,
   BookOpen,
-  ArrowRight,
   ShieldCheck,
   CheckCircle2,
-  SlidersHorizontal,
   ChevronRight,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -95,49 +90,41 @@ export default function MarketplacePage() {
   }, [items, searchQuery, selectedNiveau, selectedMatiere, sortBy]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B0F14] text-slate-900 dark:text-[#F5F7FA] transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] transition-colors">
       <Navbar />
 
       <main className="flex-1">
-        {/* ============================================================== */}
-        {/* BANNIÈRE HERO MARKETPLACE STYLE CHARIOW                         */}
-        {/* ============================================================== */}
-        <section className="bg-[#0f2744] text-white py-12 sm:py-16 relative overflow-hidden border-b border-[#0f2744]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-10 relative z-10">
-            {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-xs text-slate-400 mb-4">
+        {/* Bandeau marine sobre (sans coins arrondis en bas) */}
+        <section className="bg-[#0e2643] text-white py-10 sm:py-14">
+          <div className="max-w-[1120px] mx-auto px-5 sm:px-8">
+            <div className="flex items-center gap-2 text-xs text-[#e6ebf2]/65 mb-4">
               <Link href="/" className="hover:text-white transition-colors">
                 {t("nav_presentation") === "About Us" ? "Home" : "Accueil"}
               </Link>
-              <ChevronRight className="w-3.5 h-3.5" />
-              <span className="text-white font-medium">Marketplace &amp; Fascicules</span>
+              <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span className="text-white font-medium">Marketplace et Fascicules</span>
             </div>
 
-            <div className="max-w-3xl space-y-4">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#e0521c]/20 text-[#e0521c] text-xs font-bold tracking-wider uppercase border border-[#e0521c]/30">
-                <ShoppingBag className="w-4 h-4" />
-                <span>{t("mkt_sec_badge")}</span>
-              </div>
-
-              <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight">
+            <div className="max-w-2xl space-y-4">
+              <h1 className="font-serif text-[28px] sm:text-[40px] font-bold text-white tracking-tight leading-tight">
                 {t("mkt_page_title")}
               </h1>
 
-              <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+              <p className="text-[#e6ebf2]/85 text-sm sm:text-base leading-relaxed">
                 {t("mkt_page_desc")}
               </p>
 
-              <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-300 font-medium">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-2.5 sm:gap-5 text-xs sm:text-[13px] text-[#e6ebf2]/85 font-medium">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" strokeWidth={1.8} />
                   <span>Supports certifiés par l&apos;Académie</span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+                <div className="flex items-center gap-2">
+                  <WhatsAppIcon className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>Contact direct de l&apos;enseignant</span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-cyan-400" />
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#8fc2ff] shrink-0" strokeWidth={1.8} />
                   <span>Format PDF Haute Définition</span>
                 </div>
               </div>
@@ -145,109 +132,112 @@ export default function MarketplacePage() {
           </div>
         </section>
 
-        {/* ============================================================== */}
-        {/* BARRE DE RECHERCHE & FILTRES                                   */}
-        {/* ============================================================== */}
-        <section className="sticky top-14 sm:top-16 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-slate-200/90 dark:border-[#263241] py-3.5 shadow-xs">
-          <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-10">
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-              {/* Champ de recherche */}
-              <div className="relative flex-1 max-w-md">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-[#687585]" />
+        {/* Recherche et filtres (Page 8) */}
+        <section className="pt-6 pb-2 max-w-[1120px] mx-auto px-5 sm:px-8">
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+              {/* Recherche */}
+              <div className="relative flex-1">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5a6a80] dark:text-[#687585]" strokeWidth={1.8} />
                 <input
                   type="text"
                   placeholder={t("mkt_search_placeholder")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] text-slate-900 dark:text-[#F5F7FA] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0f2744] dark:focus:ring-cyan-500"
+                  className="w-full h-12 pl-10 pr-4 text-sm rounded-[14px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_1px_2px_rgba(13,27,47,0.03)] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80]/75 focus:outline-none focus:ring-2 focus:ring-[#6093cb]"
                 />
               </div>
 
-              {/* Filtres par boutons / sélecteurs */}
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Filtre Niveau */}
-                <div className="flex items-center rounded-lg bg-slate-100 dark:bg-[#151D27] p-1 border border-slate-200/80 dark:border-[#263241]">
-                  <button
-                    onClick={() => setSelectedNiveau("all")}
-                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
-                      selectedNiveau === "all"
-                        ? "bg-white dark:bg-[#0f2744] text-[#0f2744] dark:text-white shadow-xs"
-                        : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
-                    }`}
-                  >
-                    {t("mkt_filter_all_levels")}
-                  </button>
-                  <button
-                    onClick={() => setSelectedNiveau("l1")}
-                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
-                      selectedNiveau === "l1"
-                        ? "bg-white dark:bg-[#0f2744] text-[#0f2744] dark:text-white shadow-xs"
-                        : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
-                    }`}
-                  >
-                    {t("mkt_filter_l1")}
-                  </button>
-                  <button
-                    onClick={() => setSelectedNiveau("l2")}
-                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
-                      selectedNiveau === "l2"
-                        ? "bg-white dark:bg-[#0f2744] text-[#0f2744] dark:text-white shadow-xs"
-                        : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
-                    }`}
-                  >
-                    {t("mkt_filter_l2")}
-                  </button>
-                </div>
-
-                {/* Sélecteur Matière */}
-                {matieresList.length > 0 && (
-                  <select
-                    value={selectedMatiere}
-                    onChange={(e) => setSelectedMatiere(e.target.value)}
-                    className="px-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-[#151D27] border border-slate-200/80 dark:border-[#263241] text-slate-800 dark:text-[#F5F7FA] focus:outline-none"
-                  >
-                    <option value="all">{t("mkt_filter_all_subjects")}</option>
-                    {matieresList.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                )}
-
-                {/* Tri */}
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
-                  className="px-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-[#151D27] border border-slate-200/80 dark:border-[#263241] text-slate-800 dark:text-[#F5F7FA] focus:outline-none"
+              {/* Onglets Niveau */}
+              <div className="grid grid-cols-3 md:inline-grid items-center rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] p-1 border border-[#e6ebf2] dark:border-[#263241]">
+                <button
+                  type="button"
+                  onClick={() => setSelectedNiveau("all")}
+                  className={`min-h-[40px] px-3 text-xs sm:text-[13px] font-semibold rounded-[10px] transition-colors cursor-pointer ${
+                    selectedNiveau === "all"
+                      ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
+                      : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-white"
+                  }`}
                 >
-                  <option value="featured">{t("mkt_sort_featured")}</option>
-                  <option value="price_asc">{t("mkt_sort_price_asc")}</option>
-                  <option value="price_desc">{t("mkt_sort_price_desc")}</option>
-                  <option value="recent">{t("mkt_sort_recent")}</option>
-                </select>
+                  {t("mkt_filter_all_levels")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedNiveau("l1")}
+                  className={`min-h-[40px] px-3 text-xs sm:text-[13px] font-semibold rounded-[10px] transition-colors cursor-pointer ${
+                    selectedNiveau === "l1"
+                      ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
+                      : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-white"
+                  }`}
+                >
+                  {t("mkt_filter_l1")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedNiveau("l2")}
+                  className={`min-h-[40px] px-3 text-xs sm:text-[13px] font-semibold rounded-[10px] transition-colors cursor-pointer ${
+                    selectedNiveau === "l2"
+                      ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
+                      : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-white"
+                  }`}
+                >
+                  {t("mkt_filter_l2")}
+                </button>
               </div>
+            </div>
+
+            {/* Sélecteurs Matière & Tri */}
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-3">
+              {matieresList.length > 0 && (
+                <select
+                  aria-label="Filtrer par matière"
+                  value={selectedMatiere}
+                  onChange={(e) => setSelectedMatiere(e.target.value)}
+                  className="h-11 px-3.5 text-xs sm:text-sm rounded-[12px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb] cursor-pointer"
+                >
+                  <option value="all">{t("mkt_filter_all_subjects")}</option>
+                  {matieresList.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <select
+                aria-label="Trier les fascicules"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as "featured" | "price_asc" | "price_desc" | "recent")}
+                className={`h-11 px-3.5 text-xs sm:text-sm rounded-[12px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb] cursor-pointer ${
+                  matieresList.length === 0 ? "col-span-2 sm:w-auto" : ""
+                }`}
+              >
+                <option value="featured">{t("mkt_sort_featured")}</option>
+                <option value="price_asc">{t("mkt_sort_price_asc")}</option>
+                <option value="price_desc">{t("mkt_sort_price_desc")}</option>
+                <option value="recent">{t("mkt_sort_recent")}</option>
+              </select>
             </div>
           </div>
         </section>
 
-        {/* ============================================================== */}
-        {/* GRILLE DU CATALOGUE                                            */}
-        {/* ============================================================== */}
-        <section className="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-8 lg:px-10">
-          <div className="flex items-center justify-between mb-6">
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0]">
-              <strong className="text-slate-900 dark:text-white">{filteredItems.length}</strong> {t("mkt_total_docs")}
+        {/* Grille du catalogue */}
+        <section className="py-5 sm:py-8 max-w-[1120px] mx-auto px-5 sm:px-8">
+          <div className="flex items-center justify-between mb-5">
+            <p className="text-xs sm:text-sm text-[#5a6a80] dark:text-[#AAB4C0]">
+              <strong className="text-[#0d1b2f] dark:text-white">{filteredItems.length}</strong>{" "}
+              {t("mkt_total_docs")}
             </p>
 
             {(searchQuery || selectedNiveau !== "all" || selectedMatiere !== "all") && (
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery("");
                   setSelectedNiveau("all");
                   setSelectedMatiere("all");
                 }}
-                className="text-xs text-[#e0521c] hover:underline font-semibold"
+                className="text-xs text-[#c2410c] dark:text-[#e0511b] hover:underline font-semibold py-1.5 cursor-pointer"
               >
                 {t("mkt_reset_filters")}
               </button>
@@ -255,29 +245,30 @@ export default function MarketplacePage() {
           </div>
 
           {filteredItems.length === 0 ? (
-            <div className="text-center py-16 bg-white dark:bg-[#111821] rounded-2xl border border-slate-200 dark:border-[#263241] p-8 space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-[#151D27] text-slate-400 flex items-center justify-center mx-auto">
-                <BookOpen className="w-6 h-6" />
+            <div className="text-center py-14 bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-8 space-y-4">
+              <div className="w-12 h-12 rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] text-[#5a6a80] flex items-center justify-center mx-auto">
+                <BookOpen className="w-6 h-6" strokeWidth={1.8} />
               </div>
-              <h3 className="font-serif text-lg font-bold text-slate-800 dark:text-[#F5F7FA]">
+              <h3 className="font-serif text-lg font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
                 {t("mkt_no_docs_title")}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-[#AAB4C0] max-w-md mx-auto">
+              <p className="text-xs sm:text-sm text-[#5a6a80] dark:text-[#AAB4C0] max-w-md mx-auto">
                 {t("mkt_no_docs_desc")}
               </p>
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery("");
                   setSelectedNiveau("all");
                   setSelectedMatiere("all");
                 }}
-                className="px-4 py-2 rounded-xl bg-[#0f2744] text-white text-xs font-semibold"
+                className="min-h-[44px] px-5 py-2.5 rounded-[12px] bg-[#0e2643] hover:bg-[#16355c] text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 {t("mkt_view_all_docs")}
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
               {filteredItems.map((item) => (
                 <MarketplaceCard key={item.id} item={item} featured={item.featured} />
               ))}
@@ -285,55 +276,54 @@ export default function MarketplacePage() {
           )}
         </section>
 
-        {/* ============================================================== */}
-        {/* GUIDE PRATIQUE : COMMENT COMMANDER (RÉASSURANCE)                */}
-        {/* ============================================================== */}
-        <section className="py-12 bg-white dark:bg-[#0E131B] border-t border-slate-200/90 dark:border-[#263241]">
-          <div className="max-w-5xl mx-auto px-4 sm:px-8 lg:px-10">
-            <div className="text-center max-w-xl mx-auto mb-10">
-              <span className="text-[#e0521c] text-xs font-bold uppercase tracking-wider block mb-1">
-                {t("mkt_guide_badge")}
-              </span>
-              <h3 className="font-serif text-2xl font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                {t("mkt_guide_title")}
-              </h3>
-            </div>
+        {/* Guide pratique : Comment commander un document ? (Page 10) */}
+        <section className="py-12 sm:py-16 bg-white dark:bg-[#0E131B] border-t border-[#e6ebf2] dark:border-[#263241]">
+          <div className="max-w-[1120px] mx-auto px-5 sm:px-8">
+            <h2 className="font-serif text-[26px] sm:text-[32px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight mb-8">
+              {t("mkt_guide_title")}
+            </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-[#111821] border border-slate-200/80 dark:border-[#263241] space-y-3">
-                <div className="w-10 h-10 rounded-xl bg-[#0f2744] text-white font-serif font-black flex items-center justify-center text-lg">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+              <div className="flex items-start gap-4">
+                <div className="w-11 h-11 rounded-full bg-[#0e2643] text-white font-serif font-bold flex items-center justify-center text-base shrink-0">
                   1
                 </div>
-                <h4 className="font-serif font-bold text-base text-[#0f2744] dark:text-[#F5F7FA]">
-                  {t("mkt_step1_title")}
-                </h4>
-                <p className="text-xs text-slate-600 dark:text-[#AAB4C0] leading-relaxed">
-                  {t("mkt_step1_desc")}
-                </p>
+                <div className="space-y-1">
+                  <h3 className="font-serif font-bold text-[17px] text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    {t("mkt_step1_title")}
+                  </h3>
+                  <p className="text-sm text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">
+                    {t("mkt_step1_desc")}
+                  </p>
+                </div>
               </div>
 
-              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-[#111821] border border-slate-200/80 dark:border-[#263241] space-y-3">
-                <div className="w-10 h-10 rounded-xl bg-[#25D366] text-white flex items-center justify-center">
+              <div className="flex items-start gap-4">
+                <div className="w-11 h-11 rounded-full bg-[#16a34a] text-white flex items-center justify-center shrink-0">
                   <WhatsAppIcon className="w-5 h-5 text-white" />
                 </div>
-                <h4 className="font-serif font-bold text-base text-[#0f2744] dark:text-[#F5F7FA]">
-                  {t("mkt_step2_title")}
-                </h4>
-                <p className="text-xs text-slate-600 dark:text-[#AAB4C0] leading-relaxed">
-                  {t("mkt_step2_desc")}
-                </p>
+                <div className="space-y-1">
+                  <h3 className="font-serif font-bold text-[17px] text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    {t("mkt_step2_title")}
+                  </h3>
+                  <p className="text-sm text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">
+                    {t("mkt_step2_desc")}
+                  </p>
+                </div>
               </div>
 
-              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-[#111821] border border-slate-200/80 dark:border-[#263241] space-y-3">
-                <div className="w-10 h-10 rounded-xl bg-[#e0521c] text-white flex items-center justify-center">
-                  <CheckCircle2 className="w-5 h-5 text-white" />
+              <div className="flex items-start gap-4">
+                <div className="w-11 h-11 rounded-full bg-[#d84a14] text-white flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-white" strokeWidth={1.8} />
                 </div>
-                <h4 className="font-serif font-bold text-base text-[#0f2744] dark:text-[#F5F7FA]">
-                  {t("mkt_step3_title")}
-                </h4>
-                <p className="text-xs text-slate-600 dark:text-[#AAB4C0] leading-relaxed">
-                  {t("mkt_step3_desc")}
-                </p>
+                <div className="space-y-1">
+                  <h3 className="font-serif font-bold text-[17px] text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    {t("mkt_step3_title")}
+                  </h3>
+                  <p className="text-sm text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">
+                    {t("mkt_step3_desc")}
+                  </p>
+                </div>
               </div>
             </div>
           </div>

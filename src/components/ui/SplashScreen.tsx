@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
 
 const SPLASH_SEEN_KEY = "has_splash_seen";
 const DUR = 6;
@@ -63,8 +62,6 @@ const eob = (u: number) => {
 
 export function SplashScreen() {
   const [phase, setPhase] = useState<"pending" | "active" | "fading" | "hidden">("pending");
-  const [done, setDone] = useState(false);
-  const [isDebugStatic, setIsDebugStatic] = useState(false);
   const [pctText, setPctText] = useState("Chargement… 0 %");
   const [fillPct, setFillPct] = useState(0);
   const [typedCount, setTypedCount] = useState(0);
@@ -104,24 +101,6 @@ export function SplashScreen() {
     }, 420);
   }, [clearSplashRootClass]);
 
-  const restartAnimation = useCallback(() => {
-    if (fadeTimerRef.current) {
-      window.clearTimeout(fadeTimerRef.current);
-      fadeTimerRef.current = null;
-    }
-    debugTRef.current = NaN;
-    t0Ref.current = performance.now();
-    doneRef.current = false;
-    lastPctRef.current = -1;
-    lastTypedRef.current = -1;
-    setIsDebugStatic(false);
-    setDone(false);
-    setFillPct(0);
-    setPctText("Chargement… 0 %");
-    setTypedCount(0);
-    setPhase("active");
-  }, []);
-
   // Déterminer à la montée si le splash doit s'afficher
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -155,7 +134,6 @@ export function SplashScreen() {
 
     document.documentElement.classList.add("has-splash-pending");
     t0Ref.current = performance.now();
-    setIsDebugStatic(!Number.isNaN(tParam));
     setPhase("active");
   }, [clearSplashRootClass]);
 
@@ -652,7 +630,6 @@ export function SplashScreen() {
 
       if (!doneRef.current && t >= DUR) {
         doneRef.current = true;
-        setDone(true);
         window.dispatchEvent(new CustomEvent("splash:done"));
 
         // Mode interactif normal : fondu doux vers la landing après affichage de « Prêt »
@@ -698,8 +675,6 @@ export function SplashScreen() {
 
   if (phase === "hidden") return null;
 
-  const showReplay = done || isDebugStatic;
-
   return (
     <div
       ref={stageRef}
@@ -714,25 +689,6 @@ export function SplashScreen() {
       }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
-
-      {/* Bouton Rejouer — style bouton contour maquette, cible tactile >= 44 px */}
-      {showReplay && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            restartAnimation();
-          }}
-          aria-label="Rejouer l'animation d'ouverture"
-          className="absolute z-[3] top-4 right-4 sm:top-6 sm:right-6 min-h-[44px] min-w-[44px] px-4 py-2 rounded-[12px] border border-white/30 bg-[#16355c]/70 hover:bg-white/15 active:scale-[0.98] text-[#f5f7fa] font-sans text-[13px] font-semibold tracking-wide inline-flex items-center gap-2 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e2643] cursor-pointer"
-          style={{
-            top: "max(1rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))",
-          }}
-        >
-          <RotateCcw className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
-          <span>Rejouer</span>
-        </button>
-      )}
 
       {/* Logo central dans son disque */}
       <div
