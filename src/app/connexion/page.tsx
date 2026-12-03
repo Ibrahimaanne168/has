@@ -4,16 +4,13 @@ import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Lock,
-  Mail,
-  User,
   ArrowRight,
   AlertCircle,
   Clock,
   Eye,
   EyeOff,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { AuthShell } from "@/components/layout/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { createClient } from "@/lib/supabase/client";
@@ -322,152 +319,137 @@ function ConnexionForm() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F14] text-slate-900 dark:text-[#F5F7FA] flex flex-col justify-between transition-colors">
-      {/* Header Mobile & Desktop */}
-      <header className="bg-white dark:bg-[#111821] border-b border-slate-200 dark:border-[#263241] py-3 sm:py-4 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-white shadow-xs ring-1 ring-slate-200 dark:ring-[#263241] flex items-center justify-center shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/logo-has.jpg"
-                alt="Logo HAS"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="min-w-0">
-              <span className="font-serif text-base sm:text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA] block leading-tight truncate">
-                <span className="hidden sm:inline">Halil Académie Scientifique</span>
-                <span className="sm:hidden">HAS</span>
-              </span>
-              <span className="text-[10px] text-[#e0521c] font-semibold hidden sm:block">
-                Maths • Physique • Informatique
-              </span>
-            </div>
-          </Link>
-          <div className="flex items-center gap-2 shrink-0">
-            <ThemeToggle />
-            <Link href="/inscription">
-              <Button variant="outline" size="sm" className="text-xs font-semibold px-3">
-                <span className="hidden sm:inline">Créer un compte étudiant</span>
-                <span className="sm:hidden">Inscription</span>
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Formulaire Principal */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">
-        <div className="w-full max-w-md bg-white dark:bg-[#111821] border border-slate-200/90 dark:border-[#263241] rounded-xl shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6)] p-6 sm:p-8">
-          <div className="text-center mb-6">
-            <div className="w-12 h-12 rounded-xl bg-[#0f2744]/10 dark:bg-[#151D27] text-[#0f2744] dark:text-[#F5F7FA] border border-transparent dark:border-[#263241] flex items-center justify-center mx-auto mb-3">
-              <Lock className="w-6 h-6 text-[#0f2744] dark:text-[#F5F7FA]" />
-            </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              Espace Numérique de Travail
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] mt-1">
-              Connectez-vous avec votre identifiant et mot de passe
-            </p>
-          </div>
-
-          {errorMsg && (
-            errorMsg.includes("attente") ? (
-              <div className="mb-5 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/60 flex items-start gap-3 shadow-xs">
-                <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
-                  <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 animate-pulse" />
+    <>
+      <AuthShell
+        title={
+          <>
+            Connexion
+            <span className="block text-[#e0511b]">à l&apos;ENT</span>
+          </>
+        }
+        subtitle="Accédez à votre espace HAS."
+      >
+        <div className="space-y-5">
+          {errorMsg &&
+            (errorMsg.includes("attente") ? (
+              <div className="p-4 rounded-[14px] bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-start gap-3">
+                <div className="w-9 h-9 rounded-full bg-[#e0511b] text-white flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4" strokeWidth={1.8} />
                 </div>
                 <div className="space-y-1">
-                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
+                  <p className="text-xs sm:text-sm font-semibold text-amber-900 dark:text-amber-200 leading-snug">
                     Dossier en cours d&apos;examen
-                  </span>
-                  <p className="text-xs font-semibold text-amber-900 dark:text-amber-200 leading-snug">
-                    {errorMsg}
                   </p>
-                  <p className="text-[11px] text-amber-700 dark:text-amber-400/90 leading-relaxed">
-                    Un email officiel de confirmation vous sera envoyé dès que l&apos;administration aura validé votre entrée.
+                  <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                    {errorMsg}
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="mb-5 p-3.5 rounded-lg bg-red-50 dark:bg-rose-950/30 border border-red-200/80 dark:border-rose-900/50 flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 text-red-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                <p className="text-xs font-medium text-red-800 dark:text-rose-200">{errorMsg}</p>
+              <div className="p-3.5 rounded-[12px] bg-red-50 dark:bg-rose-950/30 border border-red-200 dark:border-rose-900/50 flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 text-red-600 dark:text-rose-400 shrink-0 mt-0.5" strokeWidth={1.8} />
+                <p className="text-xs sm:text-[13px] font-medium text-red-800 dark:text-rose-200 leading-relaxed">
+                  {errorMsg}
+                </p>
               </div>
-            )
-          )}
+            ))}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <Input
-              label="Identifiant"
+              label="Login ou Email"
               required
               placeholder="Identifiant ou email"
-              leftIcon={<User className="w-4 h-4" />}
+              autoComplete="username"
               value={emailOrUsername}
               onChange={(e) => setEmailOrUsername(e.target.value)}
             />
 
-            <div className="space-y-1">
-              <div className="flex justify-between items-center">
-                <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">
-                  Mot de passe
-                </label>
+            <Input
+              label="Mot de passe"
+              type={showPassword ? "text" : "password"}
+              required
+              placeholder="••••••••••••"
+              autoComplete="current-password"
+              rightIcon={
                 <button
                   type="button"
-                  onClick={() => setForgotModalOpen(true)}
-                  className="text-xs text-[#0f2744] dark:text-amber-400 dark:hover:text-amber-300 hover:underline cursor-pointer"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] rounded-lg cursor-pointer"
                 >
-                  Mot de passe oublié ?
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" strokeWidth={1.8} />
+                  ) : (
+                    <Eye className="w-4 h-4" strokeWidth={1.8} />
+                  )}
                 </button>
-              </div>
-              <Input
-                type={showPassword ? "text" : "password"}
-                required
-                placeholder="••••••••••••"
-                leftIcon={<Lock className="w-4 h-4" />}
-                rightIcon={
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="text-slate-400 dark:text-[#687585] hover:text-slate-600 dark:hover:text-[#F5F7FA] focus:outline-none cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                }
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+              }
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
 
             <Button
               type="submit"
-              variant="primary"
+              variant="accent"
               size="lg"
               isLoading={isLoading}
-              rightIcon={<ArrowRight className="w-4 h-4 text-[#e0521c]" />}
-              className="w-full mt-2"
+              rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
+              className="w-full min-h-[48px] mt-1"
             >
-              Connexion
+              Se connecter
             </Button>
           </form>
+
+          <div className="text-center pt-1">
+            <button
+              type="button"
+              onClick={() => setForgotModalOpen(true)}
+              className="min-h-[44px] px-2 text-xs sm:text-[13px] font-medium text-[#0d1b2f] dark:text-[#F5F7FA] hover:text-[#c2410c] dark:hover:text-[#e0511b] underline underline-offset-4 cursor-pointer transition-colors"
+            >
+              Mot de passe ou code oublié ?
+            </button>
+          </div>
         </div>
-      </main>
+
+        {/* Bas de feuille : lien inscription */}
+        <div className="mt-8 pt-6 border-t border-[#e6ebf2] dark:border-[#263241] space-y-3 text-center">
+          <p className="text-xs sm:text-[13px] text-[#5a6a80] dark:text-[#AAB4C0]">
+            Pas encore de compte ?
+          </p>
+          <Link href="/inscription" className="block w-full">
+            <Button
+              variant="outline"
+              size="lg"
+              className="w-full min-h-[48px] border-[#0e2643]/25 text-[#0e2643] dark:border-[#263241] dark:text-[#F5F7FA]"
+            >
+              Créer mon compte
+            </Button>
+          </Link>
+        </div>
+      </AuthShell>
 
       {/* Modal Mot de passe oublié */}
       {forgotModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111821] rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200/90 dark:border-[#263241] space-y-4">
-            <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">
+        <div
+          className="fixed inset-0 z-50 bg-[#071222]/70 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="forgot-pwd-title"
+        >
+          <div className="bg-white dark:bg-[#111821] rounded-[20px] max-w-md w-full p-6 shadow-xl border border-[#e6ebf2] dark:border-[#263241] space-y-4">
+            <h2
+              id="forgot-pwd-title"
+              className="font-serif text-xl font-bold text-[#0e2643] dark:text-[#F5F7FA]"
+            >
               Réinitialisation de mot de passe
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-[#AAB4C0] leading-relaxed">
+            </h2>
+            <p className="text-xs sm:text-sm text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">
               Saisissez l&apos;adresse email associée à votre compte. Un lien
               de réinitialisation vous sera envoyé par email.
             </p>
 
             {forgotSuccess ? (
-              <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200">
+              <div className="p-4 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm text-emerald-800 dark:text-emerald-200 leading-relaxed">
                 {forgotSuccess}
               </div>
             ) : (
@@ -480,12 +462,11 @@ function ConnexionForm() {
                   value={forgotEmail}
                   onChange={(e) => setForgotEmail(e.target.value)}
                 />
-                <div className="border-t border-slate-100 dark:border-[#263241] pt-3 flex justify-end gap-2">
+                <div className="pt-2 flex justify-end gap-2">
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="rounded-lg text-xs"
                     onClick={() => setForgotModalOpen(false)}
                   >
                     Annuler
@@ -494,7 +475,6 @@ function ConnexionForm() {
                     type="submit"
                     variant="accent"
                     size="sm"
-                    className="rounded-lg text-xs"
                     isLoading={forgotLoading}
                   >
                     Envoyer le lien
@@ -504,11 +484,10 @@ function ConnexionForm() {
             )}
 
             {forgotSuccess && (
-              <div className="border-t border-slate-100 dark:border-[#263241] pt-3 text-right">
+              <div className="pt-2 text-right">
                 <Button
                   variant="primary"
                   size="sm"
-                  className="rounded-lg text-xs"
                   onClick={() => {
                     setForgotModalOpen(false);
                     setForgotSuccess(null);
@@ -521,12 +500,7 @@ function ConnexionForm() {
           </div>
         </div>
       )}
-
-      {/* Footer */}
-      <footer className="py-4 text-center text-xs text-slate-400 dark:text-[#687585] border-t border-slate-200 dark:border-[#263241] bg-white dark:bg-[#111821]">
-        © {new Date().getFullYear()} Halil Académie Scientifique (HAS) — Tous droits réservés.
-      </footer>
-    </div>
+    </>
   );
 }
 
@@ -534,8 +508,8 @@ export default function ConnexionPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F14] flex items-center justify-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#0f2744] dark:border-[#e0521c]"></div>
+        <div className="min-h-screen bg-[#0e2643] flex items-center justify-center">
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#e0511b]"></div>
         </div>
       }
     >

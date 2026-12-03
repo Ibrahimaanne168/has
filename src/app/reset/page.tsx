@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { CheckCircle2, RefreshCw, LogIn } from "lucide-react";
+import { AuthShell } from "@/components/layout/AuthShell";
+import { Button } from "@/components/ui/Button";
 
 export default function ResetPage() {
-  const [cleaned, setCleaned] = useState(false);
-
   const cleanAll = () => {
     try {
       // 1. Purge localStorage
@@ -23,10 +23,7 @@ export default function ResetPage() {
           document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=${window.location.hostname};`;
         }
       }
-      setCleaned(true);
-    } catch {
-      setCleaned(true);
-    }
+    } catch {}
   };
 
   useEffect(() => {
@@ -34,38 +31,43 @@ export default function ResetPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0B0F14] text-[#F5F7FA] flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-[#111821] border border-[#263241] rounded-2xl p-6 sm:p-8 text-center shadow-2xl">
-        <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-4">
-          <CheckCircle2 className="w-8 h-8" />
+    <AuthShell
+      title="Mémoire nettoyée"
+      subtitle="Les anciens cookies et caches de session ont été réinitialisés."
+    >
+      <div className="space-y-6 text-center py-2">
+        <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-8 h-8" strokeWidth={1.8} />
         </div>
 
-        <h1 className="font-serif text-2xl font-bold text-[#F5F7FA] mb-2">
-          Mémoire nettoyée avec succès
-        </h1>
-
-        <p className="text-xs sm:text-sm text-[#AAB4C0] mb-6 leading-relaxed">
-          Les anciens cookies et caches de session de votre téléphone ont été réinitialisés. L’erreur de chargement est résolue.
+        <p className="text-sm text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">
+          Votre navigateur est prêt pour une nouvelle connexion à votre espace HAS.
         </p>
 
         <div className="flex flex-col gap-3">
-          <Link
-            href="/connexion"
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#e0521c] hover:bg-[#c94514] text-white font-semibold text-sm transition-all shadow-md active:scale-95"
-          >
-            <LogIn className="w-4 h-4" />
-            Aller à la connexion
+          <Link href="/connexion" className="block w-full">
+            <Button
+              variant="accent"
+              size="lg"
+              leftIcon={<LogIn className="w-4 h-4" strokeWidth={1.8} />}
+              className="w-full min-h-[48px]"
+            >
+              Aller à la connexion
+            </Button>
           </Link>
 
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
             onClick={cleanAll}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#151D27] hover:bg-[#1a2533] border border-[#263241] text-[#AAB4C0] hover:text-[#F5F7FA] font-medium text-xs transition-colors"
+            leftIcon={<RefreshCw className="w-4 h-4" strokeWidth={1.8} />}
+            className="w-full min-h-[48px]"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
             Réexécuter le nettoyage
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }

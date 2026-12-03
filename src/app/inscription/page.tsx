@@ -4,32 +4,26 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  GraduationCap,
-  Mail,
-  User,
-  Lock,
   ArrowRight,
   ArrowLeft,
+  Check,
   CheckCircle2,
   AlertCircle,
-  RefreshCw,
   KeyRound,
   Eye,
   EyeOff,
   Loader2,
   XCircle,
   Clock,
-  ShieldCheck,
-  Bell,
 } from "lucide-react";
+import { AuthShell } from "@/components/layout/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function InscriptionPage() {
   const router = useRouter();
 
-  // Étape courante : 1 = Coordonnées, 2 = Code 2FA, 3 = Identifiants & Mot de passe, 4 = Succès
+  // Étape courante : 1 = Identité, 2 = Code 6 chiffres, 3 = Identifiant et mot de passe, 4 = Transmission
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Form State
@@ -43,8 +37,13 @@ export default function InscriptionPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
+  // Références pour les 6 cases OTP
+  const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
+
   // Username availability
-  const [usernameStatus, setUsernameStatus] = useState<"idle" | "checking" | "available" | "taken" | "invalid">("idle");
+  const [usernameStatus, setUsernameStatus] = useState<
+    "idle" | "checking" | "available" | "taken" | "invalid"
+  >("idle");
   const [usernameMsg, setUsernameMsg] = useState<string | null>(null);
   const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -71,6 +70,13 @@ export default function InscriptionPage() {
     return () => clearInterval(interval);
   }, [resendCooldown]);
 
+  // Focus automatique sur la 1ère case OTP à l'entrée de l'étape 2
+  useEffect(() => {
+    if (step === 2) {
+      otpRefs.current[0]?.focus();
+    }
+  }, [step]);
+
   // Vérification username en temps réel (debounce 500ms)
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -88,7 +94,11 @@ export default function InscriptionPage() {
 
     debounceRef.current = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/auth/check-username?username=${encodeURIComponent(username.trim().toLowerCase())}`);
+        const res = await fetch(
+          `/api/auth/check-username?username=${encodeURIComponent(
+            username.trim().toLowerCase()
+          )}`
+        );
         const data = await res.json();
 
         if (data.error && !data.available) {
@@ -97,7 +107,7 @@ export default function InscriptionPage() {
           setUsernameSuggestions([]);
         } else if (data.available) {
           setUsernameStatus("available");
-          setUsernameMsg(data.message || `« ${username} » est disponible ✓`);
+          setUsernameMsg(data.message || `« ${username} » est disponible`);
           setUsernameSuggestions([]);
         } else {
           setUsernameStatus("taken");
@@ -119,6 +129,55 @@ export default function InscriptionPage() {
     hasSpecial: /[@$!%*?&_\-#]/.test(password),
   };
   const isPasswordValid = Object.values(passwordChecks).every(Boolean);
+
+  // Gestion des 6 cases OTP synchronisées avec code2FA
+  const otpDigits = Array.from({ length: 6 }, (_, i) => code2FA[i] || "");
+
+  const handleOtpChange = (index: number, raw: string) => {
+    const clean = raw.replace(/\D/g, "");
+    if (!clean) {
+      const next = [...otpDigits];
+      next[index] = "";
+      setCode2FA(next.join(""));
+      return;
+    }
+    if (clean.length > 1) {
+      const merged = (code2FA.slice(0, index) + clean).replace(/\D/g, "").slice(0, 6);
+      setCode2FA(merged);
+      const nextIdx = Math.min(merged.length, 5);
+      otpRefs.current[nextIdx]?.focus();
+      return;
+    }
+    const next = [...otpDigits];
+    next[index] = clean;
+    setCode2FA(next.join(""));
+    if (index < 5) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && !otpDigits[index] && index > 0) {
+      e.preventDefault();
+      const next = [...otpDigits];
+      next[index - 1] = "";
+      setCode2FA(next.join(""));
+      otpRefs.current[index - 1]?.focus();
+    } else if (e.key === "ArrowLeft" && index > 0) {
+      otpRefs.current[index - 1]?.focus();
+    } else if (e.key === "ArrowRight" && index < 5) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+    setCode2FA(pasted);
+    const focusIdx = Math.min(pasted.length, 5);
+    otpRefs.current[focusIdx]?.focus();
+  };
 
   // 1. Soumission Étape 1 : Demande de code 2FA
   const handleStep1Submit = async (e: React.FormEvent) => {
@@ -210,7 +269,7 @@ export default function InscriptionPage() {
   const handleStep3Submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isPasswordValid) {
-      setErrorMsg("Veuillez respecter l'ensemble des critères de robustesse du mot de passe.");
+      setErrorMsg("Veuillez respecter l'ensemble des critères du mot de passe.");
       return;
     }
     if (password !== confirmPassword) {
@@ -248,7 +307,6 @@ export default function InscriptionPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        // Si le serveur retourne des suggestions (username pris)
         if (res.status === 409 && data.suggestions?.length) {
           setUsernameSuggestions(data.suggestions);
           setUsernameStatus("taken");
@@ -272,168 +330,143 @@ export default function InscriptionPage() {
     }
   };
 
+  const stepHeader = {
+    1: {
+      title: "Inscription",
+      subtitle: "Dites-nous qui vous êtes.",
+    },
+    2: {
+      title: "Vérifiez votre email",
+      subtitle: `Code à 6 chiffres envoyé à ${email}`,
+    },
+    3: {
+      title: "Créez votre compte",
+      subtitle: "Choisissez un identifiant et un mot de passe.",
+    },
+    4: {
+      title: "Demande d'inscription transmise",
+      subtitle: "Votre dossier est en cours de validation.",
+    },
+  }[step];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F14] text-slate-900 dark:text-[#F5F7FA] flex flex-col justify-between transition-colors">
-      {/* Header simplifié */}
-      <header className="bg-white dark:bg-[#111821] border-b border-slate-200 dark:border-[#263241] py-3 sm:py-4 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-white shadow-xs ring-1 ring-slate-200 dark:ring-[#263241] flex items-center justify-center shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/logo-has.jpg"
-                alt="Logo HAS"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="min-w-0">
-              <span className="font-serif text-base sm:text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA] block leading-tight truncate">
-                <span className="hidden sm:inline">Halil Académie Scientifique</span>
-                <span className="sm:hidden">HAS</span>
-              </span>
-              <span className="text-[10px] text-[#e0521c] font-semibold hidden sm:block">
-                Maths • Physique • Informatique
-              </span>
-            </div>
-          </Link>
-          <div className="flex items-center gap-2 shrink-0">
-            <ThemeToggle />
-            <Link href="/connexion">
-              <Button variant="ghost" size="sm" className="text-xs font-semibold px-2.5 sm:px-3">
-                <span className="hidden sm:inline">Déjà inscrit ? Se connecter</span>
-                <span className="sm:hidden">Connexion</span>
-              </Button>
-            </Link>
-          </div>
+    <AuthShell
+      maxWidthClass="sm:max-w-[520px]"
+      title={stepHeader.title}
+      subtitle={stepHeader.subtitle}
+      headerExtra={
+        <div
+          role="progressbar"
+          aria-label="Progression de l'inscription"
+          aria-valuemin={1}
+          aria-valuemax={4}
+          aria-valuenow={step}
+          className="grid grid-cols-4 gap-2"
+        >
+          {[1, 2, 3, 4].map((seg) => (
+            <div
+              key={seg}
+              className={`h-1.5 rounded-full transition-colors duration-200 ${
+                seg <= step ? "bg-[#e0511b]" : "bg-white/20"
+              }`}
+            />
+          ))}
         </div>
-      </header>
-
-      {/* Main Container */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">
-        <div className="w-full max-w-xl bg-white dark:bg-[#111821] border border-slate-200/90 dark:border-[#263241] rounded-xl shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6)] p-6 sm:p-10">
-          {/* Fil d'Ariane des étapes */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between relative">
-              <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-200 dark:bg-[#263241] -z-0" />
-              {[
-                { num: 1, label: "Identité" },
-                { num: 2, label: "Confirmation Email" },
-                { num: 3, label: "Compte" },
-                { num: 4, label: "Validation Admin" },
-              ].map((s) => (
-                <div key={s.num} className="relative z-10 flex flex-col items-center">
-                  <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                      step >= s.num
-                        ? "bg-[#0f2744] dark:bg-[#e0521c] text-white"
-                        : "bg-white dark:bg-[#151D27] border-2 border-slate-300 dark:border-[#263241] text-slate-400 dark:text-[#687585]"
-                    }`}
-                  >
-                    {step > s.num ? "✓" : s.num}
-                  </div>
-                  <span
-                    className={`text-[11px] font-medium mt-1.5 ${
-                      step >= s.num ? "text-[#0f2744] dark:text-[#F5F7FA] font-semibold" : "text-slate-400 dark:text-[#687585]"
-                    }`}
-                  >
-                    {s.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* En-tête de section */}
-          <div className="mb-6 text-center">
-            <p className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c] mb-1">Portail d&apos;Admission</p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              {step === 1 && "Inscription Étudiant — Étape 1/2"}
-              {step === 2 && "Code de confirmation par email"}
-              {step === 3 && "Finalisation du Compte — Étape 2/2"}
-              {step === 4 && "Inscription Validée"}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] mt-1">
-              {step === 1 && "Renseignez vos coordonnées pour recevoir votre code de confirmation."}
-              {step === 2 && `Un code à 6 chiffres a été expédié à l'adresse ${email}.`}
-              {step === 3 && "Définissez votre identifiant et votre mot de passe."}
-              {step === 4 && "Votre dossier étudiant est prêt. Vous pouvez maintenant accéder à votre espace."}
-            </p>
-          </div>
-
-          {/* Alertes d'information & d'erreur */}
+      }
+    >
+      <div className="space-y-5 flex-1 flex flex-col justify-between">
+        <div className="space-y-4">
           {errorMsg && (
-            <div className="mb-6 p-4 rounded-lg bg-red-50 dark:bg-rose-950/30 border border-red-200/80 dark:border-rose-900/50 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 dark:text-rose-400 shrink-0 mt-0.5" />
-              <p className="text-sm font-medium text-red-800 dark:text-rose-200">{errorMsg}</p>
+            <div className="p-3.5 rounded-[12px] bg-red-50 dark:bg-rose-950/30 border border-red-200 dark:border-rose-900/50 flex items-start gap-2.5">
+              <AlertCircle
+                className="w-4 h-4 text-red-600 dark:text-rose-400 shrink-0 mt-0.5"
+                strokeWidth={1.8}
+              />
+              <p className="text-xs sm:text-[13px] font-medium text-red-800 dark:text-rose-200 leading-relaxed">
+                {errorMsg}
+              </p>
             </div>
           )}
 
-          {infoMsg && (
-            <div className="mb-6 p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800 flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-              <p className="text-sm font-medium text-emerald-800 dark:text-emerald-200">{infoMsg}</p>
+          {infoMsg && step !== 4 && (
+            <div className="p-3.5 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 flex items-start gap-2.5">
+              <CheckCircle2
+                className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
+                strokeWidth={1.8}
+              />
+              <p className="text-xs sm:text-[13px] font-medium text-emerald-800 dark:text-emerald-200 leading-relaxed">
+                {infoMsg}
+              </p>
             </div>
           )}
 
-          {devCode && (
-            <div className="mb-6 p-3 rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200">
-              <strong>Code de confirmation (Test local / Démo) :</strong>{" "}
-              <span className="font-mono text-sm font-bold tracking-widest text-[#e0521c]">
+          {devCode && step === 2 && (
+            <div className="p-3 rounded-[12px] bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200">
+              <strong>Code de confirmation (Test local) :</strong>{" "}
+              <span className="font-mono text-sm font-bold tracking-widest text-[#c2410c]">
                 {devCode}
               </span>
             </div>
           )}
 
-          {/* ============================================================================== */}
-          {/* ÉTAPE 1 : NOM COMPLET & EMAIL */}
-          {/* ============================================================================== */}
+          {/* ============================================================== */}
+          {/* ÉTAPE 1 : IDENTITÉ, EMAIL, FILIÈRE ET NIVEAU                   */}
+          {/* ============================================================== */}
           {step === 1 && (
-            <form onSubmit={handleStep1Submit} className="space-y-5">
+            <form onSubmit={handleStep1Submit} className="space-y-4">
               <Input
                 label="Nom complet et prénom(s)"
                 required
                 placeholder="Ex. Prénom et Nom"
-                leftIcon={<User className="w-4 h-4" />}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
               />
 
               <Input
-                label="Adresse email personnelle"
+                label="Email"
                 type="email"
                 required
-                placeholder="exemple@email.com"
-                leftIcon={<Mail className="w-4 h-4" />}
-                helperText="Un code de confirmation vous sera envoyé sur votre adresse email."
+                placeholder="nom@exemple.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#F5F7FA] mb-1.5">
-                    Filière d&apos;inscription
+                  <label
+                    htmlFor="signup-filiere"
+                    className="block text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5"
+                  >
+                    Filière
                   </label>
                   <select
+                    id="signup-filiere"
                     value={filiere}
-                    onChange={(e) => setFiliere(e.target.value as "MPI" | "SML" | "MIASS")}
-                    className="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-xs font-medium text-slate-900 dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+                    onChange={(e) =>
+                      setFiliere(e.target.value as "MPI" | "SML" | "MIASS")
+                    }
+                    className="w-full h-12 px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-sm font-medium text-[#0d1b2f] dark:text-[#F5F7FA] focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/35 cursor-pointer"
                   >
-                    <option value="MPI">MPI (Mathématiques, Physique et Informatique)</option>
-                    <option value="SML">SML (Science de la mer et du littoral)</option>
-                    <option value="MIASS">MIASS (Mathématiques et informatique appliquées aux sciences sociales)</option>
+                    <option value="MPI">MPI</option>
+                    <option value="SML">SML</option>
+                    <option value="MIASS">MIASS</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#F5F7FA] mb-1.5">
-                    Niveau d&apos;études
+                  <label
+                    htmlFor="signup-niveau"
+                    className="block text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5"
+                  >
+                    Niveau
                   </label>
                   <select
+                    id="signup-niveau"
                     value={niveau}
-                    onChange={(e) => setNiveau(e.target.value as "L1" | "L2" | "NB")}
-                    className="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-xs font-medium text-slate-900 dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+                    onChange={(e) =>
+                      setNiveau(e.target.value as "L1" | "L2" | "NB")
+                    }
+                    className="w-full h-12 px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-sm font-medium text-[#0d1b2f] dark:text-[#F5F7FA] focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/35 cursor-pointer"
                   >
                     <option value="L1">Licence 1 (L1)</option>
                     <option value="L2">Licence 2 (L2)</option>
@@ -447,89 +480,101 @@ export default function InscriptionPage() {
                 variant="accent"
                 size="lg"
                 isLoading={isLoading}
-                rightIcon={<ArrowRight className="w-4 h-4" />}
-                className="w-full"
+                rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
+                className="w-full min-h-[48px] mt-2"
               >
-                Recevoir le code de confirmation
+                Continuer
               </Button>
             </form>
           )}
 
-          {/* ============================================================================== */}
-          {/* ÉTAPE 2 : VÉRIFICATION CODE 2FA */}
-          {/* ============================================================================== */}
+          {/* ============================================================== */}
+          {/* ÉTAPE 2 : CODE À 6 CHIFFRES (6 CASES)                          */}
+          {/* ============================================================== */}
           {step === 2 && (
             <form onSubmit={handleStep2Submit} className="space-y-6">
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA] text-center">
-                  Saisissez le code à 6 chiffres reçu
-                </label>
-                <div className="flex justify-center">
-                  <input
-                    type="text"
-                    required
-                    maxLength={6}
-                    autoFocus
-                    placeholder="••••••"
-                    value={code2FA}
-                    onChange={(e) => setCode2FA(e.target.value.replace(/\D/g, ""))}
-                    className="w-48 text-center tracking-[12px] font-mono font-bold text-2xl py-3 border-2 border-[#0f2744] dark:border-[#e0521c] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
-                  />
+              <div className="space-y-3">
+                <div
+                  role="group"
+                  aria-label="Code de vérification à 6 chiffres"
+                  className="grid grid-cols-6 gap-2 sm:gap-3 max-w-[380px] mx-auto"
+                >
+                  {otpDigits.map((digit, index) => (
+                    <input
+                      key={index}
+                      ref={(el) => {
+                        otpRefs.current[index] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete={index === 0 ? "one-time-code" : "off"}
+                      maxLength={1}
+                      aria-label={`Chiffre ${index + 1} sur 6`}
+                      value={digit}
+                      onChange={(e) => handleOtpChange(index, e.target.value)}
+                      onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                      onPaste={handleOtpPaste}
+                      className={`h-14 sm:h-16 w-full text-center font-serif font-bold text-2xl rounded-[14px] border transition-colors focus:outline-none focus:ring-2 focus:ring-[#6093cb]/40 ${
+                        digit
+                          ? "bg-white dark:bg-[#1a2431] border-[#0e2643] dark:border-[#e0511b] text-[#0e2643] dark:text-[#F5F7FA]"
+                          : "bg-[#eef2f7] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643]"
+                      }`}
+                    />
+                  ))}
                 </div>
-                <p className="text-xs text-center text-slate-400 dark:text-[#687585]">
-                  Code valable pendant 10 minutes (5 tentatives max).
+                <p className="text-xs text-center text-[#5a6a80] dark:text-[#AAB4C0]">
+                  Code valable pendant 10 minutes (5 tentatives maximum).
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3">
+              <div className="space-y-3">
                 <Button
                   type="submit"
                   variant="accent"
                   size="lg"
                   disabled={code2FA.length !== 6}
                   isLoading={isLoading}
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                  className="w-full"
+                  rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
+                  className="w-full min-h-[48px]"
                 >
-                  Valider le code de confirmation
+                  Vérifier le code
                 </Button>
 
-                <div className="flex items-center justify-between pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="text-xs text-slate-500 dark:text-[#AAB4C0] hover:text-slate-800 dark:hover:text-[#F5F7FA] flex items-center gap-1 cursor-pointer"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" /> Modifier l&apos;adresse email
-                  </button>
-
+                <div className="text-center">
                   <button
                     type="button"
                     onClick={handleResendCode}
                     disabled={resendCooldown > 0 || isLoading}
-                    className="text-xs text-[#0f2744] dark:text-[#e0521c] font-medium hover:underline disabled:opacity-50 disabled:no-underline flex items-center gap-1 cursor-pointer"
+                    className="min-h-[44px] px-3 text-xs sm:text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] hover:text-[#c2410c] dark:hover:text-[#e0511b] underline underline-offset-4 disabled:opacity-50 disabled:no-underline cursor-pointer transition-colors"
                   >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    {resendCooldown > 0 ? `Renvoyer (${resendCooldown}s)` : "Renvoyer un nouveau code"}
+                    {resendCooldown > 0
+                      ? `Renvoyer le code (${resendCooldown} s)`
+                      : "Renvoyer le code"}
                   </button>
                 </div>
               </div>
             </form>
           )}
 
-          {/* ============================================================================== */}
-          {/* ÉTAPE 3 : IDENTIFIANT & MOT DE PASSE SÉCURISÉ */}
-          {/* ============================================================================== */}
+          {/* ============================================================== */}
+          {/* ÉTAPE 3 : IDENTIFIANT ET MOT DE PASSE                          */}
+          {/* ============================================================== */}
           {step === 3 && (
-            <form onSubmit={handleStep3Submit} className="space-y-5">
+            <form onSubmit={handleStep3Submit} className="space-y-4">
               {/* Champ identifiant avec vérification temps réel */}
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">
-                  Identifiant unique (Login) <span className="text-red-500">*</span>
+                <label
+                  htmlFor="username-input"
+                  className="block text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]"
+                >
+                  Identifiant unique (Login){" "}
+                  <span className="text-[#c2410c]" aria-hidden="true">
+                    *
+                  </span>
                 </label>
                 <div className="relative">
-                  <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#687585] pointer-events-none">
-                    <KeyRound className="w-4 h-4" />
+                  <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5a6a80] dark:text-[#687585] pointer-events-none">
+                    <KeyRound className="w-4 h-4" strokeWidth={1.8} />
                   </div>
                   <input
                     id="username-input"
@@ -538,39 +583,49 @@ export default function InscriptionPage() {
                     placeholder="Ex. mtraore"
                     autoComplete="username"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value.replace(/\s/g, "").toLowerCase())}
-                    className={`w-full pl-10 pr-10 py-2.5 text-sm border rounded-lg bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585] focus:outline-none focus:ring-1 transition-colors ${
+                    onChange={(e) =>
+                      setUsername(e.target.value.replace(/\s/g, "").toLowerCase())
+                    }
+                    className={`w-full h-12 pl-10 pr-10 text-sm border rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80]/65 dark:placeholder-[#687585] focus:bg-white dark:focus:bg-[#1a2431] focus:outline-none focus:ring-2 transition-colors ${
                       usernameStatus === "available"
-                        ? "border-emerald-400 focus:ring-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/20"
+                        ? "border-emerald-500 focus:ring-emerald-400/35"
                         : usernameStatus === "taken" || usernameStatus === "invalid"
-                        ? "border-red-400 focus:ring-red-400 bg-red-50/30 dark:bg-rose-950/20"
-                        : "border-slate-200 dark:border-[#263241] focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+                          ? "border-red-400 focus:ring-red-400/35"
+                          : "border-[#e6ebf2] dark:border-[#263241] focus:border-[#0e2643] focus:ring-[#6093cb]/35"
                     }`}
                   />
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                    {usernameStatus === "checking" && <Loader2 className="w-4 h-4 text-slate-400 dark:text-[#687585] animate-spin" />}
-                    {usernameStatus === "available" && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
-                    {(usernameStatus === "taken" || usernameStatus === "invalid") && <XCircle className="w-4 h-4 text-red-500" />}
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
+                    {usernameStatus === "checking" && (
+                      <Loader2
+                        className="w-4 h-4 text-[#5a6a80] animate-spin"
+                        strokeWidth={1.8}
+                      />
+                    )}
+                    {usernameStatus === "available" && (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" strokeWidth={1.8} />
+                    )}
+                    {(usernameStatus === "taken" || usernameStatus === "invalid") && (
+                      <XCircle className="w-4 h-4 text-red-600" strokeWidth={1.8} />
+                    )}
                   </div>
                 </div>
 
-                {/* Message de statut */}
                 {usernameMsg && (
-                  <p className={`text-[11px] font-medium flex items-center gap-1 ${
-                    usernameStatus === "available" ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-rose-400"
-                  }`}>
+                  <p
+                    className={`text-xs font-medium ${
+                      usernameStatus === "available"
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : "text-red-600 dark:text-rose-400"
+                    }`}
+                  >
                     {usernameMsg}
                   </p>
                 )}
-                {usernameStatus === "idle" && (
-                  <p className="text-[11px] text-slate-400 dark:text-[#687585]">Lettres, chiffres, tirets ou underscore. 3–30 caractères.</p>
-                )}
 
-                {/* Suggestions d'identifiants alternatifs */}
                 {usernameSuggestions.length > 0 && (
-                  <div className="mt-2 p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 rounded-lg space-y-1.5">
-                    <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-200">
-                      Identifiants disponibles suggérés — cliquez pour choisir :
+                  <div className="mt-2 p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-[12px] space-y-2">
+                    <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                      Identifiants disponibles suggérés :
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {usernameSuggestions.map((s) => (
@@ -578,7 +633,7 @@ export default function InscriptionPage() {
                           key={s}
                           type="button"
                           onClick={() => setUsername(s)}
-                          className="px-3 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-[#111821] border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 hover:border-amber-400 transition-colors font-mono cursor-pointer"
+                          className="min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#111821] border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors font-mono cursor-pointer"
                         >
                           {s}
                         </button>
@@ -588,60 +643,75 @@ export default function InscriptionPage() {
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <Input
-                  label="Mot de passe"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  placeholder="••••••••••••"
-                  leftIcon={<Lock className="w-4 h-4" />}
-                  rightIcon={
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="text-slate-400 dark:text-[#687585] hover:text-slate-600 dark:hover:text-[#F5F7FA] focus:outline-none cursor-pointer"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  }
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-
-                {/* Critères de robustesse affichés et validés en temps réel */}
-                <div className="p-3 bg-slate-50 dark:bg-[#151D27] rounded-md border border-slate-200 dark:border-[#263241] space-y-1 text-xs">
-                  <span className="font-semibold text-slate-700 dark:text-[#F5F7FA] block mb-1">
-                    Exigences de sécurité du mot de passe :
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px]">
-                    <div className={passwordChecks.length ? "text-emerald-700 dark:text-emerald-400 font-medium" : "text-slate-500 dark:text-[#687585]"}>
-                      {passwordChecks.length ? "✓" : "○"} Au moins 8 caractères
-                    </div>
-                    <div className={passwordChecks.hasUpper ? "text-emerald-700 dark:text-emerald-400 font-medium" : "text-slate-500 dark:text-[#687585]"}>
-                      {passwordChecks.hasUpper ? "✓" : "○"} Une majuscule (A-Z)
-                    </div>
-                    <div className={passwordChecks.hasLower ? "text-emerald-700 dark:text-emerald-400 font-medium" : "text-slate-500 dark:text-[#687585]"}>
-                      {passwordChecks.hasLower ? "✓" : "○"} Une minuscule (a-z)
-                    </div>
-                    <div className={passwordChecks.hasNumber ? "text-emerald-700 dark:text-emerald-400 font-medium" : "text-slate-500 dark:text-[#687585]"}>
-                      {passwordChecks.hasNumber ? "✓" : "○"} Un chiffre (0-9)
-                    </div>
-                    <div className={passwordChecks.hasSpecial ? "text-emerald-700 dark:text-emerald-400 font-medium" : "text-slate-500 dark:text-[#687585]"}>
-                      {passwordChecks.hasSpecial ? "✓" : "○"} Un caractère spécial (@$!%*?&_-#)
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <Input
+                label="Mot de passe"
+                type={showPassword ? "text" : "password"}
+                required
+                placeholder="••••••••••••"
+                autoComplete="new-password"
+                rightIcon={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={
+                      showPassword
+                        ? "Masquer le mot de passe"
+                        : "Afficher le mot de passe"
+                    }
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] rounded-lg cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" strokeWidth={1.8} />
+                    ) : (
+                      <Eye className="w-4 h-4" strokeWidth={1.8} />
+                    )}
+                  </button>
+                }
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
 
               <Input
                 label="Confirmer le mot de passe"
                 type={showPassword ? "text" : "password"}
                 required
                 placeholder="••••••••••••"
-                leftIcon={<Lock className="w-4 h-4" />}
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
+
+              {/* Critères de validation en temps réel (Page 19) */}
+              <ul className="space-y-1.5 pt-1 text-xs sm:text-[13px]">
+                {[
+                  { ok: passwordChecks.length, label: "8 caractères minimum" },
+                  {
+                    ok: passwordChecks.hasUpper && passwordChecks.hasLower && passwordChecks.hasNumber,
+                    label: "Une majuscule, une minuscule et un chiffre",
+                  },
+                  {
+                    ok: passwordChecks.hasSpecial,
+                    label: "Un caractère spécial (@$!%*?&_-#)",
+                  },
+                ].map((rule) => (
+                  <li
+                    key={rule.label}
+                    className={`flex items-center gap-2 transition-colors ${
+                      rule.ok
+                        ? "text-emerald-700 dark:text-emerald-400 font-medium"
+                        : "text-[#5a6a80] dark:text-[#687585]"
+                    }`}
+                  >
+                    <Check
+                      className={`w-4 h-4 shrink-0 ${
+                        rule.ok ? "opacity-100" : "opacity-35"
+                      }`}
+                      strokeWidth={2}
+                    />
+                    <span>{rule.label}</span>
+                  </li>
+                ))}
+              </ul>
 
               <Button
                 type="submit"
@@ -649,98 +719,135 @@ export default function InscriptionPage() {
                 size="lg"
                 isLoading={isLoading}
                 disabled={!isPasswordValid || password !== confirmPassword}
-                className="w-full"
+                rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
+                className="w-full min-h-[48px] mt-1"
               >
-                Finaliser la création de mon compte
+                Envoyer ma demande
               </Button>
             </form>
           )}
 
-          {/* ============================================================================== */}
-          {/* ÉTAPE 4 : CONFIRMATION & EN ATTENTE DE VALIDATION ADMIN */}
-          {/* ============================================================================== */}
+          {/* ============================================================== */}
+          {/* ÉTAPE 4 : DEMANDE TRANSMISE & EN ATTENTE DE VALIDATION (Page 20) */}
+          {/* ============================================================== */}
           {step === 4 && (
-            <div className="text-center space-y-6 py-2">
-              <div className="w-16 h-16 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
-                <Clock className="w-9 h-9" />
-              </div>
-
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-amber-800">
-                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  <span>Dossier transmis • En attente de validation</span>
+            <div className="space-y-5">
+              {/* Carte En attente de validation */}
+              <div className="p-4 rounded-[16px] bg-[#e0511b]/10 dark:bg-[#e0511b]/15 border border-[#e0511b]/20 flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-full bg-[#d84a14] text-white flex items-center justify-center shrink-0">
+                  <Clock className="w-5 h-5" strokeWidth={1.8} />
                 </div>
-                <h3 className="font-serif text-2xl font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                  Demande d&apos;inscription transmise !
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-[#AAB4C0] max-w-md mx-auto">
-                  Félicitations <strong>{createdUser?.fullName}</strong> ! Votre dossier a été transmis à l&apos;administration de Halil Académie Scientifique.
-                </p>
+                <div>
+                  <p className="font-semibold text-sm text-[#c2410c] dark:text-[#f27237]">
+                    En attente de validation
+                  </p>
+                  <p className="text-xs sm:text-[13px] text-[#0d1b2f]/80 dark:text-[#C5D0DC] mt-0.5">
+                    L&apos;administration a été notifiée.
+                  </p>
+                </div>
               </div>
 
               {/* Récapitulatif du dossier */}
-              <div className="bg-slate-50 dark:bg-[#151D27] rounded-2xl border border-slate-200/90 dark:border-[#263241] p-4 text-left space-y-2 text-xs w-full">
-                <div className="flex justify-between py-1.5 border-b border-slate-200/60 dark:border-[#263241]">
-                  <span className="text-slate-500 dark:text-[#AAB4C0]">Candidat :</span>
-                  <span className="font-bold text-slate-900 dark:text-[#F5F7FA]">{createdUser?.fullName}</span>
+              <div className="rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] bg-[#f5f7fa]/60 dark:bg-[#151D27] px-4 divide-y divide-[#e6ebf2] dark:divide-[#263241] text-sm">
+                <div className="flex items-center justify-between gap-4 py-3.5">
+                  <span className="text-[#5a6a80] dark:text-[#AAB4C0]">Candidat</span>
+                  <span className="font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] text-right">
+                    {createdUser?.fullName}
+                  </span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-slate-200/60 dark:border-[#263241]">
-                  <span className="text-slate-500 dark:text-[#AAB4C0]">Matricule officiel :</span>
-                  <span className="font-mono font-bold text-[#0f2744] dark:text-[#e0521c]">
+                <div className="flex items-center justify-between gap-4 py-3.5">
+                  <span className="text-[#5a6a80] dark:text-[#AAB4C0]">
+                    Matricule officiel
+                  </span>
+                  <span className="font-mono font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
                     {createdUser?.matricule}
                   </span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-slate-200/60 dark:border-[#263241]">
-                  <span className="text-slate-500 dark:text-[#AAB4C0]">Filière & Niveau :</span>
-                  <span className="font-semibold text-slate-800 dark:text-[#F5F7FA]">
-                    {filiere} — {niveau}
+                <div className="flex items-center justify-between gap-4 py-3.5">
+                  <span className="text-[#5a6a80] dark:text-[#AAB4C0]">
+                    Filière et Niveau
+                  </span>
+                  <span className="font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] text-right">
+                    {filiere} · {niveau}
                   </span>
                 </div>
-                <div className="flex justify-between py-1.5 items-center">
-                  <span className="text-slate-500 dark:text-[#AAB4C0]">Statut du compte :</span>
-                  <span className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-950/60 px-2.5 py-0.5 rounded-full text-[11px]">
-                    <Clock className="w-3 h-3" />
-                    En attente de validation admin
+                <div className="flex items-center justify-between gap-4 py-3.5">
+                  <span className="text-[#5a6a80] dark:text-[#AAB4C0]">Statut</span>
+                  <span className="font-semibold text-[#c2410c] dark:text-[#f27237]">
+                    En attente
                   </span>
                 </div>
               </div>
 
-              {/* Message explicatif Telegram / Administration */}
-              <div className="p-4 bg-blue-50/70 dark:bg-[#1E4976]/20 border border-blue-200 dark:border-[#2b5ca5]/40 rounded-xl text-left space-y-1.5 text-xs">
-                <div className="flex items-center gap-1.5 font-bold text-[#0f2744] dark:text-sky-300">
-                  <Bell className="w-4 h-4 text-[#e0521c]" />
-                  <span>Notification transmise à l&apos;administration</span>
-                </div>
-                <p className="text-slate-600 dark:text-[#AAB4C0] leading-relaxed">
-                  L&apos;administration a été alertée de votre demande d&apos;inscription. Dès que les administrateurs auront validé votre dossier, votre compte sera activé et vous pourrez vous connecter à votre espace à n&apos;importe quel moment.
-                </p>
-              </div>
+              <p className="text-sm text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">
+                Vous recevrez un email dès que votre compte sera activé.
+              </p>
 
-              <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={() => router.push("/connexion")}
-                  rightIcon={<ArrowRight className="w-4 h-4" />}
-                  className="w-full sm:w-auto"
-                >
-                  Aller à la page de connexion
-                </Button>
-                <Link href="/">
-                  <Button variant="outline" size="lg" className="w-full sm:w-auto">
+              <div className="pt-2 space-y-2.5 text-center">
+                <Link href="/" className="block w-full">
+                  <Button variant="primary" size="lg" className="w-full min-h-[48px]">
                     Retour à l&apos;accueil
                   </Button>
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => router.push("/connexion")}
+                  className="min-h-[44px] px-3 text-sm font-medium text-[#0d1b2f] dark:text-[#F5F7FA] hover:text-[#c2410c] dark:hover:text-[#e0511b] underline underline-offset-4 cursor-pointer transition-colors"
+                >
+                  Aller à la connexion
+                </button>
               </div>
             </div>
           )}
         </div>
-      </main>
 
-      {/* Footer minimal */}
-      <footer className="py-4 text-center text-xs text-slate-400 dark:text-[#687585] border-t border-slate-200 dark:border-[#263241] bg-white dark:bg-[#111821]">
-        © {new Date().getFullYear()} Halil Académie Scientifique (HAS) — Tous droits réservés.
-      </footer>
-    </div>
+        {/* Navigation bas de page selon étape */}
+        {step === 1 && (
+          <div className="pt-6 text-center text-xs sm:text-[13px] text-[#5a6a80] dark:text-[#AAB4C0]">
+            Déjà inscrit ?{" "}
+            <Link
+              href="/connexion"
+              className="text-[#c2410c] dark:text-[#f27237] font-semibold underline underline-offset-4 hover:text-[#d84a14]"
+            >
+              Se connecter
+            </Link>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="pt-6">
+            <button
+              type="button"
+              onClick={() => {
+                setErrorMsg(null);
+                setInfoMsg(null);
+                setStep(1);
+              }}
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-white cursor-pointer transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.8} />
+              <span>Modifier l&apos;email</span>
+            </button>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="pt-6">
+            <button
+              type="button"
+              onClick={() => {
+                setErrorMsg(null);
+                setInfoMsg(null);
+                setStep(2);
+              }}
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-white cursor-pointer transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.8} />
+              <span>Retour</span>
+            </button>
+          </div>
+        )}
+      </div>
+    </AuthShell>
   );
 }
