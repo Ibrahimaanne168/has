@@ -356,8 +356,8 @@ export default function AdminMarketplacePage() {
       userName="Administration HAS"
       userEmail="direction@has-academie.online"
       matriculeOrTitle="ADM001"
-      pageTitle="Marketplace des fascicules et cours"
-      pageSubtitle="Publiez vos PDF et validez manuellement les accès après commande WhatsApp."
+      pageTitle="Marketplace des fascicules"
+      pageSubtitle="Publiez et validez les documents PDF."
     >
       <div className="space-y-4">
         {/* Actions principales — Page 23 */}
@@ -532,23 +532,23 @@ export default function AdminMarketplacePage() {
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <a
-                            href={waUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-9 h-9 flex items-center justify-center rounded-[10px] bg-emerald-50 dark:bg-emerald-950/30 text-[#128C7E] dark:text-[#25D366] hover:bg-emerald-100 transition-colors"
-                            title={`Tester WhatsApp (${item.whatsapp_number || item.professeur_phone || "+221 77 551 81 96"})`}
-                          >
-                            <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-                          </a>
                           <Link
                             href={`/marketplace/${item.id}`}
                             target="_blank"
-                            className="w-9 h-9 flex items-center justify-center rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-white transition-colors"
+                            className="hidden sm:flex w-9 h-9 items-center justify-center rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-white transition-colors"
                             title="Voir la page produit"
                           >
                             <Eye className="w-4 h-4" strokeWidth={1.8} />
                           </Link>
+                          <a
+                            href={waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hidden sm:flex w-9 h-9 items-center justify-center rounded-[10px] bg-emerald-50 dark:bg-emerald-950/30 text-[#128C7E] dark:text-[#25D366] hover:bg-emerald-100 transition-colors"
+                            title={`Tester WhatsApp (${item.whatsapp_number || item.professeur_phone || "+221 77 551 81 96"})`}
+                          >
+                            <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+                          </a>
                           <button
                             type="button"
                             onClick={() => openEditModal(item)}
@@ -880,13 +880,36 @@ export default function AdminMarketplacePage() {
                 </div>
 
                 {/* Bouton de soumission tactile fixe dans le bas du modal */}
-                <div className="pt-3 border-t border-slate-100 dark:border-[#263241] flex items-center justify-end gap-2">
-                  <Button variant="ghost" size="md" type="button" onClick={() => setModalOpen(false)}>
-                    Annuler
-                  </Button>
-                  <Button variant="primary" size="md" type="submit" isLoading={isUploading}>
-                    {editingItem ? "Enregistrer" : "Publier le document"}
-                  </Button>
+                <div className="pt-3 border-t border-slate-100 dark:border-[#263241] flex flex-wrap items-center justify-between gap-2">
+                  {editingItem ? (
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/marketplace/${editingItem.id}`}
+                        target="_blank"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#f5f7fa] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] border border-[#e6ebf2] dark:border-[#263241]"
+                      >
+                        <Eye className="w-3.5 h-3.5" strokeWidth={1.8} /> Aperçu
+                      </Link>
+                      <a
+                        href={generateWhatsAppOrderUrl(editingItem)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/30 text-[#128C7E] dark:text-[#25D366]"
+                      >
+                        <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" /> Tester WA
+                      </a>
+                    </div>
+                  ) : (
+                    <span />
+                  )}
+                  <div className="flex items-center gap-2 ml-auto">
+                    <Button variant="ghost" size="md" type="button" onClick={() => setModalOpen(false)}>
+                      Annuler
+                    </Button>
+                    <Button variant="primary" size="md" type="submit" isLoading={isUploading}>
+                      {editingItem ? "Enregistrer" : "Publier le document"}
+                    </Button>
+                  </div>
                 </div>
               </form>
             </div>

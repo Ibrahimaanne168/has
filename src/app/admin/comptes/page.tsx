@@ -629,14 +629,6 @@ export default function AdminComptesPage() {
                   >
                     {roleLabel}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteConfirm(u.id)}
-                    title="Supprimer"
-                    className="w-8 h-8 text-[#5a6a80] hover:text-red-600 hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-[8px] flex items-center justify-center cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
-                  </button>
                 </div>
               </div>
             );
@@ -905,11 +897,31 @@ export default function AdminComptesPage() {
                   </div>
                 )}
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#263241]">
-                  <Button type="button" variant="ghost" size="sm" className="rounded-lg text-xs" onClick={() => setModalOpen(false)}>Annuler</Button>
-                  <Button type="submit" variant="accent" size="sm" className="rounded-lg text-xs" leftIcon={<Save className="w-3.5 h-3.5" />}>
-                    {editUser ? "Enregistrer les modifications" : "Créer le compte"}
-                  </Button>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-[#263241]">
+                  {editUser ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-lg text-xs text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                      onClick={() => {
+                        const targetId = editUser.id;
+                        setModalOpen(false);
+                        setDeleteConfirm(targetId);
+                      }}
+                      leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                    >
+                      Supprimer
+                    </Button>
+                  ) : (
+                    <span />
+                  )}
+                  <div className="flex items-center gap-2 ml-auto">
+                    <Button type="button" variant="ghost" size="sm" className="rounded-lg text-xs" onClick={() => setModalOpen(false)}>Annuler</Button>
+                    <Button type="submit" variant="accent" size="sm" className="rounded-lg text-xs" leftIcon={<Save className="w-3.5 h-3.5" />}>
+                      {editUser ? "Enregistrer les modifications" : "Créer le compte"}
+                    </Button>
+                  </div>
                 </div>
               </form>
             </div>

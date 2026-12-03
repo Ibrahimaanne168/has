@@ -524,8 +524,8 @@ export function DashboardLayout({
         <main className="flex-1 min-w-0 flex flex-col">
           {pageTitle ? (
             <>
-              <div className="relative overflow-hidden bg-[#0e2643] dark:bg-[#081729] px-5 sm:px-8 pt-6 sm:pt-7 pb-12">
-                <ConcentricCircles />
+              <div className="relative overflow-hidden bg-[#0e2643] dark:bg-[#081729] px-5 sm:px-8 pt-5 sm:pt-6 pb-10 sm:pb-11">
+                <ConcentricCircles className="absolute -top-10 -right-10 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] opacity-95" />
                 <div className="relative z-10 max-w-7xl mx-auto">
                   <h1 className="font-serif text-[26px] sm:text-[32px] font-bold text-white leading-tight tracking-tight">
                     {pageTitle}

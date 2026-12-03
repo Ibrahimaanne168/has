@@ -298,9 +298,27 @@ export default function AdminCoursPage() {
                         </div>
                       );
                     })()}
-                    <span className="text-[11px] text-[#5a6a80] dark:text-[#687585] font-mono">
-                      {new Date(c.created_at).toLocaleDateString("fr-FR")}
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[11px] text-[#5a6a80] dark:text-[#687585] font-mono">
+                        {new Date(c.created_at).toLocaleDateString("fr-FR")}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(c)}
+                        className="w-7 h-7 flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] rounded-[8px] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer"
+                        title="Modifier"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteConfirm(c.id)}
+                        className="w-7 h-7 flex items-center justify-center text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-[8px] transition-colors cursor-pointer"
+                        title="Supprimer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                      </button>
+                    </div>
                   </div>
 
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#e0511b] dark:text-[#f69562] mb-1">
@@ -340,22 +358,6 @@ export default function AdminCoursPage() {
                           </a>
                         </>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(c)}
-                        className="w-9 h-9 flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] rounded-[10px] transition-colors cursor-pointer"
-                        title="Modifier"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" strokeWidth={1.8} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteConfirm(c.id)}
-                        className="w-9 h-9 flex items-center justify-center text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 rounded-[10px] transition-colors cursor-pointer"
-                        title="Supprimer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
-                      </button>
                     </div>
                   </div>
                 </div>

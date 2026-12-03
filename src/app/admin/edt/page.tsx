@@ -883,32 +883,6 @@ export default function AdminEDTPage() {
           >
             Nouveau cours
           </Button>
-
-          {/* Barre utilitaire discrète automatisme + suppression Meet */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] text-[11px]">
-            <div className="flex items-center gap-2 text-[#5a6a80] dark:text-[#AAB4C0]">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-              <span>Automatisme 40 min actif</span>
-              <span>·</span>
-              <button
-                type="button"
-                onClick={handleTestAuto40min}
-                disabled={isSendingReminder}
-                className="font-semibold text-[#c2410c] dark:text-[#f69562] hover:underline cursor-pointer"
-              >
-                Tester
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={handleClearAllMeets}
-              disabled={isClearingMeets}
-              className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
-            >
-              {isClearingMeets ? <Loader2 className="w-3 h-3 animate-spin" /> : <VideoOff className="w-3 h-3" strokeWidth={1.8} />}
-              <span>{isClearingMeets ? "Suppression..." : "Supprimer tous les Meet"}</span>
-            </button>
-          </div>
         </div>
 
         {/* Message Flash */}
@@ -1559,6 +1533,32 @@ export default function AdminEDTPage() {
               </tbody>
             </table>
           </div>
+        </div>
+
+        {/* Barre utilitaire discrète automatisme + suppression Meet (en pied de page pour préserver le header PDF) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] text-[11px]">
+          <div className="flex items-center gap-2 text-[#5a6a80] dark:text-[#AAB4C0]">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span>Automatisme 40 min actif</span>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={handleTestAuto40min}
+              disabled={isSendingReminder}
+              className="font-semibold text-[#c2410c] dark:text-[#f69562] hover:underline cursor-pointer"
+            >
+              Tester
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={handleClearAllMeets}
+            disabled={isClearingMeets}
+            className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+          >
+            {isClearingMeets ? <Loader2 className="w-3 h-3 animate-spin" /> : <VideoOff className="w-3 h-3" strokeWidth={1.8} />}
+            <span>{isClearingMeets ? "Suppression..." : "Supprimer tous les Meet"}</span>
+          </button>
         </div>
 
         {/* ── MODAL D'AJOUT DE LIGNE D'HORAIRES ──────────────────────── */}

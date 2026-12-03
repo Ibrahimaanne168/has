@@ -168,7 +168,7 @@ export default function AdminInscriptionsPage() {
       userEmail="admin@has.sn"
       matriculeOrTitle="Directeur des Admissions"
       pageTitle="Validation des inscriptions"
-      pageSubtitle="Examinez, acceptez ou refusez les demandes avec notification email automatique."
+      pageSubtitle="Acceptez ou refusez les demandes."
     >
       <div className="space-y-4">
         {/* Bannière de notification flash */}
@@ -197,8 +197,8 @@ export default function AdminInscriptionsPage() {
           </div>
         )}
 
-        {/* Compteurs statistiques — Page 24 (2x2 sur mobile, bordures fines) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {/* Compteurs statistiques — Page 24 (grille 2x2 mobile) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div
             onClick={() => setStatusFilter("pending")}
             className={`p-4 rounded-[16px] border transition-all cursor-pointer ${
@@ -277,26 +277,6 @@ export default function AdminInscriptionsPage() {
               {counts.rejected}
             </p>
             <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5">Dossiers non retenus</p>
-          </div>
-
-          <div
-            onClick={() => setStatusFilter("all")}
-            className={`col-span-2 sm:col-span-1 p-4 rounded-[16px] border transition-all cursor-pointer ${
-              statusFilter === "all"
-                ? "bg-[#eef2f7]/60 dark:bg-[#151D27] border-[1.5px] border-[#0e2643]/50 dark:border-slate-500"
-                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/35"
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-semibold text-[#0e2643] dark:text-[#AAB4C0]">
-                Total
-              </span>
-              <User className="w-4 h-4 text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} />
-            </div>
-            <p className="text-[26px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none">
-              {counts.total}
-            </p>
-            <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5">Tous les étudiants</p>
           </div>
         </div>
 

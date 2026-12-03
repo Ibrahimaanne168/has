@@ -582,7 +582,7 @@ export default function AdminEtudiantsPage() {
       userEmail="direction@halil-academie.com"
       matriculeOrTitle="ADM001"
       pageTitle="Liste des étudiants"
-      pageSubtitle="Promotions NB, L1 et L2 par filière (MPI, SML, MIASS) avec émargement."
+      pageSubtitle="Cohortes NB, L1 et L2 par filière."
     >
       <div className="space-y-4 pb-12">
         {/* Actions principales — Page 25 (Exporter CSV | + Ajouter) */}
@@ -874,26 +874,10 @@ export default function AdminEtudiantsPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#182330] text-[#42526a] dark:text-[#AAB4C0]">
                         {st.niveau}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenCreateModal(st)}
-                        title="Modifier"
-                        className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#5a6a80] hover:text-[#0e2643] hover:bg-[#f5f7fa] dark:hover:bg-[#182330]"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" strokeWidth={1.8} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteConfirmId(st.id)}
-                        title="Retirer"
-                        className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#5a6a80] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
-                      </button>
                     </div>
                   </div>
                 );

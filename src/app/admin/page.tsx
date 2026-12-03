@@ -43,12 +43,12 @@ export default function AdminDashboard() {
   }, []);
 
   const stats = [
-    { label: "Étudiants inscrits", value: studentsCount.toString(), icon: <Users className="w-5 h-5" strokeWidth={1.8} />, color: "text-[#0e2643] dark:text-cyan-400", bg: "bg-[#f5f7fa] dark:bg-[#151D27]", trend: "L1 et L2 — MPI, SML, MIASS" },
-    { label: "Enseignants actifs", value: profsCount.toString(), icon: <GraduationCap className="w-5 h-5" strokeWidth={1.8} />, color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/30", trend: "Personnel enseignant" },
-    { label: "Cours et Chapitres", value: coursesCount.toString(), icon: <BookOpen className="w-5 h-5" strokeWidth={1.8} />, color: "text-blue-700 dark:text-cyan-400", bg: "bg-blue-50 dark:bg-[#151D27]", trend: coursesCount === 0 ? "Aucun publié" : `${coursesCount} actif(s)` },
-    { label: "Emplois du temps", value: edtsCount.toString(), icon: <Calendar className="w-5 h-5" strokeWidth={1.8} />, color: "text-[#0e2643] dark:text-[#F5F7FA]", bg: "bg-[#f5f7fa] dark:bg-[#151D27]", trend: edtsCount === 0 ? "En attente" : `${edtsCount} validé(s)` },
-    { label: "Classes actives", value: MOCK_CLASSES.length.toString(), icon: <BarChart3 className="w-5 h-5" strokeWidth={1.8} />, color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/30", trend: "Session en cours" },
-    { label: "Communiqués", value: communiquesCount.toString(), icon: <Bell className="w-5 h-5" strokeWidth={1.8} />, color: "text-purple-700 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-950/30", trend: communiquesCount === 0 ? "Aucun" : `${communiquesCount} publié(s)` },
+    { label: "Étudiants inscrits", value: studentsCount.toString(), icon: <Users className="w-5 h-5" strokeWidth={1.8} />, color: "text-[#0e2643] dark:text-cyan-400", bg: "bg-[#f5f7fa] dark:bg-[#151D27]", trend: "L1 et L2" },
+    { label: "Enseignants actifs", value: profsCount.toString(), icon: <GraduationCap className="w-5 h-5" strokeWidth={1.8} />, color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/30", trend: "Personnel" },
+    { label: "Cours et Chapitres", value: coursesCount.toString(), icon: <BookOpen className="w-5 h-5" strokeWidth={1.8} />, color: "text-blue-700 dark:text-cyan-400", bg: "bg-blue-50 dark:bg-[#151D27]", trend: coursesCount === 0 ? "Aucun publié" : `${coursesCount} actifs` },
+    { label: "Emplois du temps", value: edtsCount.toString(), icon: <Calendar className="w-5 h-5" strokeWidth={1.8} />, color: "text-[#0e2643] dark:text-[#F5F7FA]", bg: "bg-[#f5f7fa] dark:bg-[#151D27]", trend: edtsCount === 0 ? "En attente" : `${edtsCount} validés` },
+    { label: "Classes actives", value: MOCK_CLASSES.length.toString(), icon: <BarChart3 className="w-5 h-5" strokeWidth={1.8} />, color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/30", trend: "2024-2025" },
+    { label: "Communiqués", value: communiquesCount.toString(), icon: <Bell className="w-5 h-5" strokeWidth={1.8} />, color: "text-purple-700 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-950/30", trend: communiquesCount === 0 ? "Aucun" : `${communiquesCount} publiés` },
   ];
 
   const recentActions = [
