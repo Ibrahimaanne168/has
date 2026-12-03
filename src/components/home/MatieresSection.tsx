@@ -1,143 +1,94 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { Matiere } from "@/lib/types";
+import { MOCK_MATIERES } from "@/lib/data/mock-data";
+import { getStoredMatieres } from "@/lib/academicStorage";
 
-interface MatiereEntry {
-  name: string;
-  detail?: string;
-}
-
-interface MatiereCategory {
+interface DisciplineGroup {
+  key: string;
   title: string;
-  items: MatiereEntry[];
+  items: Matiere[];
 }
 
-const MATIERES_FR_L1: MatiereCategory[] = [
-  {
-    title: "Mathématiques",
-    items: [
-      { name: "Analyse 1", detail: "Suites, Limites et Continuité" },
-      { name: "Algèbre 1", detail: "Espaces Vectoriels et Matrices" },
-      { name: "Analyse 2", detail: "Calcul Intégral et Développements" },
-      { name: "Algèbre 2", detail: "Déterminants et Espaces Euclidiens" },
-    ],
-  },
-  {
-    title: "Physique",
-    items: [
-      { name: "Mécanique du Point" },
-      { name: "Électricité", detail: "Régimes continu et transitoire" },
-      { name: "Optique Géométrique" },
-    ],
-  },
-  {
-    title: "Informatique",
-    items: [
-      { name: "Programmation Python Fondamentale" },
-      { name: "Langage C et Gestion Mémoire" },
-      { name: "Algorithmique et Structures de Données" },
-    ],
-  },
-];
+function classifyDiscipline(m: Matiere, isEn: boolean): { key: string; title: string } {
+  const n = m.name.toLowerCase();
+  if (n.includes("chimie")) {
+    return { key: "chimie", title: isEn ? "Chemistry" : "Chimie" };
+  }
+  if (n.includes("economie") || n.includes("économie") || n.includes("finance")) {
+    return {
+      key: "economie",
+      title: isEn ? "Economics and Finance" : "Économie et Finance",
+    };
+  }
+  if (
+    n.includes("python") ||
+    n.includes("langage c") ||
+    n.includes("base de données") ||
+    n.includes("algo") ||
+    n.includes("sql") ||
+    n.includes("architecture") ||
+    n.includes("info")
+  ) {
+    return { key: "info", title: isEn ? "Computer Science" : "Informatique" };
+  }
+  if (
+    n.includes("mécanique") ||
+    n.includes("mecanique") ||
+    n.includes("electricit") ||
+    n.includes("électricit") ||
+    n.includes("optique") ||
+    n.includes("thermodynamique") ||
+    n.includes("magnétostatique") ||
+    n.includes("magnetostatique") ||
+    n.includes("électromagnét") ||
+    n.includes("electromagnet") ||
+    n.includes("physique")
+  ) {
+    return { key: "physique", title: isEn ? "Physics" : "Physique" };
+  }
+  return { key: "maths", title: isEn ? "Mathematics" : "Mathématiques" };
+}
 
-const MATIERES_FR_L2: MatiereCategory[] = [
-  {
-    title: "Mathématiques",
-    items: [
-      { name: "Analyse 3", detail: "Séries numériques et Fourier" },
-      { name: "Algèbre 3", detail: "Réduction et Diagonalisation" },
-      { name: "Analyse Numérique Matricielle", detail: "LU, QR" },
-      { name: "Probabilités et Statistique Inférentielle" },
-    ],
-  },
-  {
-    title: "Physique",
-    items: [
-      { name: "Mécanique Générale des Solides" },
-      { name: "Thermodynamique et Cycles Thermiques" },
-      { name: "Magnétostatique et Induction Électromagnétique" },
-    ],
-  },
-  {
-    title: "Informatique",
-    items: [
-      { name: "POO Python Avancée et Design Patterns" },
-      { name: "Bases de Données Relationnelles et SQL" },
-      { name: "Architecture des Ordinateurs" },
-    ],
-  },
-];
-
-const MATIERES_EN_L1: MatiereCategory[] = [
-  {
-    title: "Mathematics",
-    items: [
-      { name: "Calculus 1", detail: "Sequences, Limits and Continuity" },
-      { name: "Linear Algebra 1", detail: "Vector Spaces and Matrices" },
-      { name: "Calculus 2", detail: "Integration and Taylor Expansions" },
-      { name: "Linear Algebra 2", detail: "Determinants and Euclidean Spaces" },
-    ],
-  },
-  {
-    title: "Physics",
-    items: [
-      { name: "Point Particle Mechanics" },
-      { name: "Electromagnetism", detail: "DC and Transient Circuits" },
-      { name: "Geometrical Optics" },
-    ],
-  },
-  {
-    title: "Computer Science",
-    items: [
-      { name: "Core Python Programming" },
-      { name: "C Language and Dynamic Memory" },
-      { name: "Algorithms and Fundamental Data Structures" },
-    ],
-  },
-];
-
-const MATIERES_EN_L2: MatiereCategory[] = [
-  {
-    title: "Mathematics",
-    items: [
-      { name: "Analysis 3", detail: "Infinite Series and Fourier Analysis" },
-      { name: "Linear Algebra 3", detail: "Matrix Diagonalization and Jordan" },
-      { name: "Numerical Matrix Analysis", detail: "LU, QR Decompositions" },
-      { name: "Probability and Inferential Statistics" },
-    ],
-  },
-  {
-    title: "Physics",
-    items: [
-      { name: "Rigid Body Mechanics" },
-      { name: "Thermodynamics and Heat Engines" },
-      { name: "Magnetostatics and Electromagnetic Induction" },
-    ],
-  },
-  {
-    title: "Computer Science",
-    items: [
-      { name: "Advanced OOP Python and Software Patterns" },
-      { name: "Relational Databases, Schema Design and SQL" },
-      { name: "Computer Architecture and Low-Level Systems" },
-    ],
-  },
-];
+const DISCIPLINE_ORDER = ["maths", "physique", "info", "chimie", "economie"];
 
 export function MatieresSection() {
   const { t, language } = useLanguage();
   const [activeSpace, setActiveSpace] = useState<"L1" | "L2">("L1");
+  const [matieres, setMatieres] = useState<Matiere[]>(MOCK_MATIERES);
+
+  useEffect(() => {
+    setMatieres(getStoredMatieres());
+    const onUpdate = () => setMatieres(getStoredMatieres());
+    window.addEventListener("has_academic_storage_updated", onUpdate);
+    return () => window.removeEventListener("has_academic_storage_updated", onUpdate);
+  }, []);
 
   const isEn = language === "en";
-  const currentList =
-    activeSpace === "L1"
-      ? isEn
-        ? MATIERES_EN_L1
-        : MATIERES_FR_L1
-      : isEn
-        ? MATIERES_EN_L2
-        : MATIERES_FR_L2;
+
+  const groupedList = useMemo<DisciplineGroup[]>(() => {
+    const filtered = matieres.filter((m) => {
+      const isL2 = m.niveau === "L2" || (m.classes || []).some((c) => c.startsWith("L2"));
+      return activeSpace === "L2" ? isL2 : !isL2;
+    });
+
+    const buckets = new Map<string, DisciplineGroup>();
+    for (const m of filtered) {
+      const { key, title } = classifyDiscipline(m, isEn);
+      const existing = buckets.get(key);
+      if (existing) {
+        existing.items.push(m);
+      } else {
+        buckets.set(key, { key, title, items: [m] });
+      }
+    }
+
+    return Array.from(buckets.values()).sort(
+      (a, b) => DISCIPLINE_ORDER.indexOf(a.key) - DISCIPLINE_ORDER.indexOf(b.key)
+    );
+  }, [matieres, activeSpace, isEn]);
 
   return (
     <section
@@ -185,33 +136,29 @@ export function MatieresSection() {
           </div>
         </div>
 
-        {/* Cartes par discipline */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-          {currentList.map((category) => (
+        {/* Cartes par discipline avec les matières de la base de données (sans description) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          {groupedList.map((group) => (
             <div
-              key={category.title}
+              key={group.key}
               className="bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] p-5 sm:p-6 shadow-[0_1px_2px_rgba(13,27,47,0.04)] transition-colors"
             >
               <div className="flex items-center justify-between gap-3 mb-4">
                 <h3 className="font-serif text-[20px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
-                  {category.title}
+                  {group.title}
                 </h3>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#e6ebf2] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] text-xs font-semibold">
                   {activeSpace}
                 </span>
               </div>
 
-              <ul className="space-y-3">
-                {category.items.map((item) => (
-                  <li key={item.name} className="leading-snug">
-                    <p className="text-[14px] sm:text-[15px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
-                      {item.name}
-                    </p>
-                    {item.detail && (
-                      <p className="text-xs sm:text-[13px] text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5">
-                        {item.detail}
-                      </p>
-                    )}
+              <ul className="space-y-2.5">
+                {group.items.map((item) => (
+                  <li
+                    key={item.id}
+                    className="text-[14px] sm:text-[15px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] leading-snug"
+                  >
+                    {item.name}
                   </li>
                 ))}
               </ul>

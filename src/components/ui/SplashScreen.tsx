@@ -589,7 +589,7 @@ export function SplashScreen() {
         ? qT
         : reduceMotionRef.current
           ? DUR + 0.2
-          : (now - t0Ref.current) / 1000;
+          : ((now - t0Ref.current) / 1000) * 1.75;
 
       ctx.clearRect(0, 0, W, H);
       drawBg();
@@ -634,7 +634,7 @@ export function SplashScreen() {
 
         // Mode interactif normal : fondu doux vers la landing après affichage de « Prêt »
         if (Number.isNaN(qT)) {
-          const waitMs = reduceMotionRef.current ? 850 : 550;
+          const waitMs = reduceMotionRef.current ? 650 : 300;
           fadeTimerRef.current = window.setTimeout(() => {
             beginFadeOut();
           }, waitMs);

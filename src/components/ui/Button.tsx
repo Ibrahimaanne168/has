@@ -2,7 +2,7 @@ import React from "react";
 import { Loader2 } from "lucide-react";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "accent" | "outline" | "ghost" | "danger" | "secondary";
+  variant?: "primary" | "accent" | "outline" | "outline-dark" | "ghost" | "danger" | "secondary";
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
   leftIcon?: React.ReactNode;
@@ -36,6 +36,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         "bg-[#eef2f7] hover:bg-[#e6ebf2] text-[#0d1b2f] border border-[#e6ebf2] dark:bg-[#151D27] dark:hover:bg-[#1C2633] dark:text-[#F5F7FA] dark:border-[#263241]",
       outline:
         "border border-[#e6ebf2] text-[#0d1b2f] bg-white hover:bg-[#f5f7fa] dark:border-[#263241] dark:text-[#F5F7FA] dark:bg-[#111821] dark:hover:bg-[#151D27] dark:hover:border-[#38495d]",
+      "outline-dark":
+        "border border-white/30 bg-transparent text-white hover:bg-white/10 active:bg-white/15 focus-visible:ring-[#8fc2ff]",
       ghost:
         "text-[#5a6a80] hover:bg-[#eef2f7] hover:text-[#0d1b2f] dark:text-[#AAB4C0] dark:hover:bg-[#151D27] dark:hover:text-[#F5F7FA]",
       danger:

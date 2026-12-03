@@ -82,9 +82,9 @@ export default function HomePage() {
 
                 <Link href="/inscription" className="sm:w-auto">
                   <Button
-                    variant="outline"
+                    variant="outline-dark"
                     size="lg"
-                    className="w-full sm:w-auto justify-center border-white/25 bg-transparent text-white hover:bg-white/10 dark:border-white/25 dark:bg-transparent dark:hover:bg-white/10"
+                    className="w-full sm:w-auto justify-center"
                   >
                     {t("hero_cta_join")}
                   </Button>
@@ -149,16 +149,16 @@ export default function HomePage() {
         <MarketplaceSection />
 
         {/* ================================================================ */}
-        {/* 5. MOT DU DIRECTEUR (Fond marine sobre, photo réelle conservée)  */}
+        {/* 5. MOT DU DIRECTEUR (Photo centrée et agrandie sur fond marine)  */}
         {/* ================================================================ */}
         <section
           id="mot-directeur"
           className="py-16 sm:py-24 bg-[#0e2643] dark:bg-[#09121e] text-white transition-colors"
         >
           <div className="max-w-[1120px] mx-auto px-5 sm:px-8">
-            <div className="max-w-3xl">
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden ring-2 ring-[#e0511b]/50 bg-[#16355c] shrink-0">
+            <div className="max-w-3xl mx-auto text-center">
+              <div className="flex flex-col items-center mb-8">
+                <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden ring-2 ring-[#e0511b]/60 bg-[#16355c] shadow-[0_10px_30px_rgba(0,0,0,0.28)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/images/directeur-pape-ibrahima-samb.jpg"
@@ -166,21 +166,19 @@ export default function HomePage() {
                     className="w-full h-full object-cover object-top"
                   />
                 </div>
-                <div>
-                  <p className="font-serif text-lg sm:text-xl font-bold text-white leading-tight">
-                    {t("director_name")}
-                  </p>
-                  <p className="text-xs sm:text-sm text-[#e6ebf2]/70 mt-0.5">
-                    {t("director_title")}
-                  </p>
-                </div>
+                <p className="font-serif text-xl sm:text-2xl font-bold text-white leading-tight mt-4">
+                  {t("director_name")}
+                </p>
+                <p className="text-xs sm:text-sm text-[#e6ebf2]/75 mt-1">
+                  {t("director_title")}
+                </p>
               </div>
 
               <blockquote className="font-serif text-[22px] sm:text-[30px] font-bold text-white leading-snug mb-6">
                 {t("director_quote")}
               </blockquote>
 
-              <div className="space-y-4 text-[#e6ebf2]/85 text-sm sm:text-base leading-relaxed">
+              <div className="space-y-4 text-[#e6ebf2]/85 text-sm sm:text-base leading-relaxed text-left sm:text-center">
                 <p>{t("director_p1")}</p>
                 <p>{t("director_p2")}</p>
               </div>
