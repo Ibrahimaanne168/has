@@ -1169,12 +1169,12 @@ function InscriptionContent() {
       {/* Modal Politique de confidentialité / Conditions d'utilisation */}
       {policyModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#071222]/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="policy-modal-title"
         >
-          <div className="bg-white dark:bg-[#111821] rounded-[20px] max-w-lg w-full p-6 shadow-xl border border-[#e6ebf2] dark:border-[#263241] space-y-4 max-h-[85vh] flex flex-col">
+          <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-lg w-full p-5 sm:p-6 border border-[#e6ebf2] dark:border-[#263241] space-y-4 max-h-[88dvh] flex flex-col">
             <div className="flex items-center justify-between gap-3">
               <h2
                 id="policy-modal-title"

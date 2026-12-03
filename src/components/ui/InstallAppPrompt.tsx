@@ -46,7 +46,7 @@ export function InstallAppPrompt() {
 
     // 4. Enregistrement du Service Worker si supporté
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker.register("/sw.js").catch(() => { });
     }
 
     // 5. Écoute de l'événement natif Chrome / Edge (PC et Mobile)
@@ -184,18 +184,18 @@ export function InstallAppPrompt() {
 
       {/* Modal d'instructions pour PC (Chrome, Edge, Windows, Mac) */}
       {showPCModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#111821] border border-slate-200 dark:border-[#263241] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#081729]/60 backdrop-blur-[2px]">
+          <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] max-w-md w-full p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl overflow-hidden border border-slate-200 dark:border-[#263241] bg-white shadow-xs p-1 flex items-center justify-center">
-                  <Laptop className="w-6 h-6 text-[#0f2744] dark:text-[#e0521c]" />
+                <div className="w-10 h-10 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#151D27] flex items-center justify-center">
+                  <Laptop className="w-5 h-5 text-[#0e2643] dark:text-[#e0511b]" strokeWidth={1.8} />
                 </div>
                 <div>
-                  <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA]">
+                  <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">
                     Installer HAS sur votre PC
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0]">
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
                     Windows &amp; Mac — Fenêtre dédiée &amp; Bureau
                   </p>
                 </div>
@@ -204,36 +204,36 @@ export function InstallAppPrompt() {
               <button
                 type="button"
                 onClick={() => setShowPCModal(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151D27] transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" strokeWidth={1.8} />
               </button>
             </div>
 
-            <div className="space-y-3 text-xs text-slate-700 dark:text-[#AAB4C0]">
-              <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 space-y-1.5">
-                <p className="font-bold text-slate-900 dark:text-[#F5F7FA] flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#0f2744] text-white inline-flex items-center justify-center text-[11px]">1</span>
+            <div className="space-y-3 text-xs text-[#0d1b2f] dark:text-[#AAB4C0]">
+              <div className="p-3.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] space-y-1.5">
+                <p className="font-bold text-[#0e2643] dark:text-[#F5F7FA] flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-[#0e2643] text-white inline-flex items-center justify-center text-[11px]">1</span>
                   Via la barre d&apos;adresse de votre navigateur :
                 </p>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 pl-7 leading-relaxed">
-                  Regardez tout à droite de la barre d&apos;adresse en haut : cliquez sur l&apos;icône <strong>« Installer Halil Académie Scientifique »</strong> (petit ordinateur avec une flèche vers le bas <Download className="w-3 h-3 inline text-[#e0521c]" />).
+                <p className="text-[11px] text-[#5a6a80] dark:text-slate-300 pl-7 leading-relaxed">
+                  Regardez tout à droite de la barre d&apos;adresse en haut : cliquez sur l&apos;icône <strong>« Installer Halil Académie Scientifique »</strong> (petit ordinateur avec une flèche vers le bas <Download className="w-3 h-3 inline text-[#e0511b]" />).
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] space-y-1.5">
-                <p className="font-bold text-slate-900 dark:text-[#F5F7FA] flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#0f2744] text-white inline-flex items-center justify-center text-[11px]">2</span>
+              <div className="p-3.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] space-y-1.5">
+                <p className="font-bold text-[#0e2643] dark:text-[#F5F7FA] flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-[#0e2643] text-white inline-flex items-center justify-center text-[11px]">2</span>
                   Ou via le menu du navigateur (Chrome / Edge) :
                 </p>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 pl-7 leading-relaxed">
+                <p className="text-[11px] text-[#5a6a80] dark:text-slate-300 pl-7 leading-relaxed">
                   Cliquez sur les <strong>3 points (⋮ ou …)</strong> en haut à droite du navigateur &gt; sélectionnez <strong>« Enregistrer et partager »</strong> ou <strong>« Applications »</strong> &gt; cliquez sur <strong>« Installer ce site en tant qu&apos;application »</strong>.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40 space-y-1.5">
+              <div className="p-3.5 rounded-[14px] bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40 space-y-1.5">
                 <p className="font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle className="w-4 h-4 text-emerald-600" strokeWidth={1.8} />
                   Raccourci Bureau automatique
                 </p>
                 <p className="text-[11px] text-emerald-800 dark:text-emerald-400 pl-6 leading-relaxed">
@@ -242,14 +242,14 @@ export function InstallAppPrompt() {
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 type="button"
                 onClick={() => {
                   setShowPCModal(false);
                   handleDismiss();
                 }}
-                className="w-full py-2.5 rounded-xl bg-[#0f2744] dark:bg-[#e0521c] text-white text-xs font-bold hover:opacity-95 transition-all shadow-sm cursor-pointer"
+                className="w-full min-h-[42px] py-2 rounded-[12px] bg-[#0e2643] dark:bg-[#e0511b] text-white text-xs font-semibold hover:opacity-95 transition-opacity cursor-pointer"
               >
                 J&apos;ai compris
               </button>
@@ -260,19 +260,19 @@ export function InstallAppPrompt() {
 
       {/* Modal d'instructions pour iOS Safari */}
       {showIOSModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#111821] border border-slate-200 dark:border-[#263241] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#081729]/60 backdrop-blur-[2px]">
+          <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] max-w-md w-full p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl overflow-hidden border border-slate-200 dark:border-[#263241] bg-white shadow-xs p-0.5">
+                <div className="w-10 h-10 rounded-[12px] overflow-hidden border border-[#e6ebf2] dark:border-[#263241] bg-white p-0.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/apple-touch-icon.png" alt="HAS" className="w-full h-full object-contain" />
                 </div>
                 <div>
-                  <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA]">
+                  <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">
                     Installer l&apos;application HAS
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0]">
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
                     Ajoutez l&apos;application sur votre écran d&apos;accueil
                   </p>
                 </div>
@@ -281,64 +281,64 @@ export function InstallAppPrompt() {
               <button
                 type="button"
                 onClick={() => setShowIOSModal(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151D27] transition-colors"
+                className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" strokeWidth={1.8} />
               </button>
             </div>
 
-            <div className="space-y-3.5 text-xs text-slate-700 dark:text-[#AAB4C0]">
-              <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#151D27] border border-slate-100 dark:border-[#263241]">
-                <div className="w-7 h-7 rounded-lg bg-[#0f2744] text-white flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="space-y-3 text-xs text-[#0d1b2f] dark:text-[#AAB4C0]">
+              <div className="flex items-start gap-3 p-3 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+                <div className="w-7 h-7 rounded-[8px] bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0">
                   1
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-900 dark:text-[#F5F7FA]">
+                  <p className="font-semibold text-[#0e2643] dark:text-[#F5F7FA]">
                     Appuyez sur le bouton de Partage
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-[#687585] mt-0.5 flex items-center gap-1">
-                    Dans la barre de navigation Safari : <Share2 className="w-3.5 h-3.5 inline text-[#0f2744] dark:text-[#e0521c]" />
+                  <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-0.5 flex items-center gap-1">
+                    Dans la barre de navigation Safari : <Share2 className="w-3.5 h-3.5 inline text-[#0e2643] dark:text-[#e0511b]" />
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#151D27] border border-slate-100 dark:border-[#263241]">
-                <div className="w-7 h-7 rounded-lg bg-[#0f2744] text-white flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="flex items-start gap-3 p-3 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+                <div className="w-7 h-7 rounded-[8px] bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0">
                   2
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-900 dark:text-[#F5F7FA]">
+                  <p className="font-semibold text-[#0e2643] dark:text-[#F5F7FA]">
                     Sélectionnez « Sur l&apos;écran d&apos;accueil »
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-[#687585] mt-0.5 flex items-center gap-1">
-                    Faites défiler le menu puis cliquez sur <PlusSquare className="w-3.5 h-3.5 inline text-[#0f2744] dark:text-[#e0521c]" />
+                  <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-0.5 flex items-center gap-1">
+                    Faites défiler le menu puis cliquez sur <PlusSquare className="w-3.5 h-3.5 inline text-[#0e2643] dark:text-[#e0511b]" />
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-[#151D27] border border-slate-100 dark:border-[#263241]">
-                <div className="w-7 h-7 rounded-lg bg-[#0f2744] text-white flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="flex items-start gap-3 p-3 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+                <div className="w-7 h-7 rounded-[8px] bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0">
                   3
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-900 dark:text-[#F5F7FA]">
+                  <p className="font-semibold text-[#0e2643] dark:text-[#F5F7FA]">
                     Confirmez en cliquant sur « Ajouter »
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-[#687585] mt-0.5">
+                  <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-0.5">
                     L&apos;icône HAS apparaîtra directement sur votre écran de téléphone.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 type="button"
                 onClick={() => {
                   setShowIOSModal(false);
                   handleDismiss();
                 }}
-                className="w-full py-2.5 rounded-xl bg-[#0f2744] dark:bg-[#e0521c] text-white text-xs font-bold hover:opacity-95 transition-all shadow-sm cursor-pointer"
+                className="w-full min-h-[42px] py-2 rounded-[12px] bg-[#0e2643] dark:bg-[#e0511b] text-white text-xs font-semibold hover:opacity-95 transition-opacity cursor-pointer"
               >
                 J&apos;ai compris
               </button>

@@ -146,27 +146,25 @@ export default function ProfesseurProfilPage() {
         <ProfEmailVerificationBanner />
 
         {photoSuccess && (
-          <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="p-3.5 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
             <span>{photoSuccess}</span>
           </div>
         )}
         {photoError && (
-          <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800 flex items-center gap-2">
+          <div className="p-3.5 rounded-[14px] bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40 text-xs text-red-800 dark:text-red-300 flex items-center gap-2">
             <span className="font-bold">Erreur :</span>
             <span>{photoError}</span>
           </div>
         )}
 
         {/* === CARTE PROFIL PRINCIPALE === */}
-        <div className="relative bg-gradient-to-br from-[#0f2744] via-[#1a3a5c] to-[#0f2744] rounded-2xl overflow-hidden shadow-xl">
-          <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 20% 80%, #e0521c 0%, transparent 50%), radial-gradient(circle at 80% 20%, #ffffff 0%, transparent 40%)" }} />
-
-          <div className="relative p-6 sm:p-8">
+        <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
+          <div className="p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
               {/* Avatar initiales ou photo compressée */}
-              <div className="relative shrink-0 group">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-[#e0521c] to-[#f07040] flex items-center justify-center text-white text-2xl sm:text-3xl font-black shadow-lg border-4 border-white/20 overflow-hidden relative">
+              <div className="relative shrink-0">
+                <div className="w-20 h-20 rounded-[18px] bg-[#0e2643] flex items-center justify-center text-white text-2xl font-serif font-bold border border-[#e6ebf2] dark:border-[#263241] overflow-hidden relative">
                   {(prof.photo || prof.avatar_url) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -178,7 +176,7 @@ export default function ProfesseurProfilPage() {
                     initials
                   )}
                   {uploadingPhoto && (
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center text-white text-[10px] font-bold">
+                    <div className="absolute inset-0 bg-[#081729]/65 backdrop-blur-[2px] flex items-center justify-center text-white text-[10px] font-bold">
                       Traitement...
                     </div>
                   )}
@@ -186,10 +184,10 @@ export default function ProfesseurProfilPage() {
 
                 <label
                   htmlFor="prof-photo-upload"
-                  className="absolute -bottom-1 -right-1 p-2 rounded-full bg-[#0f2744] hover:bg-[#1a3a60] border-2 border-white text-white cursor-pointer shadow-md transition-all active:scale-95"
+                  className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-white dark:bg-[#151D27] hover:bg-[#f5f7fa] border border-[#e6ebf2] dark:border-[#263241] text-[#e0511b] flex items-center justify-center cursor-pointer transition-colors"
                   title="Ajouter ou modifier votre photo (compressée automatiquement)"
                 >
-                  <Camera className="w-3.5 h-3.5 text-[#e0521c]" />
+                  <Camera className="w-3.5 h-3.5" strokeWidth={1.8} />
                   <input
                     id="prof-photo-upload"
                     type="file"
@@ -204,24 +202,25 @@ export default function ProfesseurProfilPage() {
               {/* Infos principales (sans email) */}
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-white/60">Enseignant HAS</span>
-                  <span className="w-1 h-1 rounded-full bg-white/30" />
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-300">Actif</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#5a6a80] dark:text-[#AAB4C0]">Enseignant HAS</span>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/40">
+                    Actif
+                  </span>
                 </div>
-                <h1 className="text-xl sm:text-2xl font-bold text-white font-serif leading-tight">{prof.full_name}</h1>
-                <p className="text-sm text-white/60 mt-0.5">{prof.specialite || "Étudiant spécialiste de matière"}</p>
-                <div className="flex flex-wrap items-center gap-3 mt-2">
-                  <span className="flex items-center gap-1.5 text-xs text-white/70">
-                    <Hash className="w-3.5 h-3.5 text-[#e0521c]" />
+                <h1 className="text-xl sm:text-2xl font-bold text-[#0e2643] dark:text-[#F5F7FA] font-serif leading-tight">{prof.full_name}</h1>
+                <p className="text-sm text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5">{prof.specialite || "Spécialiste de matière"}</p>
+                <div className="flex flex-wrap items-center gap-3 mt-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#0e2643] dark:text-[#F5F7FA] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] px-2.5 py-1 rounded-[8px]">
+                    <Hash className="w-3.5 h-3.5 text-[#e0511b]" strokeWidth={1.8} />
                     {prof.matricule || "PROF001"}
                   </span>
                   {(prof.photo || prof.avatar_url) && (
                     <button
                       type="button"
                       onClick={handleRemovePhoto}
-                      className="inline-flex items-center gap-1 text-[11px] text-red-300 hover:text-red-200 transition-colors"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer"
                     >
-                      <Trash2 className="w-3 h-3" /> Retirer la photo
+                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} /> Retirer la photo
                     </button>
                   )}
                 </div>
@@ -229,67 +228,67 @@ export default function ProfesseurProfilPage() {
 
               {/* Badge rôle */}
               <div className="shrink-0">
-                <div className="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 backdrop-blur-sm text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-white/50 mb-0.5">Rôle</p>
-                  <p className="text-sm font-black text-white">Enseignant</p>
-                  <p className="text-[10px] text-white/60">Corps Professoral</p>
+                <div className="px-4 py-2.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#5a6a80] dark:text-[#687585] mb-0.5">Rôle</p>
+                  <p className="text-sm font-bold text-[#0e2643] dark:text-[#F5F7FA]">Enseignant</p>
+                  <p className="text-[10px] text-[#5a6a80] dark:text-[#AAB4C0]">Corps Professoral</p>
                 </div>
               </div>
             </div>
 
             {/* Stats row */}
-            <div className="grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/10">
-              <div className="text-center">
-                <p className="text-lg font-black text-white">HAS</p>
-                <p className="text-[10px] text-white/50 uppercase tracking-wider">Académie</p>
+            <div className="grid grid-cols-3 gap-2.5 mt-5 pt-4 border-t border-[#e6ebf2] dark:border-[#263241]">
+              <div className="rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] py-2.5 px-2 text-center">
+                <p className="text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] font-serif">HAS</p>
+                <p className="text-[10px] text-[#5a6a80] dark:text-[#687585] uppercase tracking-wider">Académie</p>
               </div>
-              <div className="text-center border-x border-white/10">
-                <p className="text-lg font-black text-white">L1 & L2</p>
-                <p className="text-[10px] text-white/50 uppercase tracking-wider">Niveaux</p>
+              <div className="rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] py-2.5 px-2 text-center">
+                <p className="text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] font-serif">NB · L1 · L2</p>
+                <p className="text-[10px] text-[#5a6a80] dark:text-[#687585] uppercase tracking-wider">Niveaux</p>
               </div>
-              <div className="text-center">
-                <p className="text-lg font-black text-blue-300">Actif</p>
-                <p className="text-[10px] text-white/50 uppercase tracking-wider">Statut</p>
+              <div className="rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] py-2.5 px-2 text-center">
+                <p className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-serif">Actif</p>
+                <p className="text-[10px] text-[#5a6a80] dark:text-[#687585] uppercase tracking-wider">Statut</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* === PROFIL PUBLIC (Bio, spécialité, téléphone) === */}
-        <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] overflow-hidden transition-colors">
+        <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden transition-colors">
           <div
-            className="flex items-center justify-between p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#151D27] transition-colors"
+            className="flex items-center justify-between p-5 cursor-pointer hover:bg-[#f5f7fa]/70 dark:hover:bg-[#151D27] transition-colors"
             onClick={() => setEditingProfile(!editingProfile)}
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[#0f2744]/10 dark:bg-[#151D27] border border-transparent dark:border-[#263241] flex items-center justify-center">
-                <BookOpen className="w-4 h-4 text-[#0f2744] dark:text-cyan-400" />
+              <div className="w-10 h-10 rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] flex items-center justify-center shrink-0">
+                <BookOpen className="w-4 h-4 text-[#0e2643] dark:text-[#6093cb]" strokeWidth={1.8} />
               </div>
               <div>
-                <p className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">Profil Public & Coordonnées</p>
-                <p className="text-xs text-slate-500 dark:text-[#AAB4C0]">{prof.specialite || "Spécialité non renseignée"}</p>
+                <p className="text-sm font-bold text-[#0e2643] dark:text-[#F5F7FA]">Profil Public &amp; Coordonnées</p>
+                <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">{prof.specialite || "Spécialité non renseignée"}</p>
               </div>
             </div>
-            <Edit3 className={`w-4 h-4 transition-colors ${editingProfile ? "text-[#e0521c]" : "text-slate-400 dark:text-[#687585]"}`} />
+            <Edit3 className={`w-4 h-4 transition-colors ${editingProfile ? "text-[#e0511b]" : "text-[#8a98ab] dark:text-[#687585]"}`} strokeWidth={1.8} />
           </div>
 
           {editingProfile && (
-            <div className="px-5 pb-5 border-t border-slate-100 dark:border-[#263241]">
+            <div className="px-5 pb-5 border-t border-[#e6ebf2] dark:border-[#263241]">
               {profileSuccess && (
-                <div className="mt-4 p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/40 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <div className="mt-4 p-3.5 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/40 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />
                   <span>{profileSuccess}</span>
                 </div>
               )}
               <form onSubmit={handleUpdateProfile} className="mt-4 space-y-4">
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
                     Spécialité officielle
                   </label>
                   <select
                     value={specialite}
                     onChange={(e) => setSpecialite(e.target.value)}
-                    className="w-full text-sm border border-slate-300 dark:border-[#263241] rounded-lg p-2.5 bg-white dark:bg-[#151D27] font-medium text-slate-800 dark:text-[#F5F7FA] focus:border-[#0f2744] dark:focus:border-[#e0521c] focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+                    className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-[#eef2f7] dark:bg-[#151D27] font-medium text-[#0d1b2f] dark:text-[#F5F7FA] focus:border-[#6093cb] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                   >
                     <option value="Informatique">Informatique</option>
                     <option value="Math">Math</option>
@@ -300,22 +299,22 @@ export default function ProfesseurProfilPage() {
                 <Input
                   label="Téléphone de permanence"
                   placeholder="+221 77 000 00 00"
-                  leftIcon={<Phone className="w-4 h-4" />}
+                  leftIcon={<Phone className="w-4 h-4" strokeWidth={1.8} />}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                 />
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">Biographie académique</label>
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Biographie académique</label>
                   <textarea
                     rows={4}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Parcours académique, domaines d'expertise et projets de recherche..."
-                    className="block w-full rounded-lg border border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#151D27] p-3 text-sm text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585] focus:border-[#0f2744] dark:focus:border-[#e0521c] focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+                    className="block w-full rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] p-3 text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80] dark:placeholder-[#687585] focus:border-[#6093cb] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                   />
-                  <p className="text-xs text-slate-400 dark:text-[#687585]">Cette biographie sera affichée dans la page « Corps Professoral ».</p>
+                  <p className="text-xs text-[#5a6a80] dark:text-[#687585]">Cette biographie sera affichée dans la page « Corps Professoral ».</p>
                 </div>
-                <Button type="submit" variant="outline" size="sm" isLoading={isSaving} leftIcon={<Save className="w-3.5 h-3.5" />}>
+                <Button type="submit" variant="primary" size="sm" className="min-h-[42px]" isLoading={isSaving} leftIcon={<Save className="w-3.5 h-3.5" strokeWidth={1.8} />}>
                   Enregistrer les modifications
                 </Button>
               </form>
@@ -324,32 +323,32 @@ export default function ProfesseurProfilPage() {
         </div>
 
         {/* === ADRESSE EMAIL & RAPPELS GOOGLE MEET 1H === */}
-        <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] overflow-hidden transition-colors">
+        <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden transition-colors">
           <div className="p-5 flex items-start justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center shrink-0">
-                <Mail className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <div className="w-10 h-10 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/40 flex items-center justify-center shrink-0">
+                <Mail className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">
-                    Adresse Email Officielle & Rappels 1h
+                  <p className="text-sm font-bold text-[#0e2643] dark:text-[#F5F7FA]">
+                    Adresse Email Officielle &amp; Rappels 1h
                   </p>
                   {isProfEmailVerified(prof) ? (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" strokeWidth={1.8} />
                       Certifiée • Rappels 1h actifs
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-700">
                       Adresse temporaire non vérifiée
                     </span>
                   )}
                 </div>
-                <p className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
+                <p className="text-xs font-mono font-semibold text-[#0d1b2f] dark:text-slate-300">
                   {prof.email || "Aucune adresse enregistrée"}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-[#AAB4C0] max-w-xl leading-relaxed pt-1">
+                <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] max-w-xl leading-relaxed pt-1">
                   L&apos;administration planifie les cours de l&apos;EDT. C&apos;est à cette adresse email que vous recevez automatiquement un rappel <strong>1 heure avant votre cours</strong> pour vous connecter sur la plateforme HAS et créer votre réunion Google Meet.
                 </p>
               </div>
@@ -358,33 +357,33 @@ export default function ProfesseurProfilPage() {
         </div>
 
         {/* === SÉCURITÉ === */}
-        <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] overflow-hidden transition-colors">
+        <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden transition-colors">
           <div
-            className="flex items-center justify-between p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#151D27] transition-colors"
+            className="flex items-center justify-between p-5 cursor-pointer hover:bg-[#f5f7fa]/70 dark:hover:bg-[#151D27] transition-colors"
             onClick={() => setEditingPassword(!editingPassword)}
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-transparent dark:border-[#263241] flex items-center justify-center">
-                <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <div className="w-10 h-10 rounded-[12px] bg-[#fdf1eb] dark:bg-amber-950/30 border border-[#f5d5c6] dark:border-[#263241] flex items-center justify-center shrink-0">
+                <Lock className="w-4 h-4 text-[#e0511b] dark:text-amber-400" strokeWidth={1.8} />
               </div>
               <div>
-                <p className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">Mot de passe & Sécurité</p>
-                <p className="text-xs text-slate-500 dark:text-[#AAB4C0]">Mettre à jour vos accès académiques</p>
+                <p className="text-sm font-bold text-[#0e2643] dark:text-[#F5F7FA]">Mot de passe &amp; Sécurité</p>
+                <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">Mettre à jour vos accès académiques</p>
               </div>
             </div>
-            <Edit3 className={`w-4 h-4 transition-colors ${editingPassword ? "text-[#e0521c]" : "text-slate-400 dark:text-[#687585]"}`} />
+            <Edit3 className={`w-4 h-4 transition-colors ${editingPassword ? "text-[#e0511b]" : "text-[#8a98ab] dark:text-[#687585]"}`} strokeWidth={1.8} />
           </div>
 
           {editingPassword && (
-            <div className="px-5 pb-5 border-t border-slate-100 dark:border-[#263241]">
+            <div className="px-5 pb-5 border-t border-[#e6ebf2] dark:border-[#263241]">
               {passwordSuccess && (
-                <div className="mt-4 p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/40 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <div className="mt-4 p-3.5 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/40 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />
                   <span>{passwordSuccess}</span>
                 </div>
               )}
               {passwordError && (
-                <div className="mt-4 p-3.5 rounded-lg bg-red-50 dark:bg-rose-950/30 border border-red-200 dark:border-rose-800/40 text-xs text-red-700 dark:text-rose-300">
+                <div className="mt-4 p-3.5 rounded-[12px] bg-red-50 dark:bg-rose-950/30 border border-red-200 dark:border-rose-800/40 text-xs text-red-700 dark:text-rose-300">
                   {passwordError}
                 </div>
               )}
@@ -407,14 +406,14 @@ export default function ProfesseurProfilPage() {
                     type={showNewPwd ? "text" : "password"}
                     required
                     autoComplete="new-password"
-                    leftIcon={<Lock className="w-4 h-4" />}
+                    leftIcon={<Lock className="w-4 h-4" strokeWidth={1.8} />}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPwd(!showNewPwd)}
-                    className="absolute right-3 top-8 text-slate-400 dark:text-[#687585] hover:text-slate-600 dark:hover:text-[#F5F7FA]"
+                    className="absolute right-3 top-8 text-[#5a6a80] dark:text-[#687585] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA] cursor-pointer"
                   >
                     {showNewPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -427,20 +426,20 @@ export default function ProfesseurProfilPage() {
                     type={showConfirmPwd ? "text" : "password"}
                     required
                     autoComplete="new-password"
-                    leftIcon={<Lock className="w-4 h-4" />}
+                    leftIcon={<Lock className="w-4 h-4" strokeWidth={1.8} />}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPwd(!showConfirmPwd)}
-                    className="absolute right-3 top-8 text-slate-400 dark:text-[#687585] hover:text-slate-600 dark:hover:text-[#F5F7FA]"
+                    className="absolute right-3 top-8 text-[#5a6a80] dark:text-[#687585] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA] cursor-pointer"
                   >
                     {showConfirmPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-xs text-slate-400 dark:text-[#687585]">{passwordRequirementsMessage}</p>
-                <Button type="submit" variant="outline" size="sm" leftIcon={<Save className="w-3.5 h-3.5" />}>
+                <p className="text-xs text-[#5a6a80] dark:text-[#687585]">{passwordRequirementsMessage}</p>
+                <Button type="submit" variant="primary" size="sm" className="min-h-[42px]" leftIcon={<Save className="w-3.5 h-3.5" strokeWidth={1.8} />}>
                   Changer le mot de passe
                 </Button>
               </form>

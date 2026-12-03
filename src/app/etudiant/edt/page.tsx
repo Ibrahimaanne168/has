@@ -104,15 +104,9 @@ export default function EtudiantEDTPage() {
     return "L1";
   }, [user]);
 
-  const [manualNiveau, setManualNiveau] = useState<"L1" | "L2" | "NB" | null>(null);
-  const selectedNiveau = manualNiveau ?? detectedNiveau;
-
-  const activeNiveau = selectedNiveau;
+  const activeNiveau = detectedNiveau;
   const userNiveau = activeNiveau;
   const userFiliere = (user.filiere?.code || (user.classe?.code?.includes("MPI") ? "MPI" : user.classe?.code?.includes("SML") ? "SML" : "MIASS")) as "MPI" | "SML" | "MIASS";
-
-  // Filtre d'affichage : "MINE" (ses cours), "ALL" (tous les cours de sa promotion), ou par filière
-  const [filterMode, setFilterMode] = useState<string>("MINE");
 
   const reload = () => {
     const stored = getStoredSeancesEDT();
@@ -178,28 +172,12 @@ export default function EtudiantEDTPage() {
     return Array.from(seen.values());
   }, [seances, activeNiveau]);
 
-  // Séances affichées selon le filtre choisi
+  // Séances affichées : strictement les cours de l'étudiant (sa promotion + sa filière ou Tronc commun)
   const displayedSeances = useMemo(() => {
-    let list = promoSeances;
-    // Si c'est la promotion Nouveaux Bacheliers et que "MINE" est sélectionné,
-    // n'exclure que le cours réservé strictement à une autre filière (ex: Eco réservé MIASS ou Electricité hors MIASS)
-    if (filterMode === "MINE") {
-      list = list.filter((s: SeanceEDT) => {
-        if (!s.filieres || s.filieres.length === 0 || s.filieres.length >= 3) return true; // tronc commun
-        // Pour les NB : les cours communs aux 3 filières ou contenant la filière de l'étudiant
-        return s.filieres.includes(userFiliere);
-      });
-    } else if (filterMode === "TRONC_COMMUN") {
-      list = list.filter((s: SeanceEDT) => !s.filieres || s.filieres.length === 0 || s.filieres.length >= 3);
-    } else if (filterMode !== "ALL") {
-      list = list.filter((s: SeanceEDT) => s.filieres && s.filieres.includes(filterMode as any));
-    }
-
-    // Sécurité absolue : si le filtre "MINE" aboutit à 0 cours pour la promotion NB,
-    // afficher l'ensemble des cours NB pour que l'étudiant voie son emploi du temps immédiatement !
-    if (list.length === 0 && activeNiveau === "NB") {
-      list = promoSeances;
-    }
+    const list = promoSeances.filter((s: SeanceEDT) => {
+      if (!s.filieres || s.filieres.length === 0 || s.filieres.length >= 3) return true;
+      return s.filieres.includes(userFiliere);
+    });
 
     return [...list].sort((a, b) => {
       const idxA = JOURS.indexOf(a.jour);
@@ -207,7 +185,7 @@ export default function EtudiantEDTPage() {
       if (idxA !== idxB) return idxA - idxB;
       return a.heure_debut.localeCompare(b.heure_debut);
     });
-  }, [promoSeances, filterMode, userFiliere, activeNiveau]);
+  }, [promoSeances, userFiliere]);
 
   const handleCopyMeet = (url: string) => {
     navigator?.clipboard?.writeText(url);
@@ -239,82 +217,29 @@ export default function EtudiantEDTPage() {
           <NouveauxBacheliersTimer />
         )}
 
-        {/* Barre de filtres — Pages 28 & 31 */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              {(["NB", "L1", "L2"] as const).map((niv) => (
-                <button
-                  key={niv}
-                  type="button"
-                  onClick={() => setManualNiveau(niv)}
-                  className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                    selectedNiveau === niv
-                      ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
-                      : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
-                  }`}
-                >
-                  {niv === "NB" ? "Nouveaux Bacheliers" : niv === "L1" ? "Licence 1" : "Licence 2"}
-                </button>
-              ))}
-            </div>
-
-            {currentEDT && (
-              <button
-                type="button"
-                onClick={(e) =>
-                  downloadOrOpenDocument(
-                    currentEDT.file_url,
-                    currentEDT.file_name || `${(currentEDT.title || "Emploi_du_temps").replace(/[/\\?%*:|"<>]/g, "_")}.pdf`,
-                    e
-                  )
-                }
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0e2643] dark:bg-[#e0511b] text-white text-xs font-semibold rounded-full shrink-0 cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" strokeWidth={1.8} />
-                EDT officiel (PDF)
-              </button>
-            )}
+        {/* En-tête fixe de l'espace étudiant (aucun changement vers une autre promotion/filière) */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#0e2643] dark:bg-[#e0511b] text-white">
+            <Calendar className="w-3.5 h-3.5" strokeWidth={1.8} />
+            <span>Mes cours · {promotionLabel} ({userFiliere}) · {displayedSeances.length} séance{displayedSeances.length !== 1 ? "s" : ""}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {currentEDT && (
             <button
               type="button"
-              onClick={() => setFilterMode("MINE")}
-              className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                filterMode === "MINE"
-                  ? "bg-[#e0511b] text-white"
-                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
-              }`}
+              onClick={(e) =>
+                downloadOrOpenDocument(
+                  currentEDT.file_url,
+                  currentEDT.file_name || `${(currentEDT.title || "Emploi_du_temps").replace(/[/\\?%*:|"<>]/g, "_")}.pdf`,
+                  e
+                )
+              }
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#0e2643] dark:text-[#F5F7FA] text-xs font-semibold rounded-full shrink-0 cursor-pointer"
             >
-              Mes cours ({userFiliere})
+              <Download className="w-3.5 h-3.5" strokeWidth={1.8} />
+              EDT officiel (PDF)
             </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode("ALL")}
-              className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                filterMode === "ALL"
-                  ? "bg-[#0e2643] text-white dark:bg-[#1a385c]"
-                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
-              }`}
-            >
-              Tous · {promoSeances.length}
-            </button>
-            {(["MIASS", "MPI", "SML"] as const).map((fil) => (
-              <button
-                key={fil}
-                type="button"
-                onClick={() => setFilterMode(fil)}
-                className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                  filterMode === fil
-                    ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
-                    : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
-                }`}
-              >
-                {fil}
-              </button>
-            ))}
-          </div>
+          )}
         </div>
 
         {/* ── BANNIÈRE ENREGISTREMENTS DRIVE (MASQUÉE POUR NB) ── */}
@@ -322,116 +247,115 @@ export default function EtudiantEDTPage() {
           <DriveRecordingsBanner role="etudiant" userNiveau={userNiveau} variant="compact" />
         )}
 
-        {/* ── EMPLOI DU TEMPS ÉTUDIANT (TABLEAU SUR PC, CARRÉS PLEINS SUR MOBILE) ── */}
-        <div className="bg-white dark:bg-[#111821] rounded-2xl border border-slate-200/90 dark:border-[#263241] shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-slate-100 dark:border-[#263241] flex items-center justify-between">
-            <div>
-              <h2 className="font-serif text-base font-bold text-[#0f2744] dark:text-[#F5F7FA] flex items-center gap-2">
-                <TableIcon className="w-4 h-4 text-[#e0521c]" />
-                Emploi du Temps {promotionLabel} ({displayedSeances.length} séance{displayedSeances.length !== 1 ? "s" : ""})
-              </h2>
-              <p className="text-xs text-slate-400 dark:text-[#687585]">
-                Du Lundi au Dimanche · Liens Google Meet synchronisés en temps réel
+        {/* ── EMPLOI DU TEMPS ÉTUDIANT (CARTES DIRECTES SUR MOBILE, TABLEAU SUR DESKTOP) ── */}
+        <div className="space-y-3">
+          {displayedSeances.length === 0 ? (
+            <div className="py-12 px-4 text-center space-y-3 bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241]">
+              <Calendar className="w-10 h-10 text-slate-300 dark:text-[#687585] mx-auto" />
+              <p className="text-sm font-bold text-[#0e2643] dark:text-[#AAB4C0]">
+                Aucun cours programmé pour votre filière ({promotionLabel} — {userFiliere})
+              </p>
+              <p className="text-xs text-[#5a6a80] dark:text-[#687585]">
+                Vos séances apparaîtront ici dès qu&apos;elles seront publiées par l&apos;administration.
               </p>
             </div>
-          </div>
-
-          <div className="p-4 sm:p-5">
-            {displayedSeances.length === 0 ? (
-              <div className="py-12 text-center space-y-3 bg-slate-50/50 dark:bg-[#151D27]/30 rounded-2xl border border-dashed border-slate-200 dark:border-[#263241]">
-                <Calendar className="w-10 h-10 text-slate-300 dark:text-[#687585] mx-auto" />
-                <p className="text-sm font-bold text-slate-600 dark:text-[#AAB4C0]">
-                  Aucun cours programmé pour ce filtre
-                </p>
-                <p className="text-xs text-slate-400 dark:text-[#687585]">
-                  Sélectionnez « Tous les cours {userNiveau === "NB" ? "NB" : `L${userNiveau === "L2" ? "2" : "1"}`} » ou vérifiez ultérieurement.
-                </p>
-              </div>
-            ) : (
-              <>
-                {/* ── 1. VERSION MOBILE : CARRÉS PLEINS BIEN LISIBLES ET PROFESSIONNELS ── */}
-                <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  {displayedSeances.map((s) => {
-                    const fBadge = getFiliereBadgeInfo(s.filieres);
-                    const isMyFiliere = s.filieres?.includes(userFiliere);
-                    return (
-                      <div
-                        key={`mobile-${s.id}`}
-                        className="bg-white dark:bg-[#151D27] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex flex-col justify-between transition-colors"
-                      >
-                        {/* En-tête : Jour & Horaires */}
-                        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e6ebf2] dark:border-[#263241]">
-                          <span className="px-3 py-1 rounded-[8px] bg-[#0e2643] text-white dark:bg-[#1a385c] font-bold text-[11px] uppercase tracking-wider">
-                            {s.jour}
-                          </span>
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] dark:text-orange-300 font-bold text-[11px]">
-                            <Clock className="w-3 h-3" strokeWidth={1.8} />
-                            <span>{formatHeureDisplay(s.heure_debut)} – {formatHeureDisplay(s.heure_fin)}</span>
-                          </div>
-                        </div>
-
-                        {/* Contenu principal */}
-                        <div className="py-3 space-y-2">
-                          <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
-                            {s.matiere_nom}
-                          </h3>
-
-                          <div className="flex items-center gap-2 text-xs">
-                            <span className="text-[#5a6a80] dark:text-[#687585]">Filière</span>
-                            <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${fBadge.color} ${isMyFiliere ? "ring-1 ring-[#e0511b]/40" : ""}`}>
-                              {fBadge.label}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-2 pt-0.5 text-xs text-[#42526a] dark:text-slate-300">
-                            <div className="w-6 h-6 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-[10px] shrink-0">
-                              {(s.professeur_nom || "H")[0]}
-                            </div>
-                            <span className="font-semibold truncate">{s.professeur_nom || "Mister Halil"}</span>
-                          </div>
-                        </div>
-
-                        {/* Bouton d'accès Google Meet */}
-                        <div className="pt-2.5 border-t border-[#e6ebf2] dark:border-[#263241]">
-                          {s.meet_url ? (
-                            <div className="flex items-center gap-2">
-                              <a
-                                href={s.meet_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white font-bold text-xs transition-colors"
-                              >
-                                <Video className="w-4 h-4" strokeWidth={1.8} />
-                                <span>Rejoindre Google Meet</span>
-                                <ExternalLink className="w-3 h-3 opacity-80" />
-                              </a>
-                              <button
-                                type="button"
-                                onClick={() => handleCopyMeet(s.meet_url!)}
-                                title="Copier le lien Meet"
-                                className="w-10 h-10 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#111821] text-[#42526a] dark:text-slate-300 flex items-center justify-center cursor-pointer"
-                              >
-                                {copiedLink === s.meet_url ? (
-                                  <CheckCircle2 className="w-4 h-4 text-[#0d8a53]" />
-                                ) : (
-                                  <Copy className="w-4 h-4" />
-                                )}
-                              </button>
-                            </div>
-                          ) : (
-                            <div className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-xs text-[#5a6a80]">
-                              <Video className="w-3.5 h-3.5" strokeWidth={1.8} />
-                              <span>Lien bientôt disponible</span>
-                            </div>
-                          )}
+          ) : (
+            <>
+              {/* ── 1. VERSION MOBILE : CARTES DIRECTES ── */}
+              <div className="md:hidden space-y-3">
+                {displayedSeances.map((s) => {
+                  const fBadge = getFiliereBadgeInfo(s.filieres);
+                  const isMyFiliere = s.filieres?.includes(userFiliere);
+                  return (
+                    <div
+                      key={`mobile-${s.id}`}
+                      className="bg-white dark:bg-[#151D27] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex flex-col justify-between transition-colors"
+                    >
+                      {/* En-tête : Jour & Horaires */}
+                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e6ebf2] dark:border-[#263241]">
+                        <span className="px-3 py-1 rounded-[8px] bg-[#0e2643] text-white dark:bg-[#1a385c] font-bold text-[11px] uppercase tracking-wider">
+                          {s.jour}
+                        </span>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] dark:text-orange-300 font-bold text-[11px]">
+                          <Clock className="w-3 h-3" strokeWidth={1.8} />
+                          <span>{formatHeureDisplay(s.heure_debut)} – {formatHeureDisplay(s.heure_fin)}</span>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
 
-                {/* ── 2. VERSION TABLEAU POUR PC & TABLETTE (DESKTOP) ── */}
-                <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-xs">
+                      {/* Contenu principal */}
+                      <div className="py-3 space-y-2">
+                        <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
+                          {s.matiere_nom}
+                        </h3>
+
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="text-[#5a6a80] dark:text-[#687585]">Filière</span>
+                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${fBadge.color} ${isMyFiliere ? "ring-1 ring-[#e0511b]/40" : ""}`}>
+                            {fBadge.label}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-0.5 text-xs text-[#42526a] dark:text-slate-300">
+                          <div className="w-6 h-6 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                            {(s.professeur_nom || "H")[0]}
+                          </div>
+                          <span className="font-semibold truncate">{s.professeur_nom || "Mister Halil"}</span>
+                        </div>
+                      </div>
+
+                      {/* Bouton d'accès Google Meet */}
+                      <div className="pt-2.5 border-t border-[#e6ebf2] dark:border-[#263241]">
+                        {s.meet_url ? (
+                          <div className="flex items-center gap-2">
+                            <a
+                              href={s.meet_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white font-bold text-xs transition-colors"
+                            >
+                              <Video className="w-4 h-4" strokeWidth={1.8} />
+                              <span>Rejoindre Google Meet</span>
+                              <ExternalLink className="w-3 h-3 opacity-80" />
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyMeet(s.meet_url!)}
+                              title="Copier le lien Meet"
+                              className="w-10 h-10 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#111821] text-[#42526a] dark:text-slate-300 flex items-center justify-center cursor-pointer"
+                            >
+                              {copiedLink === s.meet_url ? (
+                                <CheckCircle2 className="w-4 h-4 text-[#0d8a53]" />
+                              ) : (
+                                <Copy className="w-4 h-4" />
+                              )}
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-xs text-[#5a6a80]">
+                            <Video className="w-3.5 h-3.5" strokeWidth={1.8} />
+                            <span>Lien bientôt disponible</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* ── 2. VERSION TABLEAU POUR PC & TABLETTE (DESKTOP) ── */}
+              <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
+                <div className="p-4 border-b border-slate-100 dark:border-[#263241] flex items-center justify-between">
+                  <div>
+                    <h2 className="font-serif text-base font-bold text-[#0f2744] dark:text-[#F5F7FA] flex items-center gap-2">
+                      <TableIcon className="w-4 h-4 text-[#e0521c]" />
+                      Emploi du Temps {promotionLabel} · {userFiliere} ({displayedSeances.length} séance{displayedSeances.length !== 1 ? "s" : ""})
+                    </h2>
+                    <p className="text-xs text-slate-400 dark:text-[#687585]">
+                      Du Lundi au Dimanche · Liens Google Meet synchronisés en temps réel
+                    </p>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="bg-[#0f2744] text-white dark:bg-[#151D27] uppercase tracking-wider font-extrabold divide-x divide-white/10 dark:divide-[#263241]">
@@ -527,9 +451,9 @@ export default function EtudiantEDTPage() {
                     </tbody>
                   </table>
                 </div>
-              </>
-            )}
-          </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </DashboardLayout>

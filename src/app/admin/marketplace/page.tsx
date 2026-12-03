@@ -396,7 +396,7 @@ export default function AdminMarketplacePage() {
         )}
 
         {/* Onglets de navigation */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           <button
             onClick={() => setActiveTab("catalog")}
             className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${activeTab === "catalog"
@@ -465,7 +465,7 @@ export default function AdminMarketplacePage() {
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                 {filteredItems.map((item) => {
                   const waUrl = generateWhatsAppOrderUrl(item);
                   const discountPercent =
@@ -476,28 +476,28 @@ export default function AdminMarketplacePage() {
                   return (
                     <div
                       key={item.id}
-                      className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden flex flex-col justify-between transition-colors hover:border-[#0e2643]/30"
+                      className="bg-white dark:bg-[#111821] rounded-[16px] sm:rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden flex flex-col justify-between transition-colors hover:border-[#0e2643]/30"
                     >
-                      {/* Vignette couverture — Page 23 */}
-                      <div className="relative aspect-[16/9] bg-[#0e2643] overflow-hidden">
+                      {/* Vignette carrée 1:1 — grille 2x2 mobile */}
+                      <div className="relative aspect-square bg-[#0e2643] overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={item.cover_image_url} alt={item.title} className="w-full h-full object-cover opacity-85" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#081729]/95 via-[#0e2643]/40 to-[#081729]/25" />
+                        <img src={item.cover_image_url} alt={item.title} className="w-full h-full object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#081729]/90 via-[#0e2643]/25 to-[#081729]/20" />
 
                         {discountPercent && (
-                          <div className="absolute top-3 left-3">
-                            <span className="px-2 py-0.5 rounded-full bg-[#e0511b] text-white text-[10px] font-bold">
+                          <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5">
+                            <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#e0511b] text-white text-[9px] sm:text-[10px] font-bold">
                               -{discountPercent}%
                             </span>
                           </div>
                         )}
 
                         {/* Statut actif / inactif */}
-                        <div className="absolute top-3 right-3">
+                        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5">
                           <button
                             type="button"
                             onClick={() => handleToggleActive(item)}
-                            className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-opacity hover:opacity-90 ${item.is_active !== false ? "bg-[#0d8a53] text-white" : "bg-rose-600 text-white"
+                            className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-opacity hover:opacity-90 ${item.is_active !== false ? "bg-[#0d8a53] text-white" : "bg-rose-600 text-white"
                               }`}
                             title="Basculer le statut de mise en vente"
                           >
@@ -505,66 +505,67 @@ export default function AdminMarketplacePage() {
                           </button>
                         </div>
 
-                        {/* Titre sur bannière */}
-                        <div className="absolute bottom-3.5 left-4 right-4 text-white">
-                          <p className="font-serif font-bold text-[17px] leading-snug line-clamp-2">
+                        {/* Titre sur vignette */}
+                        <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3.5 sm:right-3.5 text-white">
+                          <p className="font-serif font-bold text-[13px] sm:text-[15px] leading-snug line-clamp-2">
                             {item.title}
                           </p>
                         </div>
                       </div>
 
-                      {/* Pied de carte — Page 23 */}
-                      <div className="p-4 flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="font-serif font-bold text-[15px] text-[#0e2643] dark:text-[#F5F7FA] truncate">
-                            {item.title}
-                          </p>
-                          <div className="flex items-center gap-2 mt-0.5 text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
-                            <span className="font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      {/* Pied de carte compact 2x2 */}
+                      <div className="p-2.5 sm:p-3.5 space-y-2">
+                        <p className="font-serif font-bold text-[13px] sm:text-[14px] text-[#0e2643] dark:text-[#F5F7FA] truncate">
+                          {item.title}
+                        </p>
+
+                        <div className="flex items-center justify-between gap-1.5">
+                          <div className="min-w-0">
+                            <span className="font-semibold text-[11px] sm:text-xs text-[#0d1b2f] dark:text-[#F5F7FA] block truncate">
                               {item.price.toLocaleString("fr-FR")} {item.currency || "FCFA"}
                             </span>
                             {item.original_price && (
-                              <span className="line-through text-[11px] opacity-75">
+                              <span className="line-through text-[10px] text-[#5a6a80] dark:text-[#AAB4C0] opacity-75 block truncate">
                                 {item.original_price.toLocaleString("fr-FR")}
                               </span>
                             )}
                           </div>
-                        </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <Link
-                            href={`/marketplace/${item.id}`}
-                            target="_blank"
-                            className="hidden sm:flex w-9 h-9 items-center justify-center rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-white transition-colors"
-                            title="Voir la page produit"
-                          >
-                            <Eye className="w-4 h-4" strokeWidth={1.8} />
-                          </Link>
-                          <a
-                            href={waUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hidden sm:flex w-9 h-9 items-center justify-center rounded-[10px] bg-emerald-50 dark:bg-emerald-950/30 text-[#128C7E] dark:text-[#25D366] hover:bg-emerald-100 transition-colors"
-                            title={`Tester WhatsApp (${item.whatsapp_number || item.professeur_phone || "+221 77 551 81 96"})`}
-                          >
-                            <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(item)}
-                            className="w-9 h-9 flex items-center justify-center rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-white cursor-pointer transition-colors"
-                            title="Modifier"
-                          >
-                            <Edit2 className="w-4 h-4" strokeWidth={1.8} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteConfirm(item.id)}
-                            className="w-9 h-9 flex items-center justify-center rounded-[10px] bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/50 cursor-pointer transition-colors"
-                            title="Supprimer"
-                          >
-                            <Trash2 className="w-4 h-4" strokeWidth={1.8} />
-                          </button>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Link
+                              href={`/marketplace/${item.id}`}
+                              target="_blank"
+                              className="hidden sm:flex w-8 h-8 items-center justify-center rounded-[9px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-white transition-colors"
+                              title="Voir la page produit"
+                            >
+                              <Eye className="w-3.5 h-3.5" strokeWidth={1.8} />
+                            </Link>
+                            <a
+                              href={waUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hidden sm:flex w-8 h-8 items-center justify-center rounded-[9px] bg-emerald-50 dark:bg-emerald-950/30 text-[#128C7E] dark:text-[#25D366] hover:bg-emerald-100 transition-colors"
+                              title={`Tester WhatsApp (${item.whatsapp_number || item.professeur_phone || "+221 77 551 81 96"})`}
+                            >
+                              <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(item)}
+                              className="w-8 h-8 flex items-center justify-center rounded-[9px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-white cursor-pointer transition-colors"
+                              title="Modifier"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteConfirm(item.id)}
+                              className="w-8 h-8 flex items-center justify-center rounded-[9px] bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/50 cursor-pointer transition-colors"
+                              title="Supprimer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -715,19 +716,19 @@ export default function AdminMarketplacePage() {
         {/* MODAL SIMPLIFIÉ D'AJOUT / MODIFICATION (100% MOBILE-FRIENDLY)   */}
         {/* ============================================================== */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4">
-            <div className="w-full sm:max-w-xl bg-white dark:bg-[#111821] rounded-t-3xl sm:rounded-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-[#263241] overflow-hidden animate-in slide-in-from-bottom duration-200">
+          <div className="fixed inset-0 z-50 bg-[#081729]/65 backdrop-blur-[2px] flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4">
+            <div className="w-full sm:max-w-xl bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-h-[92dvh] sm:max-h-[90vh] flex flex-col border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
               {/* En-tête modal fixe */}
-              <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-[#263241] flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-amber-500/10 text-amber-600">
-                    <ShoppingBag className="w-5 h-5" />
+              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-[10px] bg-[#eef2f7] dark:bg-[#151D27] text-[#e0511b] flex items-center justify-center shrink-0">
+                    <ShoppingBag className="w-4 h-4" strokeWidth={1.8} />
                   </div>
-                  <div>
-                    <h3 className="font-serif text-base sm:text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">
+                  <div className="min-w-0">
+                    <h3 className="font-serif text-base sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
                       {editingItem ? "Modifier le document" : "Ajouter un document au Marketplace"}
                     </h3>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-[#5a6a80]">
                       Renseignez le titre, le prix et le numéro WhatsApp pour les commandes.
                     </p>
                   </div>
@@ -736,18 +737,18 @@ export default function AdminMarketplacePage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="p-2 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#151D27] cursor-pointer"
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-[#0e2643] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
               {/* Formulaire scrollable */}
-              <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+              <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4">
                 {/* 1. Titre du document */}
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
-                    Titre du document <span className="text-red-500">*</span>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    Titre du document <span className="text-[#e0511b]">*</span>
                   </label>
                   <input
                     type="text"
@@ -755,15 +756,15 @@ export default function AdminMarketplacePage() {
                     placeholder="Ex: Décroche ton premier job"
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0f2744]"
+                    className="w-full min-h-[44px] px-3.5 text-sm rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
                   />
                 </div>
 
                 {/* 2. Prix de vente & Prix d'origine barré */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
-                      Prix de Vente (FCFA) <span className="text-red-500">*</span>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Prix de Vente (FCFA) <span className="text-[#e0511b]">*</span>
                     </label>
                     <input
                       type="number"
@@ -773,12 +774,12 @@ export default function AdminMarketplacePage() {
                       placeholder="2000"
                       value={formPrice}
                       onChange={(e) => setFormPrice(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-base sm:text-sm font-bold text-red-600 rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] focus:outline-none focus:ring-2 focus:ring-red-500"
+                      className="w-full min-h-[44px] px-3.5 text-sm font-bold text-[#e0511b] rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] focus:outline-none focus:ring-2 focus:ring-[#e0511b]/25"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
                       Prix barré (Optionnel)
                     </label>
                     <input
@@ -788,14 +789,14 @@ export default function AdminMarketplacePage() {
                       placeholder="10000"
                       value={formOriginalPrice}
                       onChange={(e) => setFormOriginalPrice(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] text-slate-400 line-through focus:outline-none focus:ring-2 focus:ring-[#0f2744]"
+                      className="w-full min-h-[44px] px-3.5 text-sm rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#8a98ab] line-through focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                     />
                   </div>
                 </div>
 
                 {/* 3. Numéro WhatsApp pour recevoir les commandes */}
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700 dark:text-[#F5F7FA] flex items-center gap-1.5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] flex items-center gap-1.5">
                     <WhatsAppIcon className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Numéro WhatsApp de réception des commandes</span>
                   </label>
@@ -805,47 +806,47 @@ export default function AdminMarketplacePage() {
                     placeholder="+221 77 551 81 96"
                     value={formWhatsApp}
                     onChange={(e) => setFormWhatsApp(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-base sm:text-sm font-mono font-bold text-emerald-700 dark:text-emerald-400 rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full min-h-[44px] px-3.5 text-sm font-mono font-bold text-emerald-700 dark:text-emerald-400 rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
                   />
-                  <p className="text-[11px] text-slate-400">Le bouton « Acheter » ouvrira directement une discussion WhatsApp vers ce numéro.</p>
+                  <p className="text-[11px] text-[#5a6a80]">Le bouton « Acheter » ouvrira directement une discussion WhatsApp vers ce numéro.</p>
                 </div>
 
                 {/* 4. Vignette / Image de couverture (Bouton photo tactile pour téléphone) */}
-                <div className="space-y-2 p-3.5 rounded-xl border border-dashed border-slate-200 dark:border-[#263241] bg-slate-50/50 dark:bg-[#151D27]/30">
-                  <label className="text-xs font-bold text-slate-700 dark:text-[#F5F7FA] block">
+                <div className="space-y-2 p-3.5 rounded-[14px] border border-dashed border-[#cfd8e3] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#151D27]/30">
+                  <label className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] block">
                     Vignette / Photo du Livre (Mockup)
                   </label>
 
                   {formCoverUrl ? (
                     <div className="flex items-center gap-3">
-                      <div className="w-16 h-20 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs bg-slate-100">
+                      <div className="w-16 h-16 rounded-[10px] overflow-hidden border border-[#e6ebf2] dark:border-slate-700 shrink-0 bg-[#f5f7fa]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={formCoverUrl} alt="Aperçu" className="w-full h-full object-cover" />
                       </div>
                       <div className="flex-1 space-y-1.5">
                         <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
-                          <Check className="w-3.5 h-3.5" /> Image sélectionnée
+                          <Check className="w-3.5 h-3.5" strokeWidth={1.8} /> Image sélectionnée
                         </span>
-                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-semibold cursor-pointer hover:bg-slate-300">
-                          <Camera className="w-3.5 h-3.5" />
+                        <label className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-[10px] bg-white dark:bg-slate-800 border border-[#e6ebf2] dark:border-slate-700 text-xs font-semibold cursor-pointer hover:bg-[#eef2f7]">
+                          <Camera className="w-3.5 h-3.5" strokeWidth={1.8} />
                           <span>Changer la photo</span>
                           <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
                         </label>
                       </div>
                     </div>
                   ) : (
-                    <label className="w-full py-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-[#0f2744] flex flex-col items-center justify-center gap-1.5 cursor-pointer bg-white dark:bg-[#111821] text-slate-600 dark:text-slate-300 transition-colors">
-                      <Camera className="w-6 h-6 text-[#0f2744] dark:text-[#e0521c]" />
-                      <span className="text-xs font-bold">Prendre une photo ou choisir une image</span>
-                      <span className="text-[10px] text-slate-400">JPG, PNG ou WebP</span>
+                    <label className="w-full py-4 rounded-[12px] border border-dashed border-[#cfd8e3] dark:border-slate-700 hover:border-[#0e2643] flex flex-col items-center justify-center gap-1.5 cursor-pointer bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-slate-300 transition-colors">
+                      <Camera className="w-6 h-6 text-[#0e2643] dark:text-[#e0511b]" strokeWidth={1.8} />
+                      <span className="text-xs font-semibold">Prendre une photo ou choisir une image</span>
+                      <span className="text-[10px] text-[#8a98ab]">JPG, PNG ou WebP</span>
                       <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
                     </label>
                   )}
                 </div>
 
                 {/* 5. Document PDF lié (Optionnel à la création) */}
-                <div className="space-y-2 p-3.5 rounded-xl border border-dashed border-slate-200 dark:border-[#263241]">
-                  <label className="text-xs font-bold text-slate-700 dark:text-[#F5F7FA] block">
+                <div className="space-y-2 p-3.5 rounded-[14px] border border-dashed border-[#cfd8e3] dark:border-[#263241]">
+                  <label className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] block">
                     Fichier PDF du cours (Document final à télécharger)
                   </label>
 
@@ -855,10 +856,10 @@ export default function AdminMarketplacePage() {
                       placeholder="Lien PDF (ou cliquez sur Parcourir)"
                       value={formPdfUrl}
                       onChange={(e) => setFormPdfUrl(e.target.value)}
-                      className="flex-1 px-3 py-2 text-xs rounded-lg bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241]"
+                      className="flex-1 min-h-[40px] px-3 text-xs rounded-[10px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]"
                     />
-                    <label className="cursor-pointer px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#151D27] text-xs font-semibold hover:bg-slate-200 flex items-center gap-1 shrink-0">
-                      <Upload className="w-3.5 h-3.5" />
+                    <label className="cursor-pointer min-h-[40px] px-3 rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-xs font-semibold hover:bg-[#eef2f7] flex items-center gap-1 shrink-0">
+                      <Upload className="w-3.5 h-3.5" strokeWidth={1.8} />
                       <span>PDF</span>
                       <input type="file" accept="application/pdf" onChange={handlePdfUpload} className="hidden" />
                     </label>
@@ -866,8 +867,8 @@ export default function AdminMarketplacePage() {
                 </div>
 
                 {/* 6. Description (Optionnelle) */}
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
                     Description et sommaire (optionnel)
                   </label>
                   <textarea
@@ -875,18 +876,18 @@ export default function AdminMarketplacePage() {
                     placeholder="Présentez brièvement les chapitres abordés..."
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] text-slate-900 dark:text-white"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-white"
                   />
                 </div>
 
                 {/* Bouton de soumission tactile fixe dans le bas du modal */}
-                <div className="pt-3 border-t border-slate-100 dark:border-[#263241] flex flex-wrap items-center justify-between gap-2">
+                <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex flex-wrap items-center justify-between gap-2">
                   {editingItem ? (
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/marketplace/${editingItem.id}`}
                         target="_blank"
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#f5f7fa] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] border border-[#e6ebf2] dark:border-[#263241]"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[10px] text-xs font-semibold bg-[#f5f7fa] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] border border-[#e6ebf2] dark:border-[#263241]"
                       >
                         <Eye className="w-3.5 h-3.5" strokeWidth={1.8} /> Aperçu
                       </Link>
@@ -894,7 +895,7 @@ export default function AdminMarketplacePage() {
                         href={generateWhatsAppOrderUrl(editingItem)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/30 text-[#128C7E] dark:text-[#25D366]"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[10px] text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/30 text-[#128C7E] dark:text-[#25D366]"
                       >
                         <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" /> Tester WA
                       </a>
@@ -903,11 +904,11 @@ export default function AdminMarketplacePage() {
                     <span />
                   )}
                   <div className="flex items-center gap-2 ml-auto">
-                    <Button variant="ghost" size="md" type="button" onClick={() => setModalOpen(false)}>
+                    <Button variant="outline" size="sm" className="min-h-[42px]" type="button" onClick={() => setModalOpen(false)}>
                       Annuler
                     </Button>
-                    <Button variant="primary" size="md" type="submit" isLoading={isUploading}>
-                      {editingItem ? "Enregistrer" : "Publier le document"}
+                    <Button variant="accent" size="sm" className="min-h-[42px]" type="submit" isLoading={isUploading}>
+                      {editingItem ? "Enregistrer" : "Publier"}
                     </Button>
                   </div>
                 </div>
@@ -918,27 +919,30 @@ export default function AdminMarketplacePage() {
 
         {/* Modal octroi manuel */}
         {manualGrantModalOpen && (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-2xl max-w-md w-full p-5 space-y-4 border border-slate-200 dark:border-[#263241] shadow-2xl">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#263241]">
-                <h3 className="font-serif font-bold text-base text-[#0f2744] dark:text-[#F5F7FA]">
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-md w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241]">
+                <h3 className="font-serif font-bold text-lg text-[#0e2643] dark:text-[#F5F7FA]">
                   Accorder un accès direct
                 </h3>
-                <button onClick={() => setManualGrantModalOpen(false)} className="p-1.5 text-slate-400">
-                  <X className="w-4 h-4" />
+                <button
+                  onClick={() => setManualGrantModalOpen(false)}
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] cursor-pointer"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <form onSubmit={handleManualGrantSubmit} className="space-y-3">
+              <form onSubmit={handleManualGrantSubmit} className="p-5 overflow-y-auto space-y-3.5">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 dark:text-white block mb-1">
+                  <label className="text-xs font-semibold text-[#0d1b2f] dark:text-white block mb-1.5">
                     Sélectionner le document
                   </label>
                   <select
                     value={grantItemId}
                     onChange={(e) => setGrantItemId(e.target.value)}
                     required
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241]"
+                    className="w-full min-h-[44px] px-3.5 text-xs rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]"
                   >
                     {items.map((i) => (
                       <option key={i.id} value={i.id}>
@@ -949,7 +953,7 @@ export default function AdminMarketplacePage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 dark:text-white block mb-1">
+                  <label className="text-xs font-semibold text-[#0d1b2f] dark:text-white block mb-1.5">
                     Nom de l&apos;étudiant
                   </label>
                   <input
@@ -958,12 +962,12 @@ export default function AdminMarketplacePage() {
                     placeholder="Ex: Ibrahima Anne"
                     value={grantBuyerName}
                     onChange={(e) => setGrantBuyerName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241]"
+                    className="w-full min-h-[44px] px-3.5 text-xs rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 dark:text-white block mb-1">
+                  <label className="text-xs font-semibold text-[#0d1b2f] dark:text-white block mb-1.5">
                     Email de l&apos;étudiant
                   </label>
                   <input
@@ -972,15 +976,15 @@ export default function AdminMarketplacePage() {
                     placeholder="etudiant@uam.edu.sn"
                     value={grantBuyerEmail}
                     onChange={(e) => setGrantBuyerEmail(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241]"
+                    className="w-full min-h-[44px] px-3.5 text-xs rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]"
                   />
                 </div>
 
-                <div className="pt-2 flex justify-end gap-2">
-                  <Button variant="ghost" size="sm" type="button" onClick={() => setManualGrantModalOpen(false)}>
+                <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex justify-end gap-2.5">
+                  <Button variant="outline" size="sm" className="min-h-[42px]" type="button" onClick={() => setManualGrantModalOpen(false)}>
                     Annuler
                   </Button>
-                  <Button variant="primary" size="sm" type="submit">
+                  <Button variant="accent" size="sm" className="min-h-[42px]" type="submit">
                     Valider l&apos;accès
                   </Button>
                 </div>
@@ -991,15 +995,17 @@ export default function AdminMarketplacePage() {
 
         {/* Confirmation suppression */}
         {deleteConfirm && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-2xl max-w-sm w-full p-5 space-y-3 border border-slate-200 dark:border-[#263241] shadow-2xl">
-              <h3 className="font-serif text-base font-bold text-red-600">Supprimer ce document ?</h3>
-              <p className="text-xs text-slate-500">Cette action retirera le document de la vente.</p>
-              <div className="flex justify-end gap-2 pt-2">
-                <Button variant="ghost" size="sm" onClick={() => setDeleteConfirm(null)}>
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-sm w-full p-5 space-y-4 border border-[#e6ebf2] dark:border-[#263241]">
+              <div>
+                <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">Supprimer ce document ?</h3>
+                <p className="text-xs text-[#5a6a80] mt-1">Cette action retirera le document de la vente.</p>
+              </div>
+              <div className="flex justify-end gap-2.5 pt-2 border-t border-[#e6ebf2] dark:border-[#263241]">
+                <Button variant="outline" size="sm" className="min-h-[40px]" onClick={() => setDeleteConfirm(null)}>
                   Annuler
                 </Button>
-                <Button variant="danger" size="sm" onClick={() => handleDelete(deleteConfirm)}>
+                <Button variant="danger" size="sm" className="min-h-[40px]" onClick={() => handleDelete(deleteConfirm)}>
                   Supprimer
                 </Button>
               </div>

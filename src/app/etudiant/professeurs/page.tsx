@@ -91,7 +91,7 @@ export default function EtudiantProfesseursPage() {
 
         {/* Barre filtres + recherche */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {[
               { id: "ALL" as const, label: "Tous" },
               { id: "NB" as const, label: "Profs NB" },
@@ -129,12 +129,12 @@ export default function EtudiantProfesseursPage() {
 
         {/* Grille */}
         {displayed.length === 0 ? (
-          <div className="text-center py-16 text-slate-400 dark:text-[#687585]">
-            <GraduationCap className="w-10 h-10 mx-auto mb-3 text-slate-200 dark:text-[#263241]" />
-            <p className="text-sm font-semibold">Aucun enseignant trouvé</p>
+          <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-dashed border-[#e6ebf2] dark:border-[#263241] text-center py-12 px-6 text-[#5a6a80] dark:text-[#687585]">
+            <GraduationCap className="w-10 h-10 mx-auto mb-3 text-[#8a98ab] dark:text-[#263241]" strokeWidth={1.6} />
+            <p className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">Aucun enseignant trouvé</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {displayed.map((prof) => (
               <div
                 key={prof.id}
@@ -142,27 +142,27 @@ export default function EtudiantProfesseursPage() {
               >
                 <div>
                   {/* Avatar + identité */}
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className="w-14 h-14 rounded-xl bg-[#0f2744] dark:bg-[#1a385c] text-white flex items-center justify-center font-serif text-xl font-bold shrink-0 shadow-xs overflow-hidden">
+                  <div className="flex items-start gap-3.5 mb-4">
+                    <div className="w-12 h-12 rounded-[14px] bg-[#0e2643] text-white flex items-center justify-center font-serif text-lg font-bold shrink-0 overflow-hidden">
                       {prof.photo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={prof.photo} alt={prof.full_name} className="w-full h-full object-cover" />
                       ) : (
-                        <GraduationCap className="w-7 h-7 text-[#e0521c]" />
+                        <GraduationCap className="w-6 h-6 text-[#e0511b]" strokeWidth={1.8} />
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-serif text-base sm:text-lg font-bold text-slate-900 dark:text-[#F5F7FA] truncate">
+                      <h3 className="font-serif text-base sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
                         {prof.full_name}
                       </h3>
                       {prof.specialite && (
-                        <div className="text-[11px] font-semibold text-[#e0521c] flex items-center gap-1 mt-0.5">
-                          <Award className="w-3.5 h-3.5 shrink-0" />
+                        <div className="text-xs font-semibold text-[#e0511b] flex items-center gap-1 mt-0.5">
+                          <Award className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
                           <span className="truncate">{prof.specialite}</span>
                         </div>
                       )}
-                      <div className="text-[10px] font-mono text-slate-400 dark:text-[#687585] mt-0.5">
+                      <div className="text-[11px] font-mono text-[#8a98ab] dark:text-[#687585] mt-0.5">
                         {prof.matricule}
                       </div>
                     </div>
@@ -170,7 +170,7 @@ export default function EtudiantProfesseursPage() {
 
                   {/* Biographie */}
                   {prof.bio && (
-                    <p className="text-xs text-slate-600 dark:text-[#AAB4C0] leading-relaxed bg-slate-50 dark:bg-[#151D27] p-3.5 rounded-lg border border-slate-100 dark:border-[#263241] mb-4">
+                    <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed bg-[#f5f7fa] dark:bg-[#151D27] p-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] mb-4">
                       {prof.bio}
                     </p>
                   )}
@@ -178,17 +178,17 @@ export default function EtudiantProfesseursPage() {
                   {/* Matières enseignées (noms seulement, sans compteur) */}
                   {prof.matieres && prof.matieres.length > 0 && (
                     <div className="mb-4">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#0f2744] dark:text-[#F5F7FA] mb-2">
-                        <BookOpen className="w-3.5 h-3.5 text-[#e0521c]" />
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#0e2643] dark:text-[#F5F7FA] mb-2">
+                        <BookOpen className="w-3.5 h-3.5 text-[#e0511b]" strokeWidth={1.8} />
                         <span>Matières enseignées</span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {prof.matieres.map((m, idx) => (
                           <span
                             key={idx}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0f2744]/5 dark:bg-[#151D27] border border-[#0f2744]/10 dark:border-[#263241] text-[10px] font-semibold text-[#0f2744] dark:text-[#F5F7FA]"
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[11px] font-semibold text-[#0e2643] dark:text-[#F5F7FA]"
                           >
-                            <span className="font-mono text-[#e0521c]">{m.niveau}</span>
+                            <span className="font-mono text-[#e0511b]">{m.niveau}</span>
                             {m.nom}
                           </span>
                         ))}
@@ -197,26 +197,27 @@ export default function EtudiantProfesseursPage() {
                   )}
 
                   {/* Coordonnées (téléphone seulement, pas d'email) */}
-                  <div className="space-y-1.5 text-xs text-slate-500 dark:text-[#AAB4C0] pt-2 border-t border-slate-100 dark:border-[#263241]">
+                  <div className="space-y-1.5 text-xs text-[#5a6a80] dark:text-[#AAB4C0] pt-2 border-t border-[#e6ebf2] dark:border-[#263241]">
                     {prof.phone && (
                       <div className="flex items-center gap-2">
-                        <Phone className="w-3.5 h-3.5 text-slate-400 dark:text-[#687585] shrink-0" />
-                        <span className="font-mono text-slate-700 dark:text-[#F5F7FA]">{prof.phone}</span>
+                        <Phone className="w-3.5 h-3.5 text-[#8a98ab] dark:text-[#687585] shrink-0" strokeWidth={1.8} />
+                        <span className="font-mono text-[#0d1b2f] dark:text-[#F5F7FA]">{prof.phone}</span>
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* Footer action */}
-                <div className="mt-5 pt-4 border-t border-slate-100 dark:border-[#263241] flex items-center justify-end">
+                <div className="mt-4 pt-3.5 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-end">
                   <Link
                     href={`/etudiant/messages?dest=${prof.id}&name=${encodeURIComponent(prof.full_name)}`}
+                    className="w-full sm:w-auto"
                   >
                     <Button
                       variant="outline"
                       size="sm"
-                      className="border-slate-200/90 dark:border-[#263241] text-xs rounded-lg"
-                      leftIcon={<MessageSquare className="w-3.5 h-3.5 text-[#0f2744] dark:text-[#e0521c]" />}
+                      className="w-full sm:w-auto min-h-[40px] text-xs rounded-[12px]"
+                      leftIcon={<MessageSquare className="w-3.5 h-3.5 text-[#0e2643] dark:text-[#e0511b]" strokeWidth={1.8} />}
                     >
                       Envoyer un message
                     </Button>

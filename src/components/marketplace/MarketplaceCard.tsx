@@ -37,7 +37,7 @@ export function MarketplaceCard({ item }: MarketplaceCardProps) {
       {/* Vignette 1:1 sur fond gris-bleu doux fidèle à la maquette */}
       <Link
         href={`/marketplace/${item.id}`}
-        className="relative aspect-[4/3] sm:aspect-square bg-[#eef2f7] dark:bg-[#151D27] m-2.5 sm:m-3 rounded-[14px] overflow-hidden flex items-center justify-center p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
+        className="relative aspect-square bg-[#eef2f7] dark:bg-[#151D27] m-2.5 sm:m-3 rounded-[14px] overflow-hidden flex items-center justify-center p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

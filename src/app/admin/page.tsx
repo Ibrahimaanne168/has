@@ -76,10 +76,10 @@ export default function AdminDashboard() {
           ))}
         </div>
 
-        {/* Actions rapides Admin — Page 22 (grille directe sans conteneur blanc englobant) */}
+        {/* Actions rapides Admin — Grille symétrique 3x2 / 6 colonnes */}
         <div className="space-y-3">
           <h2 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Actions rapides</h2>
-          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
             {[
               { label: "Marketplace", href: "/admin/marketplace", icon: <ShoppingBag className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} /> },
               { label: "Étudiants", href: "/admin/etudiants", icon: <GraduationCap className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
@@ -87,7 +87,6 @@ export default function AdminDashboard() {
               { label: "Comptes", href: "/admin/comptes", icon: <Users className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
               { label: "Cours", href: "/admin/cours", icon: <BookOpen className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
               { label: "Emplois du temps", href: "/admin/edt", icon: <Calendar className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
-              { label: "Communiqués", href: "/admin/communiques", icon: <Bell className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
             ].map((action) => (
               <Link key={action.href} href={action.href}>
                 <div className="min-h-[82px] bg-white dark:bg-[#111821] p-3 rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 hover:bg-[#eef2f7]/50 dark:hover:bg-[#151D27] transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer group">
@@ -132,7 +131,12 @@ export default function AdminDashboard() {
           </div>
 
           <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6 space-y-4">
-            <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">Points d&apos;Attention</h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">Points d&apos;Attention</h3>
+              <Link href="/admin/communiques">
+                <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />}>Communiqués</Button>
+              </Link>
+            </div>
             <div className="space-y-3">
               <div className="p-3.5 rounded-[14px] bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/40 flex items-start gap-3">
                 <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" strokeWidth={1.8} />

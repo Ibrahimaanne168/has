@@ -117,12 +117,12 @@ export const MOCK_MATIERES: Matiere[] = [
   { id: "6", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT006", name: "Thermodynamique", coefficient: 3, credits_ects: 4, description: "Premier et second principes, cycles thermiques et machines.", niveau: "L2", semestre: "S3", classes: ["L2-MPI", "L2-SML"] },
   { id: "7", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT007", name: "Analyse Numérique Matricielle", coefficient: 3, credits_ects: 5, description: "Résolution de systèmes linéaires, factorisation LU, QR et valeurs propres.", niveau: "L2", semestre: "S4", classes: ["L2-MPI", "L2-SML"] },
   { id: "8", filiere_id: "33333333-3333-3333-3333-333333333333", code: "MAT008", name: "Economie", coefficient: 2, credits_ects: 3, description: "Microéconomie avancée et macroéconomie monétaire.", niveau: "L2", semestre: "S4", classes: ["L2-MIASS"] },
-  { id: "9", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT009", name: "Analyse 1", coefficient: 4, credits_ects: 6, description: "Suites réelles, limites, continuité et fonctions dérivables.", niveau: "L1", semestre: "S1", classes: ["L1-MPI", "L1-SML", "L1-MIASS", "NB-MPI", "NB-SML", "NB-MIASS"] },
-  { id: "10", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT010", name: "Algèbre 1", coefficient: 4, credits_ects: 6, description: "Espaces vectoriels, applications linéaires et calcul matriciel.", niveau: "L1", semestre: "S1", classes: ["L1-MPI", "L1-SML", "L1-MIASS", "NB-MPI", "NB-SML", "NB-MIASS"] },
-  { id: "11", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT011", name: "Programmation Python", coefficient: 3, credits_ects: 5, description: "Syntaxe fondamentale, structures de données, boucles et fonctions.", niveau: "L1", semestre: "S1", classes: ["L1-MPI", "L1-MIASS", "NB-MPI", "NB-SML", "NB-MIASS"] },
-  { id: "12", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT012", name: "Mécanique du point", coefficient: 3, credits_ects: 5, description: "Cinématique du point matériel et lois fondamentales de Newton.", niveau: "L1", semestre: "S1", classes: ["L1-MPI", "L1-SML", "NB-MPI", "NB-SML"] },
+  { id: "9", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT009", name: "Analyse 1", coefficient: 4, credits_ects: 6, description: "Suites réelles, limites, continuité et fonctions dérivables.", niveau: "L1", semestre: "S1", classes: ["L1-MPI", "L1-SML", "L1-MIASS"] },
+  { id: "10", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT010", name: "Algèbre 1", coefficient: 4, credits_ects: 6, description: "Espaces vectoriels, applications linéaires et calcul matriciel.", niveau: "L1", semestre: "S1", classes: ["L1-MPI", "L1-SML", "L1-MIASS"] },
+  { id: "11", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT011", name: "Programmation Python", coefficient: 3, credits_ects: 5, description: "Syntaxe fondamentale, structures de données, boucles et fonctions.", niveau: "L1", semestre: "S1", classes: ["L1-MPI", "L1-MIASS"] },
+  { id: "12", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT012", name: "Mécanique du point", coefficient: 3, credits_ects: 5, description: "Cinématique du point matériel et lois fondamentales de Newton.", niveau: "L1", semestre: "S1", classes: ["L1-MPI", "L1-SML"] },
   { id: "13", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT013", name: "Electricité", coefficient: 3, credits_ects: 4, description: "Circuits en régime continu et transitoire, théorèmes de Thévenin et Norton.", niveau: "L1", semestre: "S2", classes: ["L1-MPI", "L1-SML"] },
-  { id: "14", filiere_id: "33333333-3333-3333-3333-333333333333", code: "MAT014", name: "Economie Générale", coefficient: 2, credits_ects: 3, description: "Fondements de l'analyse économique et circuits de production.", niveau: "L1", semestre: "S1", classes: ["L1-MIASS", "NB-MIASS"] },
+  { id: "14", filiere_id: "33333333-3333-3333-3333-333333333333", code: "MAT014", name: "Economie Générale", coefficient: 2, credits_ects: 3, description: "Fondements de l'analyse économique et circuits de production.", niveau: "L1", semestre: "S1", classes: ["L1-MIASS"] },
   { id: "15", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT015", name: "Analyse 2", coefficient: 4, credits_ects: 6, description: "Calcul intégral, primitives, développements limités et intégrales généralisées.", niveau: "L1", semestre: "S2", classes: ["L1-MPI", "L1-SML", "L1-MIASS"] },
   { id: "16", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT016", name: "Algèbre 2", coefficient: 4, credits_ects: 6, description: "Déterminants, géométrie affine et espaces euclidiens.", niveau: "L1", semestre: "S2", classes: ["L1-MPI", "L1-SML", "L1-MIASS"] },
   { id: "17", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT017", name: "Magnétostatique et Régime Variable", coefficient: 3, credits_ects: 4, description: "Champs magnétiques, force de Lorentz et induction électromagnétique.", niveau: "L2", semestre: "S4", classes: ["L2-MPI", "L2-SML"] },
@@ -135,6 +135,11 @@ export const MOCK_MATIERES: Matiere[] = [
   { id: "24", filiere_id: "22222222-2222-2222-2222-222222222222", code: "MAT024", name: "Chimie Inorganique", coefficient: 3, credits_ects: 5, description: "Structure électronique des éléments, chimie de coordination, liaisons et solides cristallins.", niveau: "L2", semestre: "S4", classes: ["L2-SML"] },
   { id: "25", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT025", name: "Magnétostatique", coefficient: 3, credits_ects: 4, description: "Champs magnétiques stationnaires, loi de Biot-Savart, dipôles magnétiques et théorème d'Ampère.", niveau: "L1", semestre: "S2", classes: ["L1-MPI", "L1-SML"] },
   { id: "26", filiere_id: "33333333-3333-3333-3333-333333333333", code: "MAT026", name: "Finance des entreprises", coefficient: 2, credits_ects: 4, description: "Analyse financière, rentabilité, structure du capital, investissements et flux de trésorerie.", niveau: "L1", semestre: "S2", classes: ["L1-MIASS"] },
+  // Matières officielles Nouveaux Bacheliers (NB) alignées sur l'emploi du temps NB
+  { id: "nb-1", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT027", name: "Algorithme et programmation", coefficient: 3, credits_ects: 5, description: "Initiation à l'algorithmique, structures de base et programmation Python pour les Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML", "NB-MIASS"], professeur_id: "32e74ddd-3e79-410a-8a87-4bfdff1fc099" },
+  { id: "nb-2", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT028", name: "Analyse 1", coefficient: 4, credits_ects: 6, description: "Suites réelles, fonctions, limites et dérivabilité — programme préparatoire Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML", "NB-MIASS"], professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23" },
+  { id: "nb-3", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT029", name: "Electricité", coefficient: 3, credits_ects: 4, description: "Électrocinétique, lois d'Ohm et de Kirchhoff, théorèmes fondamentaux pour les Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML"], professeur_id: "25013b47-9a78-4f97-8552-977450abdad2" },
+  { id: "nb-4", filiere_id: "33333333-3333-3333-3333-333333333333", code: "MAT030", name: "Economie", coefficient: 2, credits_ects: 3, description: "Introduction à l'analyse économique pour les Nouveaux Bacheliers de la filière MIASS.", niveau: "NB", semestre: "S1", classes: ["NB-MIASS"], professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817" },
 ];
 
 export type ProfesseurProfile = Profile & Professeur;
@@ -172,6 +177,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
       { id: 20, nom: "Probabilité", code: "MAT020", niveau: "L2", classes: ["L2 MPI", "L2 MIASS"] },
       { id: 5, nom: "Algèbre 3", code: "MAT005", niveau: "L2", classes: ["L2 MPI", "L2 SML", "L2 MIASS"] },
       { id: 7, nom: "Analyse Numérique Matricielle", code: "MAT007", niveau: "L2", classes: ["L2 MPI", "L2 SML"] },
+      { id: "nb-2", nom: "Analyse 1", code: "MAT028", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
     ],
   },
   {
@@ -199,7 +205,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
     matieres: [
       { id: 1, nom: "Programmation Orientée Objet Python", code: "MAT001", niveau: "L2", classes: ["L2 MPI", "L2 SML", "L2 MIASS"] },
       { id: 2, nom: "Base de données", code: "MAT002", niveau: "L2", classes: ["L2 MPI"] },
-      { id: 11, nom: "Programmation Python", code: "MAT011", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
+      { id: "nb-1", nom: "Algorithme et programmation", code: "MAT027", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
     ],
   },
   {
@@ -233,6 +239,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
       { id: 17, nom: "Magnétostatique et Régime Variable", code: "MAT017", niveau: "L2", classes: ["L2 MPI", "L2 SML"] },
       { id: 18, nom: "Optique Géométrique", code: "MAT018", niveau: "L1", classes: ["L1 MPI", "L1 SML"] },
       { id: 6, nom: "Thermodynamique", code: "MAT006", niveau: "L2", classes: ["L2 MPI", "L2 SML"] },
+      { id: "nb-3", nom: "Electricité", code: "MAT029", niveau: "NB", classes: ["NB MPI", "NB SML"] },
     ],
   },
   {
@@ -396,8 +403,8 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
     niveaux: ["NB", "L1"],
     classes: ["NB MIASS", "L1 MIASS"],
     matieres: [
-      { id: 14, nom: "Economie", code: "MAT014", niveau: "NB", classes: ["NB MIASS"] },
-      { id: 14, nom: "Economie Générale", code: "MAT014", niveau: "L1", classes: ["L1 MIASS", "NB MIASS"] },
+      { id: "nb-4", nom: "Economie", code: "MAT030", niveau: "NB", classes: ["NB MIASS"] },
+      { id: 14, nom: "Economie Générale", code: "MAT014", niveau: "L1", classes: ["L1 MIASS"] },
     ],
   },
 ];

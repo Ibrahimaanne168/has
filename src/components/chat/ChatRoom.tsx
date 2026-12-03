@@ -726,36 +726,35 @@ export function ChatRoom({
 
   const chatContainer = (
     <div
-      className={`bg-white dark:bg-[#111821] rounded-2xl flex flex-col overflow-hidden border border-slate-200/90 dark:border-[#263241] shadow-2xl relative ${
+      className={`bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] flex flex-col overflow-hidden border border-[#e6ebf2] dark:border-[#263241] relative ${
         isPopup
           ? isFullscreen
             ? "fixed inset-0 z-50 rounded-none w-screen h-screen"
-            : "w-full max-w-6xl h-[92vh] max-h-[960px] mx-auto transition-all duration-300"
+            : "w-full max-w-6xl h-[92dvh] max-h-[960px] mx-auto transition-all duration-300"
           : "h-[850px] min-h-[680px] w-full"
       }`}
     >
-      {/* ─── Top Header WhatsApp ────────────────────────────────────────────── */}
-      <div className="px-4 py-3 sm:px-6 sm:py-3.5 bg-slate-50/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-slate-200/90 dark:border-[#263241] flex items-center justify-between shrink-0 z-20">
+      {/* ─── Top Header ────────────────────────────────────────────── */}
+      <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-white dark:bg-[#111821] border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-3 min-w-0">
-          {/* Bouton retour / fermer WhatsApp */}
           {onClose && (
             <button
               type="button"
               onClick={onClose}
               title="Fermer le chat"
-              className="p-2 -ml-1 text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-200/70 dark:hover:bg-[#151D27] rounded-full transition-colors flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-9 h-9 -ml-1 text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] rounded-[10px] transition-colors flex items-center justify-center shrink-0 cursor-pointer"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.8} />
             </button>
           )}
 
-          {/* Avatar du salon avec ondulation circulaire */}
+          {/* Avatar du salon */}
           <div className="relative shrink-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-tr from-[#0f2744] to-[#1e3a5f] text-white flex items-center justify-center shadow-sm">
-              <MessagesSquare className="w-5 h-5 text-[#e0521c]" />
+            <div className="w-10 h-10 rounded-[12px] bg-[#0e2643] text-white flex items-center justify-center">
+              <MessagesSquare className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
             </div>
             <span
-              className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-[#111821] animate-pulse"
+              className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-[#111821]"
               title="Salon en direct"
             />
           </div>
@@ -763,7 +762,7 @@ export function ChatRoom({
           {/* Titre & métadonnées du salon */}
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="font-serif text-base sm:text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA] truncate">
+              <h2 className="font-serif text-base sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
                 {roomTitle}
               </h2>
 
@@ -773,15 +772,15 @@ export function ChatRoom({
                   <button
                     type="button"
                     onClick={() => setSalonsDropdownOpen((prev) => !prev)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/70 dark:bg-[#151D27] text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-300/70 dark:hover:bg-[#1c2633] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#AAB4C0] hover:bg-[#e6ebf2] dark:hover:bg-[#1c2633] transition-colors cursor-pointer"
                   >
                     <span>Changer</span>
-                    <ChevronDown className="w-3 h-3 text-slate-500 dark:text-[#687585]" />
+                    <ChevronDown className="w-3 h-3 text-[#5a6a80] dark:text-[#687585]" strokeWidth={1.8} />
                   </button>
 
                   {salonsDropdownOpen && (
-                    <div className="absolute left-0 top-full mt-1.5 w-56 bg-white dark:bg-[#151D27] rounded-xl shadow-xl border border-slate-200/90 dark:border-[#263241] py-1.5 z-50">
-                      <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#687585]">
+                    <div className="absolute left-0 top-full mt-1.5 w-56 bg-white dark:bg-[#151D27] rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] py-1.5 z-50">
+                      <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#8a98ab] dark:text-[#687585]">
                         Basculer vers un salon
                       </div>
                       {salons.map((s) => (
@@ -791,12 +790,12 @@ export function ChatRoom({
                             onSelectSalon(s.id);
                             setSalonsDropdownOpen(false);
                           }}
-                          className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between hover:bg-slate-50 dark:hover:bg-[#111821] transition-colors cursor-pointer ${
-                            s.id === roomId ? "font-bold text-[#0f2744] dark:text-[#F5F7FA] bg-blue-50/50 dark:bg-white/5" : "text-slate-700 dark:text-[#AAB4C0]"
+                          className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between hover:bg-[#f5f7fa] dark:hover:bg-[#111821] transition-colors cursor-pointer ${
+                            s.id === roomId ? "font-bold text-[#0e2643] dark:text-[#F5F7FA] bg-[#f5f7fa] dark:bg-white/5" : "text-[#5a6a80] dark:text-[#AAB4C0]"
                           }`}
                         >
                           <span className="truncate">{s.titre}</span>
-                          {s.id === roomId && <span className="w-1.5 h-1.5 rounded-full bg-[#e0521c]" />}
+                          {s.id === roomId && <span className="w-1.5 h-1.5 rounded-full bg-[#e0511b]" />}
                         </button>
                       ))}
                     </div>
@@ -805,12 +804,12 @@ export function ChatRoom({
               )}
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#AAB4C0] truncate mt-0.5">
-              <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#e0521c] font-semibold">
-                <Hash className="w-3 h-3" />
+            <div className="flex items-center gap-2 text-xs text-[#5a6a80] dark:text-[#AAB4C0] truncate mt-0.5">
+              <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#e0511b] font-semibold">
+                <Hash className="w-3 h-3" strokeWidth={1.8} />
                 {roomId}
               </span>
-              <span className="text-slate-300 dark:text-[#263241]">•</span>
+              <span className="text-[#cbd5e1] dark:text-[#263241]">•</span>
               <span className="truncate">{roomDescription}</span>
             </div>
           </div>
@@ -1176,10 +1175,10 @@ export function ChatRoom({
     </div>
   );
 
-  // Si c'est en mode popup, l'encapsuler dans un backdrop WhatsApp moderne
+  // Si c'est en mode popup, l'encapsuler dans un backdrop moderne
   if (isPopup) {
     return (
-      <div className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 lg:p-6 animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-50 bg-[#081729]/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 lg:p-6">
         {chatContainer}
       </div>
     );

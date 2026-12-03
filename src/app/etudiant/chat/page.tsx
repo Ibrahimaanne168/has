@@ -27,7 +27,7 @@ export default function EtudiantChatPage() {
 
   useEffect(() => {
     const updateSalons = () => {
-      const allowed = getAccessibleSalons("etudiant", niveau);
+      const allowed = getAccessibleSalons("etudiant", niveau, userClasseCode);
       setSalons(allowed);
       if (!allowed.some((s) => s.id === activeSalonId) && allowed.length > 0) {
         setActiveSalonId(allowed[0].id);
@@ -37,7 +37,7 @@ export default function EtudiantChatPage() {
     updateSalons();
     window.addEventListener("has_academic_storage_updated", updateSalons);
     return () => window.removeEventListener("has_academic_storage_updated", updateSalons);
-  }, [niveau, activeSalonId]);
+  }, [niveau, userClasseCode, activeSalonId]);
 
   const activeSalon =
     salons.find((s) => s.id === activeSalonId) ||
@@ -76,10 +76,9 @@ export default function EtudiantChatPage() {
           </button>
         </div>
 
-        {/* Grille des Salons — Page 30 */}
+        {/* Grille des Salons — cloisonnée à l'espace de l'étudiant */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {salons.map((salon) => {
-            const isL1 = salon.id.includes("l1");
             const isSelected = activeSalonId === salon.id;
 
             return (
@@ -104,7 +103,7 @@ export default function EtudiantChatPage() {
                         En direct
                       </span>
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#151D27] text-[#42526a] dark:text-[#AAB4C0]">
-                        {salon.niveau || (isL1 ? "L1" : "L2")}
+                        {salon.niveau || niveau}
                       </span>
                     </div>
                   </div>

@@ -123,22 +123,22 @@ export default function AdminChatPage() {
     >
       <div className="space-y-5">
         {/* Actions */}
-        <div className="flex flex-wrap items-center justify-end gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5">
           <Button
             variant="outline"
             size="md"
             onClick={() => setIsPopupOpen(true)}
             leftIcon={<MessagesSquare className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />}
-            className="min-h-[44px]"
+            className="w-full sm:w-auto min-h-[44px]"
           >
-            Ouvrir {activeSalon.titre}
+            <span className="truncate">{activeSalon.titre}</span>
           </Button>
           <Button
             variant="accent"
             size="md"
             onClick={() => setModalOpen(true)}
             leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
-            className="min-h-[44px]"
+            className="w-full sm:w-auto min-h-[44px]"
           >
             Nouveau salon
           </Button>
@@ -155,7 +155,7 @@ export default function AdminChatPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {salons.map((s) => {
             const isSelected = selectedSalonId === s.id;
-            const isDeletable = s.id !== "general" && s.id !== "salon-l1" && s.id !== "salon-l2";
+            const isDeletable = s.id !== "general" && s.id !== "salon-nb" && s.id !== "salon-l1" && s.id !== "salon-l2";
 
             return (
               <div
@@ -221,31 +221,31 @@ export default function AdminChatPage() {
 
         {/* Modal création de nouveau salon */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-            <div className="bg-white dark:bg-[#111821] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-[#263241] space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#263241]">
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-[#0f2744]/10 dark:bg-[#151D27] text-[#0f2744] dark:text-[#F5F7FA] flex items-center justify-center">
-                    <Plus className="w-5 h-5 text-[#e0521c]" />
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-lg w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-[10px] bg-[#eef2f7] dark:bg-[#151D27] text-[#e0511b] flex items-center justify-center shrink-0">
+                    <Plus className="w-4 h-4" strokeWidth={1.8} />
                   </div>
-                  <div>
-                    <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                      Créer un Salon de Discussion
+                  <div className="min-w-0">
+                    <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
+                      Créer un salon de discussion
                     </h3>
-                    <p className="text-[11px] text-slate-400 dark:text-[#687585]">
+                    <p className="text-[11px] text-[#5a6a80] dark:text-[#687585]">
                       Définissez la portée et les étudiants autorisés
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setModalOpen(false)}
-                  className="p-1.5 text-slate-400 dark:text-[#687585] hover:text-slate-700 dark:hover:text-[#F5F7FA] rounded-lg hover:bg-slate-100 dark:hover:bg-[#151D27] transition-colors"
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] dark:text-[#687585] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <form onSubmit={handleCreateSalon} className="space-y-4">
+              <form onSubmit={handleCreateSalon} className="p-5 overflow-y-auto space-y-4">
                 <Input
                   label="Titre du salon"
                   required
@@ -255,15 +255,15 @@ export default function AdminChatPage() {
                 />
 
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">
-                    Portée et Accès
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    Portée et accès
                   </label>
                   <select
                     value={formType}
                     onChange={(e) => setFormType(e.target.value as any)}
-                    className="w-full text-sm border border-slate-200 dark:border-[#263241] rounded-lg p-2.5 bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#0f2744]/20 dark:focus:ring-[#e0521c]/30"
+                    className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
                   >
-                    <option value="niveau">Par Niveau (Licence 1 ou 2)</option>
+                    <option value="niveau">Par Niveau (NB, L1 ou L2)</option>
                     <option value="classe">Par Classe Spécifique (L1 MPI, L2 SML...)</option>
                     <option value="general">Ouvert à tous (Général)</option>
                   </select>
@@ -271,13 +271,13 @@ export default function AdminChatPage() {
 
                 {formType === "niveau" && (
                   <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">
-                      Niveau Autorisé
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Niveau autorisé
                     </label>
                     <select
                       value={formNiveau}
                       onChange={(e) => setFormNiveau(e.target.value as any)}
-                      className="w-full text-sm border border-slate-200 dark:border-[#263241] rounded-lg p-2.5 bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#0f2744]/20 dark:focus:ring-[#e0521c]/30"
+                      className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
                     >
                       <option value="NB">Nouveaux Bacheliers (NB) uniquement</option>
                       <option value="L1">Licence 1 (L1) uniquement</option>
@@ -288,13 +288,13 @@ export default function AdminChatPage() {
 
                 {formType === "classe" && (
                   <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">
-                      Classe Autorisée
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Classe autorisée
                     </label>
                     <select
                       value={formClasse}
                       onChange={(e) => setFormClasse(e.target.value)}
-                      className="w-full text-sm border border-slate-200 dark:border-[#263241] rounded-lg p-2.5 bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#0f2744]/20 dark:focus:ring-[#e0521c]/30"
+                      className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
                     >
                       <option value="NB MPI">NB MPI (Nouveaux Bacheliers — MPI)</option>
                       <option value="NB SML">NB SML (Nouveaux Bacheliers — SML)</option>
@@ -310,7 +310,7 @@ export default function AdminChatPage() {
                 )}
 
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
                     Description ou objectif du salon
                   </label>
                   <textarea
@@ -318,16 +318,16 @@ export default function AdminChatPage() {
                     placeholder="Ex. Espace d'échange et partage de ressources pédagogiques..."
                     value={formDesc}
                     onChange={(e) => setFormDesc(e.target.value)}
-                    className="block w-full rounded-lg border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] p-3 text-sm text-slate-900 dark:text-[#F5F7FA] focus:border-[#0f2744] dark:focus:border-[#e0521c] focus:ring-2 focus:ring-[#0f2744]/20 dark:focus:ring-[#e0521c]/30"
+                    className="block w-full rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] p-3 text-sm text-[#0d1b2f] dark:text-[#F5F7FA] focus:border-[#6093cb] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                   />
                 </div>
 
-                <div className="border-t border-slate-100 dark:border-[#263241] pt-3 flex justify-end gap-2">
+                <div className="border-t border-[#e6ebf2] dark:border-[#263241] pt-3 flex justify-end gap-2.5">
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    className="text-xs rounded-lg"
+                    className="min-h-[42px]"
                     onClick={() => setModalOpen(false)}
                   >
                     Annuler
@@ -336,8 +336,8 @@ export default function AdminChatPage() {
                     type="submit"
                     variant="accent"
                     size="sm"
-                    className="text-xs rounded-lg"
-                    leftIcon={<Plus className="w-3.5 h-3.5" />}
+                    className="min-h-[42px]"
+                    leftIcon={<Plus className="w-3.5 h-3.5" strokeWidth={1.8} />}
                   >
                     Créer le salon
                   </Button>

@@ -209,8 +209,8 @@ export default function AdminAuditPage() {
         </div>
 
         {/* Filtres & Recherche */}
-        <div className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 space-y-3">
-          <div className="flex flex-col sm:flex-row gap-3">
+        <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5a6a80] dark:text-[#687585]" strokeWidth={1.8} />
               <input
@@ -239,10 +239,10 @@ export default function AdminAuditPage() {
           </div>
 
           {/* Pastilles d'actions rapides */}
-          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#e6ebf2] dark:border-[#263241]">
+          <div className="flex items-center gap-2 overflow-x-auto pt-2.5 border-t border-[#e6ebf2] dark:border-[#263241] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <button
               onClick={() => setSelectedAction("ALL")}
-              className={`min-h-[32px] px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[34px] px-3.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer shrink-0 ${
                 selectedAction === "ALL"
                   ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
                   : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
@@ -254,10 +254,10 @@ export default function AdminAuditPage() {
               <button
                 key={a.key}
                 onClick={() => setSelectedAction(a.key)}
-                className={`min-h-[32px] inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer shrink-0 ${
                   selectedAction === a.key
                     ? "ring-2 ring-[#0e2643] dark:ring-[#e0511b] font-bold"
-                    : "opacity-85 hover:opacity-100"
+                    : "opacity-90 hover:opacity-100"
                 } ${a.color}`}
               >
                 {a.icon}
@@ -269,17 +269,17 @@ export default function AdminAuditPage() {
 
         {/* Table Journal */}
         <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
-          <div className="p-4 border-b border-slate-100 dark:border-[#263241] flex items-center justify-between">
+          <div className="px-4 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-[#0f2744] dark:text-[#e0521c]" />
-              <span className="text-xs font-bold text-slate-800 dark:text-[#F5F7FA]">
+              <Shield className="w-4 h-4 text-[#0e2643] dark:text-[#e0511b]" strokeWidth={1.8} />
+              <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
                 {filteredLogs.length} entrée(s) affichée(s)
               </span>
             </div>
             {search && (
               <button
                 onClick={() => setSearch("")}
-                className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                className="text-xs font-semibold text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] cursor-pointer"
               >
                 Effacer recherche
               </button>
@@ -287,58 +287,58 @@ export default function AdminAuditPage() {
           </div>
 
           {filteredLogs.length === 0 ? (
-            <div className="p-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[#151D27] text-slate-400 dark:text-[#687585] flex items-center justify-center mx-auto">
-                <Shield className="w-6 h-6" />
+            <div className="p-10 text-center space-y-2.5">
+              <div className="w-12 h-12 rounded-full bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#687585] flex items-center justify-center mx-auto">
+                <Shield className="w-6 h-6" strokeWidth={1.6} />
               </div>
-              <h3 className="font-serif text-base font-bold text-slate-800 dark:text-[#F5F7FA]">
+              <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">
                 Aucune entrée trouvée
               </h3>
-              <p className="text-xs text-slate-500 dark:text-[#AAB4C0] max-w-sm mx-auto leading-relaxed">
+              <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] max-w-sm mx-auto leading-relaxed">
                 {search || selectedAction !== "ALL"
                   ? "Aucun événement ne correspond à vos filtres de recherche."
                   : "Le journal d'audit est prêt. Toute nouvelle opération sensible apparaîtra automatiquement ici."}
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-[#263241]">
+            <div className="divide-y divide-[#e6ebf2] dark:divide-[#263241]">
               {filteredLogs.map((log) => {
                 const info = getActionInfo(log.action);
                 return (
                   <div
                     key={log.id}
                     onClick={() => setSelectedEntry(log)}
-                    className="p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3.5 hover:bg-slate-50/60 dark:hover:bg-[#151D27]/60 transition-colors cursor-pointer group"
+                    className="p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 hover:bg-[#f5f7fa]/70 dark:hover:bg-[#151D27]/70 transition-colors cursor-pointer group"
                   >
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${info.color}`}>
+                    <div className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${info.color}`}>
                       {info.icon}
                     </div>
 
                     <div className="flex-1 min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA]">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
                           {info.label}
                         </span>
-                        <ChevronRight className="w-3 h-3 text-slate-300 dark:text-[#687585]" />
-                        <span className="text-xs font-medium text-slate-600 dark:text-[#AAB4C0] truncate max-w-xs">
+                        <ChevronRight className="w-3 h-3 text-[#8a98ab] dark:text-[#687585]" strokeWidth={1.8} />
+                        <span className="text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0] truncate max-w-xs">
                           {log.user}
                         </span>
                       </div>
 
                       {log.details && (
-                        <div className="text-[11px] text-slate-500 dark:text-[#AAB4C0] font-mono bg-slate-50 dark:bg-[#151D27] px-2.5 py-1 rounded-md border border-slate-100 dark:border-[#263241] inline-block max-w-full truncate">
+                        <div className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] font-mono bg-[#f5f7fa] dark:bg-[#151D27] px-2.5 py-1 rounded-[8px] border border-[#e6ebf2] dark:border-[#263241] inline-block max-w-full truncate">
                           {JSON.stringify(log.details)}
                         </div>
                       )}
                     </div>
 
-                    <div className="text-right shrink-0 space-y-1 self-end sm:self-center">
-                      <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-[#AAB4C0]">
-                        <Clock className="w-3 h-3 text-slate-400" />
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 sm:gap-1 shrink-0">
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">
+                        <Clock className="w-3 h-3 text-[#8a98ab]" strokeWidth={1.8} />
                         <span>{formatRelativeTime(log.created_at)}</span>
                       </div>
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-400 dark:text-[#687585]">
-                        <Activity className="w-2.5 h-2.5" />
+                      <div className="flex items-center gap-1.5 text-[10px] text-[#8a98ab] dark:text-[#687585]">
+                        <Activity className="w-2.5 h-2.5" strokeWidth={1.8} />
                         <span className="font-mono">{log.ip}</span>
                       </div>
                     </div>
@@ -351,56 +351,58 @@ export default function AdminAuditPage() {
 
         {/* Modal Détails */}
         {selectedEntry && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-            <div className="bg-white dark:bg-[#111821] border border-slate-200 dark:border-[#263241] rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#263241] pb-3">
-                <div className="flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-[#e0521c]" />
-                  <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA]">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#081729]/60 backdrop-blur-[2px]">
+            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-[10px] bg-[#eef2f7] dark:bg-[#151D27] text-[#e0511b] flex items-center justify-center shrink-0">
+                    <Shield className="w-4 h-4" strokeWidth={1.8} />
+                  </div>
+                  <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
                     Détail de l&apos;événement d&apos;audit
                   </h3>
                 </div>
                 <button
                   onClick={() => setSelectedEntry(null)}
-                  className="p-1.5 rounded-lg text-[#5a6a80] hover:text-[#0d1b2f] dark:hover:text-slate-200 hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] cursor-pointer"
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <div className="space-y-3 text-xs">
-                <div>
-                  <span className="text-slate-400 dark:text-[#687585] block font-medium">Type d&apos;action :</span>
-                  <span className="font-bold text-slate-900 dark:text-[#F5F7FA] font-mono text-sm">
+              <div className="p-5 overflow-y-auto space-y-3.5 text-xs">
+                <div className="p-3 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+                  <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Type d&apos;action</span>
+                  <span className="font-bold text-[#0e2643] dark:text-[#F5F7FA] font-mono text-sm">
                     {selectedEntry.action}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <span className="text-slate-400 dark:text-[#687585] block font-medium">Utilisateur / Auteur :</span>
-                    <span className="font-semibold text-slate-800 dark:text-[#F5F7FA]">{selectedEntry.user}</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+                    <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Utilisateur / Auteur</span>
+                    <span className="font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] break-all">{selectedEntry.user}</span>
                   </div>
-                  <div>
-                    <span className="text-slate-400 dark:text-[#687585] block font-medium">Adresse IP :</span>
-                    <span className="font-mono text-slate-800 dark:text-[#F5F7FA]">{selectedEntry.ip}</span>
+                  <div className="p-3 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+                    <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Adresse IP</span>
+                    <span className="font-mono text-[#0d1b2f] dark:text-[#F5F7FA]">{selectedEntry.ip}</span>
                   </div>
                 </div>
-                <div>
-                  <span className="text-slate-400 dark:text-[#687585] block font-medium">Date et heure exacte :</span>
-                  <span className="text-slate-700 dark:text-[#AAB4C0]">{formatExactDate(selectedEntry.created_at)}</span>
+                <div className="p-3 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+                  <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Date et heure exacte</span>
+                  <span className="text-[#0d1b2f] dark:text-[#AAB4C0] font-medium">{formatExactDate(selectedEntry.created_at)}</span>
                 </div>
                 {selectedEntry.details && (
                   <div>
-                    <span className="text-slate-400 dark:text-[#687585] block font-medium mb-1">Détails techniques :</span>
-                    <pre className="p-3 rounded-lg bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] text-[11px] font-mono text-slate-800 dark:text-[#F5F7FA] overflow-x-auto">
+                    <span className="text-[#5a6a80] dark:text-[#687585] block font-semibold mb-1.5">Détails techniques</span>
+                    <pre className="p-3 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[11px] font-mono text-[#0d1b2f] dark:text-[#F5F7FA] overflow-x-auto">
                       {JSON.stringify(selectedEntry.details, null, 2)}
                     </pre>
                   </div>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-[#263241] flex justify-end">
-                <Button size="sm" variant="outline" onClick={() => setSelectedEntry(null)}>
+              <div className="px-5 py-3.5 border-t border-[#e6ebf2] dark:border-[#263241] flex justify-end">
+                <Button size="sm" variant="outline" className="min-h-[40px]" onClick={() => setSelectedEntry(null)}>
                   Fermer
                 </Button>
               </div>

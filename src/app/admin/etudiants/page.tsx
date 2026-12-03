@@ -77,30 +77,39 @@ interface StudentItem {
   avatar_url?: string | null;
 }
 
-const FILIERE_META: Record<"MPI" | "SML" | "MIASS", { nom: string; color: string; badgeBg: string; icon: React.ReactNode }> = {
+const FILIERE_META: Record<
+  "MPI" | "SML" | "MIASS",
+  { nom: string; color: string; halo: string; dot: string; badgeBg: string; icon: React.ReactNode }
+> = {
   MPI: {
     nom: "Mathématiques, Physique & Informatique",
     color: "text-blue-700 dark:text-cyan-400 border-blue-200 dark:border-cyan-800/60 bg-blue-50/70 dark:bg-cyan-950/30",
+    halo: "ring-[2.5px] ring-blue-500/45 shadow-[0_0_14px_rgba(59,130,246,0.28)] dark:ring-cyan-400/50 dark:shadow-[0_0_14px_rgba(34,211,238,0.24)]",
+    dot: "bg-blue-500 dark:bg-cyan-400",
     badgeBg: "bg-blue-600 text-white",
     icon: <Cpu className="w-4 h-4" />,
   },
   SML: {
     nom: "Science de la Mer et du Littoral",
     color: "text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30",
+    halo: "ring-[2.5px] ring-emerald-500/45 shadow-[0_0_14px_rgba(16,185,129,0.28)] dark:ring-emerald-400/50 dark:shadow-[0_0_14px_rgba(52,211,153,0.24)]",
+    dot: "bg-emerald-500 dark:bg-emerald-400",
     badgeBg: "bg-emerald-600 text-white",
     icon: <Building className="w-4 h-4" />,
   },
   MIASS: {
     nom: "Math. & Info. Appliquées aux Sc. Sociales",
     color: "text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800/60 bg-purple-50/70 dark:bg-purple-950/30",
+    halo: "ring-[2.5px] ring-violet-500/45 shadow-[0_0_14px_rgba(139,92,246,0.28)] dark:ring-violet-400/50 dark:shadow-[0_0_14px_rgba(167,139,250,0.24)]",
+    dot: "bg-violet-500 dark:bg-violet-400",
     badgeBg: "bg-purple-600 text-white",
     icon: <TrendingUp className="w-4 h-4" />,
   },
 };
 
 export default function AdminEtudiantsPage() {
-  // Navigation principale demandée : L1 et L2
-  const [selectedNiveau, setSelectedNiveau] = useState<NiveauType>("L1");
+  // Classification principale : NB, L1 et L2
+  const [selectedNiveau, setSelectedNiveau] = useState<NiveauType>("NB");
   // Sous-navigation par licence : Liste Complète, Liste MPI, Liste SML, Liste MIASS
   const [selectedFiliere, setSelectedFiliere] = useState<FiliereFilter>("ALL");
 
@@ -233,7 +242,7 @@ export default function AdminEtudiantsPage() {
               }
             }
           }
-        } catch {}
+        } catch { }
       }
 
       const localStudents = getStoredStudents().filter(
@@ -363,15 +372,13 @@ export default function AdminEtudiantsPage() {
   const handleCopyFullNames = (numbered: boolean = true) => {
     if (filteredStudents.length === 0) return;
 
-    const currentListName = `LISTE OFFICIELLE DES ÉTUDIANTS — ${
-      selectedNiveau === "NB"
-        ? "NOUVEAUX BACHELIERS (NB)"
-        : selectedNiveau === "L1"
+    const currentListName = `LISTE OFFICIELLE DES ÉTUDIANTS — ${selectedNiveau === "NB"
+      ? "NOUVEAUX BACHELIERS (NB)"
+      : selectedNiveau === "L1"
         ? "LICENCE 1 (L1)"
         : "LICENCE 2 (L2)"
-    } — ${
-      selectedFiliere === "ALL" ? "TOUTES FILIÈRES (COMPLÈTE)" : selectedFiliere
-    } (${filteredStudents.length} étudiants)`;
+      } — ${selectedFiliere === "ALL" ? "TOUTES FILIÈRES (COMPLÈTE)" : selectedFiliere
+      } (${filteredStudents.length} étudiants)`;
 
     const namesText = filteredStudents
       .map((s, idx) =>
@@ -624,11 +631,10 @@ export default function AdminEtudiantsPage() {
 
         {notification && (
           <div
-            className={`p-3.5 rounded-xl border flex items-center justify-between text-xs sm:text-sm ${
-              notification.type === "success"
-                ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200"
-                : "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-900 dark:text-red-200"
-            }`}
+            className={`p-3.5 rounded-xl border flex items-center justify-between text-xs sm:text-sm ${notification.type === "success"
+              ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200"
+              : "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-900 dark:text-red-200"
+              }`}
           >
             <div className="flex items-center gap-2 font-medium">
               {notification.type === "success" ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
@@ -653,23 +659,24 @@ export default function AdminEtudiantsPage() {
                   key={niv}
                   type="button"
                   onClick={() => setSelectedNiveau(niv)}
-                  className={`min-h-[46px] px-3 py-2 rounded-[14px] border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                    isActive
-                      ? "bg-[#0e2643] dark:bg-[#e0511b] border-[#0e2643] dark:border-[#e0511b] text-white"
-                      : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] hover:border-[#0e2643]/40"
-                  }`}
+                  className={`min-h-[46px] px-3 py-2 rounded-[14px] border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${isActive
+                    ? "bg-[#0e2643] dark:bg-[#e0511b] border-[#0e2643] dark:border-[#e0511b] text-white"
+                    : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] hover:border-[#0e2643]/40"
+                    }`}
                 >
                   <div className="min-w-0">
-                    <span className="font-serif text-sm font-bold block leading-tight">
+                    <span className="font-serif text-sm font-bold block leading-tight sm:hidden">
+                      {niv}
+                    </span>
+                    <span className="font-serif text-sm font-bold hidden sm:block leading-tight">
                       {niv === "NB" ? "NB" : niv === "L1" ? "Licence 1" : "Licence 2"}
                     </span>
                     <span className={`hidden sm:block text-[10px] truncate ${isActive ? "text-white/80" : "text-[#5a6a80] dark:text-[#AAB4C0]"}`}>
                       {niv === "NB" ? "Nouveaux Bacheliers" : niv === "L1" ? "Première année" : "Deuxième année"}
                     </span>
                   </div>
-                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
-                    isActive ? "bg-white/20 text-white" : "bg-[#eef2f7] dark:bg-[#151D27] text-[#42526a] dark:text-[#AAB4C0]"
-                  }`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${isActive ? "bg-white/20 text-white" : "bg-[#eef2f7] dark:bg-[#151D27] text-[#42526a] dark:text-[#AAB4C0]"
+                    }`}>
                     {nivStats.total}
                   </span>
                 </button>
@@ -681,32 +688,32 @@ export default function AdminEtudiantsPage() {
           {(() => {
             const currentStats = selectedNiveau === "NB" ? stats.nb : selectedNiveau === "L1" ? stats.l1 : stats.l2;
             return (
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 <button
                   type="button"
                   onClick={() => setSelectedFiliere("ALL")}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                    selectedFiliere === "ALL"
-                      ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
-                      : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
-                  }`}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${selectedFiliere === "ALL"
+                    ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                    : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                    }`}
                 >
                   Liste complète ({currentStats.total})
                 </button>
                 {(["MPI", "SML", "MIASS"] as const).map((fil) => {
                   const count = fil === "MPI" ? currentStats.mpi : fil === "SML" ? currentStats.sml : currentStats.miass;
+                  const meta = FILIERE_META[fil];
                   return (
                     <button
                       key={fil}
                       type="button"
                       onClick={() => setSelectedFiliere(fil)}
-                      className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                        selectedFiliere === fil
-                          ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
-                          : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
-                      }`}
+                      className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${selectedFiliere === fil
+                        ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                        : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                        }`}
                     >
-                      {fil} · {count}
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${selectedFiliere === fil ? "bg-white" : meta.dot}`} />
+                      <span>{fil} · {count}</span>
                     </button>
                   );
                 })}
@@ -784,18 +791,16 @@ export default function AdminEtudiantsPage() {
                 <button
                   type="button"
                   onClick={() => setViewMode("table")}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
-                    viewMode === "table" ? "bg-[#0e2643] text-white" : "text-[#5a6a80]"
-                  }`}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${viewMode === "table" ? "bg-[#0e2643] text-white" : "text-[#5a6a80]"
+                    }`}
                 >
                   Tableau
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
-                    viewMode === "grid" ? "bg-[#0e2643] text-white" : "text-[#5a6a80]"
-                  }`}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${viewMode === "grid" ? "bg-[#0e2643] text-white" : "text-[#5a6a80]"
+                    }`}
                 >
                   Cartes
                 </button>
@@ -844,9 +849,10 @@ export default function AdminEtudiantsPage() {
           /* VUE TABLEAU (DESKTOP) + LISTE COMPACTE (MOBILE)                         */
           /* ======================================================================= */
           <div className="space-y-3">
-            {/* Liste unifiée Mobile — Page 25 */}
+            {/* Liste unifiée Mobile avec halo simple par filière */}
             <div className="md:hidden bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] divide-y divide-[#e6ebf2] dark:divide-[#263241] overflow-hidden">
               {filteredStudents.map((st) => {
+                const filMeta = FILIERE_META[st.filiere];
                 const initials = st.full_name
                   .split(" ")
                   .map((p) => p[0])
@@ -861,7 +867,7 @@ export default function AdminEtudiantsPage() {
                     className="px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#f5f7fa]/60 dark:hover:bg-[#151D27]/60 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-10 h-10 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                      <div className={`w-10 h-10 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0 ${filMeta.halo}`}>
                         {initials}
                       </div>
                       <div className="min-w-0">
@@ -875,7 +881,7 @@ export default function AdminEtudiantsPage() {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#182330] text-[#42526a] dark:text-[#AAB4C0]">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${filMeta.color}`}>
                         {st.niveau}
                       </span>
                     </div>
@@ -886,181 +892,180 @@ export default function AdminEtudiantsPage() {
 
             {/* Tableau Desktop Émargement */}
             <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr className="bg-slate-50/90 dark:bg-[#151D27] border-b border-slate-200 dark:border-[#263241] text-slate-600 dark:text-[#AAB4C0] font-bold">
-                    <th className="py-3.5 px-4 w-12 text-center">N°</th>
-                    <th className="py-3.5 px-4 min-w-[240px]">
-                      Nom Complet de l'Étudiant
-                    </th>
-                    <th className="py-3.5 px-4 w-36">Identifiant (ID)</th>
-                    <th className="py-3.5 px-4 w-44">Filière et Promotion</th>
-                    <th className="py-3.5 px-4 w-28 text-center">Statut</th>
-                    <th className="py-3.5 px-4 w-28 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#263241]">
-                  {filteredStudents.map((st, idx) => {
-                    const filMeta = FILIERE_META[st.filiere];
-                    const initials = st.full_name
-                      .split(" ")
-                      .map((p) => p[0])
-                      .slice(0, 2)
-                      .join("")
-                      .toUpperCase();
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-slate-50/90 dark:bg-[#151D27] border-b border-slate-200 dark:border-[#263241] text-slate-600 dark:text-[#AAB4C0] font-bold">
+                      <th className="py-3.5 px-4 w-12 text-center">N°</th>
+                      <th className="py-3.5 px-4 min-w-[240px]">
+                        Nom Complet de l'Étudiant
+                      </th>
+                      <th className="py-3.5 px-4 w-36">Identifiant (ID)</th>
+                      <th className="py-3.5 px-4 w-44">Filière et Promotion</th>
+                      <th className="py-3.5 px-4 w-28 text-center">Statut</th>
+                      <th className="py-3.5 px-4 w-28 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-[#263241]">
+                    {filteredStudents.map((st, idx) => {
+                      const filMeta = FILIERE_META[st.filiere];
+                      const initials = st.full_name
+                        .split(" ")
+                        .map((p) => p[0])
+                        .slice(0, 2)
+                        .join("")
+                        .toUpperCase();
 
-                    return (
-                      <tr
-                        key={st.id}
-                        className="hover:bg-slate-50/70 dark:hover:bg-[#182330]/50 transition-colors group"
-                      >
-                        {/* N° */}
-                        <td className="py-3 px-4 text-center text-xs font-mono font-bold text-slate-400">
-                          {String(idx + 1).padStart(2, "0")}
-                        </td>
+                      return (
+                        <tr
+                          key={st.id}
+                          className="hover:bg-slate-50/70 dark:hover:bg-[#182330]/50 transition-colors group"
+                        >
+                          {/* N° */}
+                          <td className="py-3 px-4 text-center text-xs font-mono font-bold text-slate-400">
+                            {String(idx + 1).padStart(2, "0")}
+                          </td>
 
-                        {/* NOM COMPLET DE L'ÉTUDIANT */}
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#1a2533] border border-slate-200 dark:border-[#263241] flex items-center justify-center font-bold text-xs text-[#0f2744] dark:text-[#F5F7FA] shrink-0">
-                              {initials}
+                          {/* NOM COMPLET DE L'ÉTUDIANT */}
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-9 h-9 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0 ${filMeta.halo}`}>
+                                {initials}
+                              </div>
+                              <div>
+                                <span
+                                  className="font-serif text-sm sm:text-base font-bold text-slate-900 dark:text-[#F5F7FA] block leading-tight hover:text-[#0f2744] dark:hover:text-[#e0521c] transition-colors cursor-pointer"
+                                  onClick={() => setStudentDetailsModal(st)}
+                                >
+                                  {st.full_name}
+                                </span>
+                              </div>
                             </div>
-                            <div>
-                              <span
-                                className="font-serif text-sm sm:text-base font-bold text-slate-900 dark:text-[#F5F7FA] block leading-tight hover:text-[#0f2744] dark:hover:text-[#e0521c] transition-colors cursor-pointer"
-                                onClick={() => setStudentDetailsModal(st)}
-                              >
-                                {st.full_name}
-                              </span>
-                            </div>
-                          </div>
-                        </td>
+                          </td>
 
-                        {/* IDENTIFIANT (ID / MATRICULE) */}
-                        <td className="py-3 px-4">
-                          <span className="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-slate-100 dark:bg-[#182330] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#263241]">
-                            {st.matricule}
-                          </span>
-                        </td>
+                          {/* IDENTIFIANT (ID / MATRICULE) */}
+                          <td className="py-3 px-4">
+                            <span className="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-slate-100 dark:bg-[#182330] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#263241]">
+                              {st.matricule}
+                            </span>
+                          </td>
 
-                        {/* FILIÈRE & PROMOTION */}
-                        <td className="py-3 px-4">
-                          <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.8 rounded-md text-xs font-bold border ${filMeta.color}`}
-                          >
-                            {filMeta.icon}
-                            <span>{st.filiere}</span>
-                            <span className="opacity-60">• {st.niveau}</span>
-                          </span>
-                        </td>
+                          {/* FILIÈRE & PROMOTION */}
+                          <td className="py-3 px-4">
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-0.8 rounded-md text-xs font-bold border ${filMeta.color}`}
+                            >
+                              {filMeta.icon}
+                              <span>{st.filiere}</span>
+                              <span className="opacity-60">• {st.niveau}</span>
+                            </span>
+                          </td>
 
-                        {/* STATUT & PAIEMENT */}
-                        <td className="py-3 px-4 text-center">
-                          {st.statut_inscription === "valide" ? (
-                            st.payment_info?.isExpired ? (
-                              <span
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#e0521c] border border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800"
-                                title="Paiement expiré : l'étudiant ne peut plus accéder à son espace"
-                              >
-                                <AlertCircle className="w-3 h-3" /> Expiré ({st.payment_info?.shortExpirationDate})
-                              </span>
-                            ) : st.payment_info?.isReminderActive ? (
-                              <span
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
-                                title="Échéance proche (7 jours ou moins)"
-                              >
-                                <Clock className="w-3 h-3 animate-pulse" /> Échéance : {st.payment_info?.shortExpirationDate}
+                          {/* STATUT & PAIEMENT */}
+                          <td className="py-3 px-4 text-center">
+                            {st.statut_inscription === "valide" ? (
+                              st.payment_info?.isExpired ? (
+                                <span
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#e0521c] border border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800"
+                                  title="Paiement expiré : l'étudiant ne peut plus accéder à son espace"
+                                >
+                                  <AlertCircle className="w-3 h-3" /> Expiré ({st.payment_info?.shortExpirationDate})
+                                </span>
+                              ) : st.payment_info?.isReminderActive ? (
+                                <span
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
+                                  title="Échéance proche (7 jours ou moins)"
+                                >
+                                  <Clock className="w-3 h-3 animate-pulse" /> Échéance : {st.payment_info?.shortExpirationDate}
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+                                  <CheckCircle2 className="w-3 h-3" /> Valide ({st.payment_info?.shortExpirationDate})
+                                </span>
+                              )
+                            ) : st.statut_inscription === "refuse" ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-800">
+                                Refusé
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                                <CheckCircle2 className="w-3 h-3" /> Valide ({st.payment_info?.shortExpirationDate})
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">
+                                En attente
                               </span>
-                            )
-                          ) : st.statut_inscription === "refuse" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-800">
-                              Refusé
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">
-                              En attente
-                            </span>
-                          )}
-                        </td>
+                            )}
+                          </td>
 
-                        {/* ACTIONS */}
-                        <td className="py-3 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            {st.statut_inscription === "valide" && (
-                              <button
-                                disabled={renewingId === st.id}
-                                onClick={() => handleRenewPayment(st.id, st.full_name)}
-                                title={st.payment_info?.isExpired ? "Valider le paiement pour 1 mois" : "Renouveler le paiement (+1 mois)"}
-                                className={`p-1.5 rounded-md transition-all active:scale-95 cursor-pointer ${
-                                  st.payment_info?.isExpired
+                          {/* ACTIONS */}
+                          <td className="py-3 px-4 text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              {st.statut_inscription === "valide" && (
+                                <button
+                                  disabled={renewingId === st.id}
+                                  onClick={() => handleRenewPayment(st.id, st.full_name)}
+                                  title={st.payment_info?.isExpired ? "Valider le paiement pour 1 mois" : "Renouveler le paiement (+1 mois)"}
+                                  className={`p-1.5 rounded-md transition-all active:scale-95 cursor-pointer ${st.payment_info?.isExpired
                                     ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs"
                                     : "hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-slate-500 hover:text-emerald-600"
-                                }`}
+                                    }`}
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                              <button
+                                onClick={() => setStudentDetailsModal(st)}
+                                title="Voir détails"
+                                className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-[#182330] text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                               >
-                                <Check className="w-3.5 h-3.5" />
+                                <Eye className="w-3.5 h-3.5" />
                               </button>
-                            )}
-                            <button
-                              onClick={() => setStudentDetailsModal(st)}
-                              title="Voir détails"
-                              className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-[#182330] text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => handleOpenCreateModal(st)}
-                              title="Modifier la filière ou les infos"
-                              className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-[#182330] text-slate-500 hover:text-blue-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
-                            >
-                              <Edit2 className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => setDeleteConfirmId(st.id)}
-                              title="Retirer cet étudiant"
-                              className="p-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Pied de tableau récapitulatif */}
-            <div className="p-3 bg-slate-50/70 dark:bg-[#151D27] border-t border-slate-200 dark:border-[#263241] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-[#AAB4C0] gap-2">
-              <span className="font-medium">
-                Total de cette liste : <strong className="text-slate-900 dark:text-white font-bold">{filteredStudents.length}</strong> étudiant(s) en {selectedNiveau} ({selectedFiliere === "ALL" ? "Toutes filières confondues" : selectedFiliere})
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleCopyFullNames(true)}
-                  leftIcon={<Copy className="w-3 h-3" />}
-                  className="text-xs h-7"
-                >
-                  Copier ces noms
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleExportCSV}
-                  leftIcon={<Download className="w-3 h-3" />}
-                  className="text-xs h-7"
-                >
-                  Télécharger CSV
-                </Button>
+                              <button
+                                onClick={() => handleOpenCreateModal(st)}
+                                title="Modifier la filière ou les infos"
+                                className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-[#182330] text-slate-500 hover:text-blue-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => setDeleteConfirmId(st.id)}
+                                title="Retirer cet étudiant"
+                                className="p-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            </div>
+
+              {/* Pied de tableau récapitulatif */}
+              <div className="p-3 bg-slate-50/70 dark:bg-[#151D27] border-t border-slate-200 dark:border-[#263241] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-[#AAB4C0] gap-2">
+                <span className="font-medium">
+                  Total de cette liste : <strong className="text-slate-900 dark:text-white font-bold">{filteredStudents.length}</strong> étudiant(s) en {selectedNiveau} ({selectedFiliere === "ALL" ? "Toutes filières confondues" : selectedFiliere})
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleCopyFullNames(true)}
+                    leftIcon={<Copy className="w-3 h-3" />}
+                    className="text-xs h-7"
+                  >
+                    Copier ces noms
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleExportCSV}
+                    leftIcon={<Download className="w-3 h-3" />}
+                    className="text-xs h-7"
+                  >
+                    Télécharger CSV
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
         ) : (
@@ -1086,7 +1091,7 @@ export default function AdminEtudiantsPage() {
                     {/* Header carte */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#182330] border border-slate-200 dark:border-[#263241] flex items-center justify-center font-bold text-sm text-[#0f2744] dark:text-[#F5F7FA]">
+                        <div className={`w-11 h-11 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-sm shrink-0 ${filMeta.halo}`}>
                           {initials}
                         </div>
                         <div>
@@ -1117,7 +1122,7 @@ export default function AdminEtudiantsPage() {
                       </div>
                       <div className="flex items-center gap-2 pt-0.5">
                         <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span>Licence {st.niveau === "L1" ? "1" : "2"} — {filMeta.nom}</span>
+                        <span>{st.niveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${st.niveau === "L1" ? "1" : "2"}`} — {filMeta.nom}</span>
                       </div>
                       <div className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-[#151D27] border border-slate-100 dark:border-[#263241] text-[11px]">
                         <span className="text-slate-400 font-medium">Cotisation :</span>
@@ -1146,11 +1151,10 @@ export default function AdminEtudiantsPage() {
                           disabled={renewingId === st.id}
                           onClick={() => handleRenewPayment(st.id, st.full_name)}
                           title={st.payment_info?.isExpired ? "Valider le paiement pour 1 mois" : "Renouveler le paiement (+1 mois)"}
-                          className={`p-1.5 rounded transition-all active:scale-95 cursor-pointer ${
-                            st.payment_info?.isExpired
-                              ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs"
-                              : "text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
-                          }`}
+                          className={`p-1.5 rounded transition-all active:scale-95 cursor-pointer ${st.payment_info?.isExpired
+                            ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs"
+                            : "text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                            }`}
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
@@ -1189,92 +1193,94 @@ export default function AdminEtudiantsPage() {
         {/* MODAL : FEUILLE D'ÉMARGEMENT OFFICIELLE PRÊTE POUR IMPRESSION             */}
         {/* ========================================================================= */}
         {printModalOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-white dark:bg-[#111821] rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-[#263241] shadow-2xl p-6 sm:p-8 space-y-6">
-              <div className="flex items-center justify-between border-b pb-4 border-slate-200 dark:border-[#263241]">
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-[#0f2744] dark:text-[#F5F7FA]">
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-4xl w-full max-h-[90dvh] border border-[#e6ebf2] dark:border-[#263241] flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] shrink-0">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
                     Feuille d'Émargement Officielle
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#5a6a80]">
                     Aperçu avant impression pour examens, cours et réunions académiques.
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <Button
                     variant="primary"
                     size="sm"
                     onClick={() => window.print()}
-                    leftIcon={<Printer className="w-4 h-4" />}
-                    className="text-xs bg-[#0f2744] text-white"
+                    leftIcon={<Printer className="w-4 h-4" strokeWidth={1.8} />}
+                    className="min-h-[38px] text-xs"
                   >
-                    Imprimer Maintenant
+                    Imprimer
                   </Button>
                   <button
                     onClick={() => setPrintModalOpen(false)}
-                    className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white"
+                    className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-white hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] cursor-pointer"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-4 h-4" strokeWidth={1.8} />
                   </button>
                 </div>
               </div>
 
-              {/* Document à imprimer */}
-              <div className="p-6 border border-slate-300 dark:border-slate-700 rounded-xl bg-white text-slate-900 space-y-6 print:border-none print:p-0">
-                {/* En-tête HAS */}
-                <div className="text-center border-b pb-4 border-slate-300">
-                  <h2 className="text-xl font-bold tracking-wider font-serif uppercase text-[#0f2744]">
-                    HALIL ACADÉMIE SCIENTIFIQUE (HAS)
-                  </h2>
-                  <p className="text-xs font-semibold text-slate-600 uppercase tracking-widest mt-0.5">
-                    Direction des Études et des Examens
-                  </p>
-                  <div className="mt-3 inline-block px-4 py-1.5 bg-slate-100 rounded-lg border border-slate-300 text-xs font-bold uppercase">
-                    FEUILLE D'ÉMARGEMENT — {selectedNiveau === "L1" ? "LICENCE 1 (L1)" : "LICENCE 2 (L2)"} — {selectedFiliere === "ALL" ? "TOUTES FILIÈRES" : selectedFiliere}
+              <div className="p-5 overflow-y-auto">
+                {/* Document à imprimer */}
+                <div className="p-6 border border-[#e6ebf2] dark:border-slate-700 rounded-[14px] bg-white text-slate-900 space-y-6 print:border-none print:p-0">
+                  {/* En-tête HAS */}
+                  <div className="text-center border-b pb-4 border-slate-300">
+                    <h2 className="text-xl font-bold tracking-wider font-serif uppercase text-[#0e2643]">
+                      HALIL ACADÉMIE SCIENTIFIQUE (HAS)
+                    </h2>
+                    <p className="text-xs font-semibold text-slate-600 uppercase tracking-widest mt-0.5">
+                      Direction des Études et des Examens
+                    </p>
+                    <div className="mt-3 inline-block px-4 py-1.5 bg-slate-100 rounded-lg border border-slate-300 text-xs font-bold uppercase">
+                      FEUILLE D'ÉMARGEMENT — {selectedNiveau === "L1" ? "LICENCE 1 (L1)" : selectedNiveau === "L2" ? "LICENCE 2 (L2)" : selectedNiveau === "NB" ? "NOUVEAUX BACHELIERS (NB)" : "TOUTES PROMOTIONS"} — {selectedFiliere === "ALL" ? "TOUTES FILIÈRES" : selectedFiliere}
+                    </div>
+                    <div className="mt-2 text-xs text-slate-500 flex flex-wrap justify-center gap-6">
+                      <span>Date : ____________________</span>
+                      <span>Matière : ____________________</span>
+                      <span>Enseignant : ____________________</span>
+                    </div>
                   </div>
-                  <div className="mt-2 text-xs text-slate-500 flex justify-center gap-6">
-                    <span>Date : ____________________</span>
-                    <span>Matière : ____________________</span>
-                    <span>Enseignant : ____________________</span>
-                  </div>
-                </div>
 
-                {/* Tableau émargement (ID et Nom complet uniquement) */}
-                <table className="w-full text-left border-collapse text-xs border border-slate-300">
-                  <thead>
-                    <tr className="bg-slate-100 text-slate-800 border-b border-slate-300 font-bold">
-                      <th className="py-2 px-3 border-r border-slate-300 w-10 text-center">N°</th>
-                      <th className="py-2 px-3 border-r border-slate-300 w-32">Identifiant (ID)</th>
-                      <th className="py-2 px-3 border-r border-slate-300">Nom Complet</th>
-                      <th className="py-2 px-3 border-r border-slate-300 w-24 text-center">Filière</th>
-                      <th className="py-2 px-3 w-48 text-center">Signature / Présence</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {filteredStudents.map((s, idx) => (
-                      <tr key={s.id} className="h-8">
-                        <td className="py-1 px-3 border-r border-slate-300 text-center font-mono font-bold text-slate-500">
-                          {idx + 1}
-                        </td>
-                        <td className="py-1 px-3 border-r border-slate-300 font-mono font-bold">
-                          {s.matricule}
-                        </td>
-                        <td className="py-1 px-3 border-r border-slate-300 font-bold">
-                          {s.full_name}
-                        </td>
-                        <td className="py-1 px-3 border-r border-slate-300 text-center font-bold">
-                          {s.filiere}
-                        </td>
-                        <td className="py-1 px-3 text-center border-slate-300"></td>
+                  {/* Tableau émargement (ID et Nom complet uniquement) */}
+                  <table className="w-full text-left border-collapse text-xs border border-slate-300">
+                    <thead>
+                      <tr className="bg-slate-100 text-slate-800 border-b border-slate-300 font-bold">
+                        <th className="py-2 px-3 border-r border-slate-300 w-10 text-center">N°</th>
+                        <th className="py-2 px-3 border-r border-slate-300 w-32">Identifiant (ID)</th>
+                        <th className="py-2 px-3 border-r border-slate-300">Nom Complet</th>
+                        <th className="py-2 px-3 border-r border-slate-300 w-24 text-center">Filière</th>
+                        <th className="py-2 px-3 w-48 text-center">Signature / Présence</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {filteredStudents.map((s, idx) => (
+                        <tr key={s.id} className="h-8">
+                          <td className="py-1 px-3 border-r border-slate-300 text-center font-mono font-bold text-slate-500">
+                            {idx + 1}
+                          </td>
+                          <td className="py-1 px-3 border-r border-slate-300 font-mono font-bold">
+                            {s.matricule}
+                          </td>
+                          <td className="py-1 px-3 border-r border-slate-300 font-bold">
+                            {s.full_name}
+                          </td>
+                          <td className="py-1 px-3 border-r border-slate-300 text-center font-bold">
+                            {s.filiere}
+                          </td>
+                          <td className="py-1 px-3 text-center border-slate-300"></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
 
-                {/* Bas de page officiel */}
-                <div className="pt-4 flex justify-between text-xs text-slate-600 font-medium border-t border-slate-300">
-                  <span>Effectif total : {filteredStudents.length} étudiants</span>
-                  <span>Signature du Responsable Pédagogique : ____________________</span>
+                  {/* Bas de page officiel */}
+                  <div className="pt-4 flex flex-wrap justify-between gap-2 text-xs text-slate-600 font-medium border-t border-slate-300">
+                    <span>Effectif total : {filteredStudents.length} étudiants</span>
+                    <span>Signature du Responsable Pédagogique : ____________________</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1285,11 +1291,11 @@ export default function AdminEtudiantsPage() {
         {/* MODAL : FICHE DÉTAILLÉE D'UN ÉTUDIANT                                      */}
         {/* ========================================================================= */}
         {studentDetailsModal && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-2xl max-w-lg w-full border border-slate-200 dark:border-[#263241] shadow-2xl p-6 space-y-6">
-              <div className="flex items-center justify-between border-b pb-4 border-slate-200 dark:border-[#263241]">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-[#0f2744] text-white flex items-center justify-center font-bold text-base">
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-lg w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241]">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-[12px] bg-[#0e2643] text-white flex items-center justify-center font-serif font-bold text-sm shrink-0">
                     {studentDetailsModal.full_name
                       .split(" ")
                       .map((p) => p[0])
@@ -1297,71 +1303,71 @@ export default function AdminEtudiantsPage() {
                       .join("")
                       .toUpperCase()}
                   </div>
-                  <div>
-                    <span className="text-[10px] font-mono text-slate-400 uppercase font-bold tracking-wider">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-mono text-[#8a98ab] uppercase font-bold tracking-wider block">
                       Fiche Étudiant • {studentDetailsModal.matricule}
                     </span>
-                    <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-[#F5F7FA]">
+                    <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
                       {studentDetailsModal.full_name}
                     </h3>
                   </div>
                 </div>
                 <button
                   onClick={() => setStudentDetailsModal(null)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white"
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-white hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] cursor-pointer shrink-0"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <div className="space-y-4 text-xs sm:text-sm">
-                <div className="grid grid-cols-2 gap-3 p-3.5 bg-slate-50 dark:bg-[#151D27] rounded-xl border border-slate-200 dark:border-[#263241]">
+              <div className="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+                <div className="grid grid-cols-2 gap-3 p-3.5 bg-[#f5f7fa] dark:bg-[#151D27] rounded-[14px] border border-[#e6ebf2] dark:border-[#263241]">
                   <div>
-                    <span className="text-[11px] text-slate-400 block font-medium">Niveau d'études</span>
-                    <span className="font-bold text-slate-900 dark:text-white">
-                      Licence {studentDetailsModal.niveau === "L1" ? "1 (L1)" : "2 (L2)"}
+                    <span className="text-[11px] text-[#8a98ab] block font-medium">Niveau d'études</span>
+                    <span className="font-bold text-[#0e2643] dark:text-white">
+                      {studentDetailsModal.niveau === "NB" ? "Nouveaux Bacheliers (NB)" : studentDetailsModal.niveau === "L2" ? "Licence 2 (L2)" : "Licence 1 (L1)"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-slate-400 block font-medium">Filière assignée</span>
-                    <span className="font-bold text-slate-900 dark:text-white">
+                    <span className="text-[11px] text-[#8a98ab] block font-medium">Filière assignée</span>
+                    <span className="font-bold text-[#0e2643] dark:text-white">
                       {studentDetailsModal.filiere} ({studentDetailsModal.filiere_nom})
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-slate-400 block font-medium">Identifiant (ID)</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white block">
+                    <span className="text-[11px] text-[#8a98ab] block font-medium">Identifiant (ID)</span>
+                    <span className="font-mono font-bold text-[#0e2643] dark:text-white block">
                       {studentDetailsModal.matricule}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-slate-400 block font-medium">Statut du compte</span>
+                    <span className="text-[11px] text-[#8a98ab] block font-medium">Statut du compte</span>
                     <span className="font-bold text-emerald-600 dark:text-emerald-400">
                       {studentDetailsModal.statut_inscription === "valide" ? "Validé & Actif" : studentDetailsModal.statut_inscription}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-slate-400 block font-medium">Cotisation mensuelle</span>
-                    <span className={`font-bold ${studentDetailsModal.payment_info?.isExpired ? "text-[#e0521c]" : "text-emerald-600 dark:text-emerald-400"}`}>
+                    <span className="text-[11px] text-[#8a98ab] block font-medium">Cotisation mensuelle</span>
+                    <span className={`font-bold ${studentDetailsModal.payment_info?.isExpired ? "text-[#e0511b]" : "text-emerald-600 dark:text-emerald-400"}`}>
                       {studentDetailsModal.payment_info?.isExpired ? "Expiré (accès bloqué)" : "À jour (+ 1 mois)"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-slate-400 block font-medium">Échéance de paiement</span>
-                    <span className="font-semibold text-slate-800 dark:text-[#F5F7FA]">
+                    <span className="text-[11px] text-[#8a98ab] block font-medium">Échéance de paiement</span>
+                    <span className="font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
                       {studentDetailsModal.payment_info?.formattedExpirationDate || "--"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-slate-400 block font-medium">Date d'inscription</span>
-                    <span className="text-slate-700 dark:text-slate-300">
+                    <span className="text-[11px] text-[#8a98ab] block font-medium">Date d'inscription</span>
+                    <span className="text-[#5a6a80] dark:text-slate-300">
                       {new Date(studentDetailsModal.created_at).toLocaleDateString("fr-FR")}
                     </span>
                   </div>
                 </div>
 
                 {/* Validation du paiement mensuel par l'administrateur */}
-                <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2">
+                <div className="p-3.5 rounded-[14px] bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-emerald-900 dark:text-emerald-200">
                       Renouvellement mensuel
@@ -1375,43 +1381,43 @@ export default function AdminEtudiantsPage() {
                   <Button
                     variant="primary"
                     size="sm"
-                    className="w-full text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                    className="w-full min-h-[42px] text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
                     disabled={renewingId === studentDetailsModal.id}
                     onClick={() => handleRenewPayment(studentDetailsModal.id, studentDetailsModal.full_name)}
-                    leftIcon={<Check className="w-3.5 h-3.5" />}
+                    leftIcon={<Check className="w-3.5 h-3.5" strokeWidth={1.8} />}
                   >
                     {renewingId === studentDetailsModal.id
                       ? "Validation en cours..."
                       : studentDetailsModal.payment_info?.isExpired
-                      ? "Valider le paiement & débloquer (+1 mois)"
-                      : "Prolonger le paiement (+1 mois)"}
+                        ? "Valider le paiement & débloquer (+1 mois)"
+                        : "Prolonger le paiement (+1 mois)"}
                   </Button>
                 </div>
 
-                <div className="flex items-center gap-2 pt-2">
+                <div className="flex items-center gap-2 pt-1">
                   <Button
                     variant="primary"
                     size="sm"
-                    className="w-full text-xs bg-[#0f2744] text-white"
+                    className="w-full min-h-[42px] text-xs"
                     onClick={() => {
                       setStudentDetailsModal(null);
                       handleOpenCreateModal(studentDetailsModal);
                     }}
-                    leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+                    leftIcon={<Edit2 className="w-3.5 h-3.5" strokeWidth={1.8} />}
                   >
-                    Modifier la filière ou licence
+                    Modifier
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full text-xs text-red-600 border-red-200 dark:border-red-800 hover:bg-red-50"
+                    className="w-full min-h-[42px] text-xs text-red-600 border-red-200 dark:border-red-800 hover:bg-red-50"
                     onClick={() => {
                       const id = studentDetailsModal.id;
                       const em = studentDetailsModal.email;
                       setStudentDetailsModal(null);
                       handleDeleteStudent(id, em);
                     }}
-                    leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                    leftIcon={<Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />}
                   >
                     Retirer
                   </Button>
@@ -1425,24 +1431,24 @@ export default function AdminEtudiantsPage() {
         {/* MODAL : AJOUTER OU MODIFIER UN ÉTUDIANT                                   */}
         {/* ========================================================================= */}
         {createModalOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-2xl max-w-md w-full border border-slate-200 dark:border-[#263241] shadow-2xl p-6 space-y-5">
-              <div className="flex items-center justify-between border-b pb-3 border-slate-200 dark:border-[#263241]">
-                <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                  {editingStudent ? "Modifier l'Étudiant" : "Inscrire un Nouvel Étudiant"}
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-md w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241]">
+                <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">
+                  {editingStudent ? "Modifier l'étudiant" : "Inscrire un étudiant"}
                 </h3>
                 <button
                   onClick={() => setCreateModalOpen(false)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white"
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-white hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] cursor-pointer shrink-0"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <form onSubmit={handleSaveStudentSubmit} className="space-y-4 text-xs sm:text-sm">
+              <form onSubmit={handleSaveStudentSubmit} className="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-[#AAB4C0] mb-1">
-                    Nom Complet de l'Étudiant *
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#AAB4C0] mb-1.5">
+                    Nom complet <span className="text-[#e0511b]">*</span>
                   </label>
                   <Input
                     type="text"
@@ -1455,8 +1461,8 @@ export default function AdminEtudiantsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-[#AAB4C0] mb-1">
-                    Adresse Email *
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#AAB4C0] mb-1.5">
+                    Adresse email <span className="text-[#e0511b]">*</span>
                   </label>
                   <Input
                     type="email"
@@ -1469,8 +1475,8 @@ export default function AdminEtudiantsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-[#AAB4C0] mb-1">
-                    Numéro de Téléphone (WhatsApp)
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#AAB4C0] mb-1.5">
+                    Numéro de téléphone (WhatsApp)
                   </label>
                   <Input
                     type="text"
@@ -1483,105 +1489,99 @@ export default function AdminEtudiantsPage() {
 
                 {/* SÉLECTION NIVEAU */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-[#AAB4C0] mb-1">
-                    Niveau / Promotion *
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#AAB4C0] mb-1.5">
+                    Niveau / Promotion <span className="text-[#e0511b]">*</span>
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => setFormNiveau("NB")}
-                      className={`p-2 rounded-xl border text-xs font-bold transition-all ${
-                        formNiveau === "NB"
-                          ? "bg-emerald-600 text-white border-emerald-600"
-                          : "bg-slate-50 dark:bg-[#182330] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#263241]"
-                      }`}
+                      className={`min-h-[40px] px-2 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${formNiveau === "NB"
+                        ? "bg-emerald-600 text-white border-emerald-600"
+                        : "bg-[#f5f7fa] dark:bg-[#182330] text-[#0d1b2f] dark:text-slate-300 border-[#e6ebf2] dark:border-[#263241]"
+                        }`}
                     >
-                      NB (Bacheliers)
+                      NB
                     </button>
                     <button
                       type="button"
                       onClick={() => setFormNiveau("L1")}
-                      className={`p-2 rounded-xl border text-xs font-bold transition-all ${
-                        formNiveau === "L1"
-                          ? "bg-[#0f2744] text-white border-[#0f2744] dark:bg-[#e0521c] dark:border-[#e0521c]"
-                          : "bg-slate-50 dark:bg-[#182330] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#263241]"
-                      }`}
+                      className={`min-h-[40px] px-2 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${formNiveau === "L1"
+                        ? "bg-[#0e2643] text-white border-[#0e2643] dark:bg-[#e0511b] dark:border-[#e0511b]"
+                        : "bg-[#f5f7fa] dark:bg-[#182330] text-[#0d1b2f] dark:text-slate-300 border-[#e6ebf2] dark:border-[#263241]"
+                        }`}
                     >
-                      Licence 1 (L1)
+                      Licence 1
                     </button>
                     <button
                       type="button"
                       onClick={() => setFormNiveau("L2")}
-                      className={`p-2 rounded-xl border text-xs font-bold transition-all ${
-                        formNiveau === "L2"
-                          ? "bg-[#0f2744] text-white border-[#0f2744] dark:bg-[#e0521c] dark:border-[#e0521c]"
-                          : "bg-slate-50 dark:bg-[#182330] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#263241]"
-                      }`}
+                      className={`min-h-[40px] px-2 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${formNiveau === "L2"
+                        ? "bg-[#0e2643] text-white border-[#0e2643] dark:bg-[#e0511b] dark:border-[#e0511b]"
+                        : "bg-[#f5f7fa] dark:bg-[#182330] text-[#0d1b2f] dark:text-slate-300 border-[#e6ebf2] dark:border-[#263241]"
+                        }`}
                     >
-                      Licence 2 (L2)
+                      Licence 2
                     </button>
                   </div>
                 </div>
 
                 {/* SÉLECTION FILIÈRE */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-[#AAB4C0] mb-1">
-                    Filière Officielle *
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#AAB4C0] mb-1.5">
+                    Filière officielle <span className="text-[#e0511b]">*</span>
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => setFormFiliere("MPI")}
-                      className={`p-2 rounded-xl border text-xs font-bold transition-all ${
-                        formFiliere === "MPI"
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : "bg-slate-50 dark:bg-[#182330] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#263241]"
-                      }`}
+                      className={`min-h-[40px] px-2 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${formFiliere === "MPI"
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "bg-[#f5f7fa] dark:bg-[#182330] text-[#0d1b2f] dark:text-slate-300 border-[#e6ebf2] dark:border-[#263241]"
+                        }`}
                     >
                       MPI
                     </button>
                     <button
                       type="button"
                       onClick={() => setFormFiliere("SML")}
-                      className={`p-2 rounded-xl border text-xs font-bold transition-all ${
-                        formFiliere === "SML"
-                          ? "bg-emerald-600 text-white border-emerald-600"
-                          : "bg-slate-50 dark:bg-[#182330] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#263241]"
-                      }`}
+                      className={`min-h-[40px] px-2 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${formFiliere === "SML"
+                        ? "bg-emerald-600 text-white border-emerald-600"
+                        : "bg-[#f5f7fa] dark:bg-[#182330] text-[#0d1b2f] dark:text-slate-300 border-[#e6ebf2] dark:border-[#263241]"
+                        }`}
                     >
                       SML
                     </button>
                     <button
                       type="button"
                       onClick={() => setFormFiliere("MIASS")}
-                      className={`p-2 rounded-xl border text-xs font-bold transition-all ${
-                        formFiliere === "MIASS"
-                          ? "bg-purple-600 text-white border-purple-600"
-                          : "bg-slate-50 dark:bg-[#182330] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#263241]"
-                      }`}
+                      className={`min-h-[40px] px-2 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${formFiliere === "MIASS"
+                        ? "bg-purple-600 text-white border-purple-600"
+                        : "bg-[#f5f7fa] dark:bg-[#182330] text-[#0d1b2f] dark:text-slate-300 border-[#e6ebf2] dark:border-[#263241]"
+                        }`}
                     >
                       MIASS
                     </button>
                   </div>
                 </div>
 
-                <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-[#263241]">
+                <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-[#e6ebf2] dark:border-[#263241]">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => setCreateModalOpen(false)}
-                    className="text-xs"
+                    className="min-h-[42px] text-xs"
                   >
                     Annuler
                   </Button>
                   <Button
                     type="submit"
-                    variant="primary"
+                    variant="accent"
                     size="sm"
-                    className="text-xs bg-[#0f2744] dark:bg-[#e0521c] text-white"
+                    className="min-h-[42px] text-xs"
                   >
-                    {editingStudent ? "Enregistrer les modifications" : "Inscrire l'étudiant"}
+                    {editingStudent ? "Enregistrer" : "Inscrire"}
                   </Button>
                 </div>
               </form>
@@ -1593,38 +1593,38 @@ export default function AdminEtudiantsPage() {
         {/* MODAL DE CONFIRMATION DE SUPPRESSION                                     */}
         {/* ========================================================================= */}
         {deleteConfirmId && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-2xl max-w-sm w-full border border-slate-200 dark:border-[#263241] shadow-2xl p-6 space-y-4 text-center">
-              <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/40 text-red-600 mx-auto flex items-center justify-center">
-                <Trash2 className="w-6 h-6" />
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-sm w-full border border-[#e6ebf2] dark:border-[#263241] p-5 space-y-4 text-center">
+              <div className="w-11 h-11 rounded-full bg-red-50 dark:bg-red-950/40 text-red-600 mx-auto flex items-center justify-center">
+                <Trash2 className="w-5 h-5" strokeWidth={1.8} />
               </div>
               <div>
-                <h4 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
+                <h4 className="font-serif text-base font-bold text-[#0e2643] dark:text-white">
                   Confirmer le retrait
                 </h4>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-[#5a6a80] mt-1 leading-relaxed">
                   Êtes-vous sûr de vouloir retirer cet étudiant de la liste officielle ?
                 </p>
               </div>
-              <div className="flex items-center gap-2 justify-center pt-2">
+              <div className="flex items-center gap-2.5 justify-center pt-2">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setDeleteConfirmId(null)}
-                  className="text-xs"
+                  className="min-h-[40px] text-xs"
                 >
                   Annuler
                 </Button>
                 <Button
-                  variant="primary"
+                  variant="danger"
                   size="sm"
                   onClick={() => {
                     const target = students.find((s) => s.id === deleteConfirmId);
                     if (target) handleDeleteStudent(target.id, target.email);
                   }}
-                  className="text-xs bg-red-600 hover:bg-red-700 text-white"
+                  className="min-h-[40px] text-xs"
                 >
-                  Confirmer le retrait
+                  Confirmer
                 </Button>
               </div>
             </div>

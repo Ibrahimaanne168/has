@@ -314,7 +314,7 @@ export default function ProfesseurCoursPage() {
 
         {/* Barre de filtres — Page 27 */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => setFilterMode("all")}
@@ -365,14 +365,14 @@ export default function ProfesseurCoursPage() {
 
         {/* Grille des cours avec couleur distincte pour vos publications */}
         {displayedCourses.length === 0 ? (
-          <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] p-16 text-center shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)]">
-            <BookOpen className="w-12 h-12 text-slate-200 dark:text-[#687585] mx-auto mb-3" />
-            <p className="text-sm font-semibold text-slate-600 dark:text-[#AAB4C0]">
+          <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-dashed border-[#e6ebf2] dark:border-[#263241] p-12 text-center space-y-2">
+            <BookOpen className="w-10 h-10 text-[#8a98ab] dark:text-[#687585] mx-auto mb-2" strokeWidth={1.6} />
+            <p className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">
               {filterMode === "mine"
                 ? "Vous n'avez pas encore publié de cours dans ce filtre."
                 : "Aucun cours ne correspond aux critères sélectionnés."}
             </p>
-            <p className="text-xs text-slate-400 dark:text-[#687585] mt-1">
+            <p className="text-xs text-[#5a6a80] dark:text-[#687585] mt-1">
               Cliquez sur « Publier un nouveau cours » pour déposer un support PDF.
             </p>
           </div>
@@ -495,47 +495,45 @@ export default function ProfesseurCoursPage() {
 
         {/* Modal Création / Édition */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-xl max-w-2xl w-full p-6 shadow-xl border border-slate-200/90 dark:border-[#263241] max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between mb-5">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#e0521c] mb-1">
-                    {editingCourse ? "Édition du cours" : "Nouveau cours"}
-                  </p>
-                  <h3 className="font-serif text-xl font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                    {editingCourse ? "Modifier le cours" : "Publier un cours par Matière"}
-                  </h3>
-                </div>
-                <button onClick={() => setModalOpen(false)} className="p-1.5 text-slate-500 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#151D27] rounded-lg transition-colors">
-                  <X className="w-5 h-5" />
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] max-w-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
+                <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">
+                  {editingCourse ? "Modifier le cours" : "Publier un cours"}
+                </h3>
+                <button
+                  onClick={() => setModalOpen(false)}
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="p-5 overflow-y-auto space-y-4">
                 {/* Zone dépôt fichier PDF */}
-                <div className="p-5 rounded-lg border-2 border-dashed border-slate-300 dark:border-[#263241] bg-[#F8FAFC] dark:bg-[#151D27]/60 flex flex-col items-center gap-2 text-center">
-                  <Upload className="w-8 h-8 text-[#0f2744] dark:text-[#e0521c]" />
-                  <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-[#F5F7FA]">
-                    Déposer le document du cours (Format PDF uniquement)
+                <div className="p-5 rounded-[16px] border border-dashed border-[#cfd8e3] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#151D27] flex flex-col items-center gap-2 text-center">
+                  <Upload className="w-7 h-7 text-[#0e2643] dark:text-[#e0511b]" strokeWidth={1.7} />
+                  <p className="text-xs sm:text-sm font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    Déposer le document du cours (PDF uniquement)
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0]">
-                    Le document est sauvegardé sur le serveur et rendu accessible à tous vos étudiants sur n'importe quel appareil.
+                  <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">
+                    Le document est sauvegardé sur le serveur et rendu accessible à vos étudiants.
                   </p>
 
                   {isUploading ? (
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 text-xs font-semibold text-blue-800 dark:text-blue-300 mt-1 animate-pulse">
-                      <Upload className="w-4 h-4 animate-spin" />
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-[10px] bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 text-xs font-semibold text-blue-800 dark:text-blue-300 mt-1 animate-pulse">
+                      <Upload className="w-4 h-4 animate-spin" strokeWidth={1.8} />
                       <span>Téléversement du fichier en cours...</span>
                     </div>
                   ) : formPdfName ? (
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1">
-                      <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <div className="flex items-center gap-2 px-3.5 py-2 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1">
+                      <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
                       <span className="truncate max-w-xs">{formPdfName}</span>
                     </div>
                   ) : (
                     <label htmlFor="course-pdf-upload" className="cursor-pointer">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0f2744] dark:bg-[#1a385c] text-white text-xs font-semibold hover:bg-[#0f2744]/90 dark:hover:bg-[#234b7a] transition-colors mt-1">
-                        <FileText className="w-3.5 h-3.5" />
+                      <span className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-[12px] bg-[#0e2643] dark:bg-[#e0511b] text-white text-xs font-semibold hover:bg-[#17365d] dark:hover:bg-[#c84418] transition-colors mt-1">
+                        <FileText className="w-3.5 h-3.5" strokeWidth={1.8} />
                         Choisir le fichier PDF
                       </span>
                       <input
@@ -599,14 +597,14 @@ export default function ProfesseurCoursPage() {
 
                 {/* Sélection directe de la matière sans avoir à choisir de classe */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#F5F7FA]">
-                    Matière enseignée <span className="text-[#e0521c]">*</span>
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    Matière enseignée <span className="text-[#e0511b]">*</span>
                   </label>
                   <select
                     required
                     value={formMatiereId}
                     onChange={(e) => setFormMatiereId(e.target.value)}
-                    className="w-full text-xs sm:text-sm border border-slate-200/90 dark:border-[#263241] rounded-lg px-3 py-2.5 bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+                    className="w-full min-h-[44px] text-xs sm:text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
                   >
                     {profMatieres.length > 0 && profMatieres.length < matieres.length ? (
                       <>
@@ -638,9 +636,9 @@ export default function ProfesseurCoursPage() {
 
                   {/* Affichage automatique des classes concernées par cette matière */}
                   {currentSelectedMatiere && (
-                    <div className="p-3 bg-slate-50 dark:bg-[#151D27] border border-slate-200/80 dark:border-[#263241] rounded-lg flex items-center justify-between flex-wrap gap-2">
-                      <span className="text-xs text-slate-600 dark:text-[#AAB4C0] font-medium">
-                        Classes cibles automatiques (visibilité immédiate) :
+                    <div className="p-3 bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] flex items-center justify-between flex-wrap gap-2">
+                      <span className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] font-medium">
+                        Classes cibles automatiques :
                       </span>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {(currentSelectedMatiere.classes || []).length > 0 ? (
@@ -660,22 +658,22 @@ export default function ProfesseurCoursPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#F5F7FA]">Description académique (optionnelle)</label>
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Description académique (optionnelle)</label>
                   <textarea
                     rows={3}
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
                     placeholder="Objectifs pédagogiques, prérequis et consignes de travail..."
-                    className="block w-full rounded-lg border border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#151D27] p-3 text-xs sm:text-sm text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585] focus:border-[#0f2744] dark:focus:border-[#e0521c] focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c] transition-colors"
+                    className="block w-full rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] p-3 text-xs sm:text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80] dark:placeholder-[#687585] focus:border-[#6093cb] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 transition-colors"
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#263241]">
-                  <Button type="button" variant="ghost" size="sm" className="rounded-lg text-xs" onClick={() => setModalOpen(false)}>
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
+                  <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={() => setModalOpen(false)}>
                     Annuler
                   </Button>
-                  <Button type="submit" variant="accent" size="sm" className="rounded-lg text-xs" leftIcon={<Save className="w-3.5 h-3.5" />}>
-                    {editingCourse ? "Enregistrer les modifications" : "Publier pour les classes concernées"}
+                  <Button type="submit" variant="accent" size="sm" className="min-h-[42px]" leftIcon={<Save className="w-3.5 h-3.5" strokeWidth={1.8} />}>
+                    {editingCourse ? "Enregistrer" : "Publier"}
                   </Button>
                 </div>
               </form>
@@ -685,22 +683,22 @@ export default function ProfesseurCoursPage() {
 
         {/* Modal confirmation suppression */}
         {deleteConfirm && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-xl max-w-sm w-full p-6 shadow-xl border border-slate-200/90 dark:border-[#263241] space-y-4">
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] max-w-sm w-full p-5 space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-lg bg-red-50 dark:bg-rose-950/40 border border-red-200/80 dark:border-rose-800/40 flex items-center justify-center shrink-0">
-                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-rose-400" />
+                <div className="w-10 h-10 rounded-[12px] bg-red-50 dark:bg-rose-950/40 border border-red-200/80 dark:border-rose-800/40 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-rose-400" strokeWidth={1.8} />
                 </div>
                 <div>
-                  <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA]">Confirmer la suppression</h3>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-1 leading-relaxed">
+                  <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">Confirmer la suppression</h3>
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] mt-1 leading-relaxed">
                     Ce cours sera définitivement retiré du portail académique et ne sera plus accessible aux étudiants concernés.
                   </p>
                 </div>
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#263241]">
-                <Button variant="ghost" size="sm" className="rounded-lg text-xs" onClick={() => setDeleteConfirm(null)}>Annuler</Button>
-                <Button variant="danger" size="sm" className="rounded-lg text-xs" onClick={() => handleDelete(deleteConfirm)}>Supprimer définitivement</Button>
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
+                <Button variant="outline" size="sm" className="min-h-[40px]" onClick={() => setDeleteConfirm(null)}>Annuler</Button>
+                <Button variant="danger" size="sm" className="min-h-[40px]" onClick={() => handleDelete(deleteConfirm)}>Supprimer</Button>
               </div>
             </div>
           </div>

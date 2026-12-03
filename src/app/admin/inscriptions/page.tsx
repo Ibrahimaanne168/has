@@ -174,11 +174,10 @@ export default function AdminInscriptionsPage() {
         {/* Bannière de notification flash */}
         {notification && (
           <div
-            className={`p-4 rounded-[16px] border flex items-start justify-between gap-3 ${
-              notification.type === "success"
-                ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200"
-                : "bg-red-50 dark:bg-rose-950/30 border-red-200 dark:border-rose-800 text-red-900 dark:text-rose-200"
-            }`}
+            className={`p-4 rounded-[16px] border flex items-start justify-between gap-3 ${notification.type === "success"
+              ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200"
+              : "bg-red-50 dark:bg-rose-950/30 border-red-200 dark:border-rose-800 text-red-900 dark:text-rose-200"
+              }`}
           >
             <div className="flex items-start gap-2.5">
               {notification.type === "success" ? (
@@ -201,11 +200,10 @@ export default function AdminInscriptionsPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div
             onClick={() => setStatusFilter("pending")}
-            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${
-              statusFilter === "pending"
-                ? "bg-amber-50/45 dark:bg-amber-950/25 border-[1.5px] border-amber-300 dark:border-amber-600"
-                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-amber-300"
-            }`}
+            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${statusFilter === "pending"
+              ? "bg-amber-50/45 dark:bg-amber-950/25 border-[1.5px] border-amber-300 dark:border-amber-600"
+              : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-amber-300"
+              }`}
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-semibold text-[#b45309] dark:text-amber-400">
@@ -221,11 +219,10 @@ export default function AdminInscriptionsPage() {
 
           <div
             onClick={() => setStatusFilter("expired")}
-            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${
-              statusFilter === "expired"
-                ? "bg-orange-50/45 dark:bg-orange-950/25 border-[1.5px] border-orange-300 dark:border-orange-600"
-                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-orange-300"
-            }`}
+            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${statusFilter === "expired"
+              ? "bg-orange-50/45 dark:bg-orange-950/25 border-[1.5px] border-orange-300 dark:border-orange-600"
+              : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-orange-300"
+              }`}
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-semibold text-[#c2410c] dark:text-orange-400">
@@ -241,11 +238,10 @@ export default function AdminInscriptionsPage() {
 
           <div
             onClick={() => setStatusFilter("valide")}
-            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${
-              statusFilter === "valide"
-                ? "bg-emerald-50/45 dark:bg-emerald-950/25 border-[1.5px] border-emerald-400 dark:border-emerald-600"
-                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-emerald-300"
-            }`}
+            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${statusFilter === "valide"
+              ? "bg-emerald-50/45 dark:bg-emerald-950/25 border-[1.5px] border-emerald-400 dark:border-emerald-600"
+              : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-emerald-300"
+              }`}
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-semibold text-[#0d8a53] dark:text-emerald-400">
@@ -261,11 +257,10 @@ export default function AdminInscriptionsPage() {
 
           <div
             onClick={() => setStatusFilter("refuse")}
-            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${
-              statusFilter === "refuse"
-                ? "bg-rose-50/45 dark:bg-rose-950/25 border-[1.5px] border-rose-300 dark:border-rose-700"
-                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-rose-300"
-            }`}
+            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${statusFilter === "refuse"
+              ? "bg-rose-50/45 dark:bg-rose-950/25 border-[1.5px] border-rose-300 dark:border-rose-700"
+              : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-rose-300"
+              }`}
           >
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-semibold text-rose-700 dark:text-rose-400">
@@ -280,85 +275,82 @@ export default function AdminInscriptionsPage() {
           </div>
         </div>
 
-        {/* Filtres pills + recherche + bouton actualiser — Page 24 */}
+        {/* Filtres pills + recherche + bouton actualiser */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => setStatusFilter("pending")}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                statusFilter === "pending"
-                  ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
-                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
-              }`}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${statusFilter === "pending"
+                ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
+                }`}
             >
               En attente ({counts.pending})
             </button>
             <button
               type="button"
               onClick={() => setStatusFilter("expired")}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                statusFilter === "expired"
-                  ? "bg-[#e0511b] text-white"
-                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#c2410c] dark:text-orange-300"
-              }`}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${statusFilter === "expired"
+                ? "bg-[#e0511b] text-white"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#c2410c] dark:text-orange-300"
+                }`}
             >
               Paiement expiré ({counts.expired})
             </button>
             <button
               type="button"
               onClick={() => setStatusFilter("valide")}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                statusFilter === "valide"
-                  ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
-                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
-              }`}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${statusFilter === "valide"
+                ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
+                }`}
             >
               Validés ({counts.validated})
             </button>
             <button
               type="button"
               onClick={() => setStatusFilter("refuse")}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                statusFilter === "refuse"
-                  ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
-                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
-              }`}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${statusFilter === "refuse"
+                ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
+                }`}
             >
               Refusés ({counts.rejected})
             </button>
             <button
               type="button"
               onClick={() => setStatusFilter("all")}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                statusFilter === "all"
-                  ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
-                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
-              }`}
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${statusFilter === "all"
+                ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
+                }`}
             >
               Tous ({counts.total})
             </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#5a6a80] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
+              <input
+                type="text"
+                placeholder="Rechercher par nom, email, tél..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full min-h-[46px] pl-11 pr-4 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] rounded-[14px] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+              />
+            </div>
             <button
               type="button"
               onClick={loadCandidates}
               disabled={isLoading}
               title="Actualiser"
-              className="ml-auto min-h-[38px] px-3.5 py-1.5 rounded-full bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="min-w-[46px] min-h-[46px] px-3 sm:px-4 rounded-[14px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} strokeWidth={1.8} />
+              <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} strokeWidth={1.8} />
               <span className="hidden sm:inline">Actualiser</span>
             </button>
-          </div>
-
-          <div className="relative w-full">
-            <Search className="w-4 h-4 text-[#5a6a80] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
-            <input
-              type="text"
-              placeholder="Rechercher par nom, email, tél..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full min-h-[46px] pl-11 pr-4 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] rounded-[14px] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
-            />
           </div>
         </div>
 
@@ -380,10 +372,10 @@ export default function AdminInscriptionsPage() {
                 {statusFilter === "pending"
                   ? "Toutes les demandes en attente ont été traitées"
                   : statusFilter === "valide"
-                  ? "Aucun dossier validé pour l'instant"
-                  : statusFilter === "refuse"
-                  ? "Aucun dossier refusé pour l'instant"
-                  : "Aucun dossier ne correspond à votre recherche"}
+                    ? "Aucun dossier validé pour l'instant"
+                    : statusFilter === "refuse"
+                      ? "Aucun dossier refusé pour l'instant"
+                      : "Aucun dossier ne correspond à votre recherche"}
               </h3>
               <p className="text-xs text-slate-500 dark:text-[#AAB4C0] max-w-lg mx-auto">
                 {statusFilter === "pending"
@@ -470,6 +462,12 @@ export default function AdminInscriptionsPage() {
                               Refusé
                             </span>
                           )}
+
+                          {c.user_metadata?.niveau && (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#AAB4C0]">
+                              {c.user_metadata.niveau}{c.user_metadata.filiere ? ` · ${c.user_metadata.filiere}` : ""}
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -478,18 +476,14 @@ export default function AdminInscriptionsPage() {
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
                           {c.matricule && <span className="font-mono">{c.matricule}</span>}
                           {c.matricule && <span>·</span>}
-                          {c.user_metadata?.niveau && (
-                            <span className="font-semibold text-[#0e2643] dark:text-cyan-300">
-                              {c.user_metadata.niveau}{c.user_metadata.filiere ? ` · ${c.user_metadata.filiere}` : ""}
-                            </span>
-                          )}
                           {c.telephone && (
                             <>
+                              <a href={`tel:${c.telephone}`} className="hover:underline text-[#0e2643] dark:text-cyan-300 font-medium">
+                                {c.telephone}
+                              </a>
                               <span>·</span>
-                              <span>{c.telephone}</span>
                             </>
                           )}
-                          <span>·</span>
                           <span>
                             {new Date(c.created_at).toLocaleDateString("fr-FR", {
                               day: "2-digit",

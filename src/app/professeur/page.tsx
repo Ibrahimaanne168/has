@@ -4,21 +4,18 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   BookOpen,
-  FileText,
   MessageSquare,
   ArrowRight,
-  Download,
   ExternalLink,
-  PlusCircle,
   Calendar,
   Users,
-  Sparkles,
   CheckCircle2,
-  BarChart3,
   Video,
   Clock,
   Edit2,
   Copy,
+  User,
+  GraduationCap,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/Button";
@@ -131,6 +128,40 @@ export default function ProfesseurDashboard() {
   // Effectif réel des étudiants inscrits dans les classes de cet enseignant (aucune fausse donnée)
   const realStudents = getStudentsForProfesseur(prof);
   const realStudentsCount = realStudents.length;
+  const meetActiveCount = mySeances.filter((s) => Boolean(s.meet_url)).length;
+
+  const stats = [
+    {
+      label: "Cours publiés",
+      value: myCourses.length.toString(),
+      sub: myCourses.length > 0 ? `${myCourses.length} actif(s)` : "Aucun publié",
+    },
+    {
+      label: "Classes encadrées",
+      value: classesCount.toString(),
+      sub: classesCount > 0 ? classesEncadrees.slice(0, 2).join(", ") : "Aucune classe",
+    },
+    {
+      label: "Séances EDT",
+      value: mySeances.length.toString(),
+      sub: mySeances.length > 0 ? "Programmées" : "En attente",
+    },
+    {
+      label: "Liens Meet",
+      value: meetActiveCount.toString(),
+      sub: mySeances.length > 0 ? `${meetActiveCount}/${mySeances.length} prêts` : "Aucun requis",
+    },
+    {
+      label: "Messages reçus",
+      value: receivedMessages.length.toString(),
+      sub: unreadMessagesCount > 0 ? `${unreadMessagesCount} non lu(s)` : "Tous lus",
+    },
+    {
+      label: "Étudiants",
+      value: realStudentsCount.toString(),
+      sub: realStudentsCount === 0 ? "Aucun inscrit" : `${realStudentsCount} inscrit(s)`,
+    },
+  ];
 
   return (
     <DashboardLayout
@@ -139,36 +170,15 @@ export default function ProfesseurDashboard() {
       userEmail={prof.email}
       matriculeOrTitle={prof.matricule && prof.matricule !== "PROF-HAS" ? prof.matricule : "PRF001"}
       pageTitle={`Bienvenue, ${prof.full_name}`}
-      pageSubtitle={`${prof.specialite || "Enseignant HAS"} · Supports de cours, plannings et échanges.`}
+      pageSubtitle={`${prof.specialite || "Enseignant HAS"} · Cours, séances et échanges.`}
     >
       <div className="space-y-6">
         {/* Bannière de certification de l'adresse email officielle */}
         <ProfEmailVerificationBanner />
 
-        {/* Statistiques réelles et dynamiques — Style épuré Page 22 */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          {[
-            {
-              label: "Cours publiés",
-              value: myCourses.length.toString(),
-              sub: myCourses.length > 0 ? "Actifs au catalogue" : "Aucun cours",
-            },
-            {
-              label: "Classes encadrées",
-              value: classesCount.toString(),
-              sub: classesCount > 0 ? classesEncadrees.slice(0, 2).join(", ") : "0 classe",
-            },
-            {
-              label: "Messages reçus",
-              value: receivedMessages.length.toString(),
-              sub: unreadMessagesCount > 0 ? `${unreadMessagesCount} non lu(s)` : "Tous lus",
-            },
-            {
-              label: "Étudiants encadrés",
-              value: realStudentsCount.toString(),
-              sub: realStudentsCount === 0 ? "Aucun étudiant inscrit" : `${realStudentsCount} inscrit(s)`,
-            },
-          ].map((stat) => (
+        {/* Grille des statistiques — Style unifié Page 22 (sans icônes dans les tuiles KPI) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          {stats.map((stat) => (
             <div key={stat.label} className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 sm:p-5 transition-colors">
               <div className="font-serif text-[28px] sm:text-[30px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none">{stat.value}</div>
               <div className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mt-2">{stat.label}</div>
@@ -177,20 +187,24 @@ export default function ProfesseurDashboard() {
           ))}
         </div>
 
-        {/* Actions rapides — Tuiles blanches sans conteneur englobant */}
+        {/* Actions rapides Enseignant — Grille directe 3x2 / 6 colonnes */}
         <div className="space-y-3">
           <h2 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Actions rapides</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
             {[
-              { label: "Déposer un cours", href: "/professeur/cours", icon: <PlusCircle className="w-[18px] h-[18px] text-[#e0511b]" strokeWidth={1.8} /> },
-              { label: "Emploi du temps", href: "/professeur/edt", icon: <Calendar className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
-              { label: unreadMessagesCount > 0 ? `Messages (${unreadMessagesCount})` : "Messagerie", href: "/professeur/messages", icon: <MessageSquare className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
-              { label: "Salons de chat", href: "/professeur/chat", icon: <Users className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: "Mes cours", href: "/professeur/cours", icon: <BookOpen className="w-[18px] h-[18px] text-[#e0511b] dark:text-[#f69562]" strokeWidth={1.8} /> },
+              { label: "Étudiants", href: "/professeur/etudiants", icon: <GraduationCap className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: "Emplois du temps", href: "/professeur/edt", icon: <Calendar className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: unreadMessagesCount > 0 ? `Messages (${unreadMessagesCount})` : "Messages", href: "/professeur/messages", icon: <MessageSquare className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: "Salons chat", href: "/professeur/chat", icon: <Users className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: "Mon profil", href: "/professeur/profil", icon: <User className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
             ].map((action) => (
               <Link key={action.href} href={action.href}>
-                <div className="min-h-[82px] bg-white dark:bg-[#111821] p-3.5 rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 hover:bg-[#eef2f7]/50 dark:hover:bg-[#151D27] transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer">
-                  {action.icon}
-                  <span className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] leading-tight">{action.label}</span>
+                <div className="min-h-[82px] bg-white dark:bg-[#111821] p-3 rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 hover:bg-[#eef2f7]/50 dark:hover:bg-[#151D27] transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer group">
+                  <span className="shrink-0 group-hover:scale-105 transition-transform">
+                    {action.icon}
+                  </span>
+                  <span className="text-[12px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] leading-tight">{action.label}</span>
                 </div>
               </Link>
             ))}
@@ -260,7 +274,7 @@ export default function ProfesseurDashboard() {
         </div>
 
         {/* ── MES SÉANCES DE L'EMPLOI DU TEMPS & LIENS GOOGLE MEET ── */}
-        <div className="space-y-4 pt-4 border-t border-slate-200/80 dark:border-[#263241]">
+        <div id="seances-meet" className="space-y-4 pt-4 border-t border-[#e6ebf2] dark:border-[#263241]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">

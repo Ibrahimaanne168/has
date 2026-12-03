@@ -71,6 +71,54 @@ export async function POST(request: NextRequest) {
 
     const supabaseAdmin = createAdminClient();
 
+    // === ACTION: RÉSILIATION / RÉVOCATION D'ACCÈS ===
+    if (action === "revoke") {
+      const targetEmail = email ? email.toLowerCase().trim() : null;
+      const targetId = userId ? String(userId).trim() : null;
+      const targetUsername = username ? String(username).toLowerCase().trim() : null;
+
+      try {
+        const { data: listData } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
+        const found = listData?.users?.find((u) => {
+          const uEmail = (u.email || "").toLowerCase().trim();
+          const uMeta = u.user_metadata || {};
+          const uUsername = (uMeta.username || "").toLowerCase().trim();
+          return (
+            (targetEmail && uEmail === targetEmail) ||
+            (targetId && u.id === targetId) ||
+            (targetUsername && (uUsername === targetUsername || uEmail.split("@")[0] === targetUsername))
+          );
+        });
+
+        if (found) {
+          await supabaseAdmin.auth.admin.updateUserById(found.id, {
+            ban_duration: "876000h",
+            user_metadata: {
+              ...found.user_metadata,
+              is_active: false,
+              statut_inscription: "refuse",
+            },
+          });
+        }
+      } catch (authErr) {
+        console.warn("[AUTH-REVOKE-WARN]", authErr);
+      }
+
+      if (targetEmail) {
+        try {
+          await supabaseAdmin
+            .from("profiles")
+            .update({ is_active: false, statut_inscription: "refuse" })
+            .ilike("email", targetEmail);
+        } catch {}
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: "Compte résilié et accès suspendu.",
+      });
+    }
+
     // === ACTION: SUPPRESSION DÉFINITIVE ===
     if (action === "delete") {
       const targetEmail = email ? email.toLowerCase().trim() : null;
@@ -184,6 +232,7 @@ export async function POST(request: NextRequest) {
       if (existingAuth) {
         authUserId = existingAuth.id;
         const updatePayload: Record<string, any> = {
+          ban_duration: "none",
           user_metadata: { ...existingAuth.user_metadata, ...metadataToSave },
           email: cleanEmail,
         };

@@ -131,6 +131,7 @@ export function DashboardLayout({
 
   const professeurNav: NavItem[] = [
     { label: "Tableau de bord", href: "/professeur", icon: <LayoutDashboard className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Liste des Étudiants", href: "/professeur/etudiants", icon: <GraduationCap className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Gestion des Cours", href: "/professeur/cours", icon: <FolderPlus className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Emplois du temps", href: "/professeur/edt", icon: <Calendar className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Messagerie Étudiants", href: "/professeur/messages", icon: <MessageSquare className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
@@ -314,11 +315,10 @@ export function DashboardLayout({
               key={item.href}
               href={item.href}
               onClick={isMobile ? () => setMobileSidebarOpen(false) : undefined}
-              className={`min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-[12px] text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
-                isActive
-                  ? "bg-[#0e2643] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
-                  : "text-[#42526a] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
-              }`}
+              className={`min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-[12px] text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${isActive
+                ? "bg-[#0e2643] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
+                : "text-[#42526a] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
+                }`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span className={isActive ? "text-white shrink-0" : "text-[#6b7b92] dark:text-[#687585] shrink-0"}>
@@ -328,13 +328,12 @@ export function DashboardLayout({
               </div>
               {item.badge && (
                 <span
-                  className={`shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
-                    isActive
-                      ? "bg-white/20 text-white"
-                      : item.badge === "En direct"
-                        ? "bg-emerald-100/80 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                        : "bg-[#eef2f7] text-[#42526a] dark:bg-[#151D27] dark:text-[#AAB4C0]"
-                  }`}
+                  className={`shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${isActive
+                    ? "bg-white/20 text-white"
+                    : item.badge === "En direct"
+                      ? "bg-emerald-100/80 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                      : "bg-[#eef2f7] text-[#42526a] dark:bg-[#151D27] dark:text-[#AAB4C0]"
+                    }`}
                 >
                   {item.badge}
                 </span>
@@ -503,7 +502,7 @@ export function DashboardLayout({
               if (e.target === e.currentTarget) setMobileSidebarOpen(false);
             }}
           >
-            <div className="w-[300px] max-w-[85vw] bg-white dark:bg-[#111821] h-full overflow-y-auto p-4 shadow-2xl border-r border-[#e6ebf2] dark:border-[#263241]">
+            <div className="w-[300px] max-w-[85vw] bg-white dark:bg-[#111821] h-full overflow-y-auto p-4 border-r border-[#e6ebf2] dark:border-[#263241]">
               <div className="flex items-center justify-between pb-3.5 border-b border-[#e6ebf2] dark:border-[#263241] mb-3.5">
                 <span className="font-serif text-[19px] font-bold text-[#0e2643] dark:text-[#F5F7FA]">Menu</span>
                 <button

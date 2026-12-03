@@ -895,7 +895,7 @@ export default function AdminEDTPage() {
 
         {/* ── SÉLECTION DES PROMOTIONS (NB vs L1 vs L2) et FILTRES ─────────── */}
         <div className="space-y-2.5">
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {[
               { id: "NB" as const, label: "Nouveaux Bacheliers", count: countNB },
               { id: "L1" as const, label: "Licence 1", count: countL1 },
@@ -927,7 +927,7 @@ export default function AdminEDTPage() {
             })}
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {[
               { id: "ALL", label: "Toutes" },
               { id: "MIASS", label: "MIASS" },
@@ -1563,31 +1563,31 @@ export default function AdminEDTPage() {
 
         {/* ── MODAL D'AJOUT DE LIGNE D'HORAIRES ──────────────────────── */}
         {addLineModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-            <div className="bg-white dark:bg-[#111821] border border-slate-200/90 dark:border-[#263241] rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
-              <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-[#263241]">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#081729]/60 backdrop-blur-[2px]">
+            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241]">
                 <div>
-                  <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">
+                  <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">
                     Ajouter une ligne d&apos;horaires
                   </h3>
-                  <p className="text-xs text-slate-400 dark:text-[#AAB4C0] mt-0.5">
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5">
                     Grille {activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setAddLineModalOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#151D27] text-slate-500 cursor-pointer"
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] cursor-pointer shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <form onSubmit={handleAddLine} className="p-6 space-y-4">
+              <form onSubmit={handleAddLine} className="p-5 overflow-y-auto space-y-4">
                 {/* Raccourcis rapides */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA] mb-1.5">
-                    Créneaux fréquents :
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5">
+                    Créneaux fréquents
                   </label>
                   <div className="grid grid-cols-2 gap-1.5">
                     {PRESET_HORAIRES.map((p) => (
@@ -1598,10 +1598,10 @@ export default function AdminEDTPage() {
                           setNewLineDebut(p.debut);
                           setNewLineFin(p.fin);
                         }}
-                        className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition-all text-left cursor-pointer ${
+                        className={`min-h-[38px] py-1.5 px-2.5 rounded-[10px] text-xs font-semibold border transition-colors text-left cursor-pointer ${
                           newLineDebut === p.debut && newLineFin === p.fin
-                            ? "bg-[#0f2744] text-white dark:bg-[#e0521c] border-transparent"
-                            : "bg-slate-50 dark:bg-[#151D27] text-slate-700 dark:text-[#AAB4C0] border-slate-200 dark:border-[#263241] hover:bg-slate-100"
+                            ? "bg-[#0e2643] text-white dark:bg-[#e0511b] border-transparent"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:bg-[#eef2f7]"
                         }`}
                       >
                         {p.label}
@@ -1611,43 +1611,43 @@ export default function AdminEDTPage() {
                 </div>
 
                 {/* Saisie personnalisée */}
-                <div className="grid grid-cols-2 gap-3 pt-2">
+                <div className="grid grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA] mb-1">
-                      Heure de début * :
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5">
+                      Heure de début <span className="text-[#e0511b]">*</span>
                     </label>
                     <input
                       type="time"
                       required
                       value={newLineDebut}
                       onChange={(e) => setNewLineDebut(e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-xs font-bold"
+                      className="w-full min-h-[44px] px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA] mb-1">
-                      Heure de fin * :
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5">
+                      Heure de fin <span className="text-[#e0511b]">*</span>
                     </label>
                     <input
                       type="time"
                       required
                       value={newLineFin}
                       onChange={(e) => setNewLineFin(e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-xs font-bold"
+                      className="w-full min-h-[44px] px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                     />
                   </div>
                 </div>
 
-                <div className="p-3 bg-blue-50/70 dark:bg-blue-950/30 rounded-xl border border-blue-200/60 dark:border-blue-900/40 text-xs text-blue-900 dark:text-blue-200 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-blue-600 shrink-0" />
+                <div className="p-3 bg-[#f5f7fa] dark:bg-[#151D27] rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] text-xs text-[#0e2643] dark:text-blue-200 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#0e2643] dark:text-[#6093cb] shrink-0" strokeWidth={1.8} />
                   <span>Cette tranche apparaîtra immédiatement du Lundi au Dimanche sur la grille.</span>
                 </div>
 
-                <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-[#263241]">
-                  <Button type="button" variant="outline" size="sm" onClick={() => setAddLineModalOpen(false)}>
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
+                  <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={() => setAddLineModalOpen(false)}>
                     Annuler
                   </Button>
-                  <Button type="submit" variant="accent" size="sm" leftIcon={<Plus className="w-3.5 h-3.5" />}>
+                  <Button type="submit" variant="accent" size="sm" className="min-h-[42px]" leftIcon={<Plus className="w-3.5 h-3.5" strokeWidth={1.8} />}>
                     Ajouter cette ligne
                   </Button>
                 </div>
@@ -1658,41 +1658,41 @@ export default function AdminEDTPage() {
 
         {/* ── MODAL D'AJOUT / MODIFICATION DE COURS (PROMO VERROUILLÉE) ──── */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-            <div className="bg-white dark:bg-[#111821] border border-slate-200/90 dark:border-[#263241] rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-[#263241]">
-                <div>
-                  <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#081729]/60 backdrop-blur-[2px]">
+            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241]">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">
                     {editingSeance ? "Modifier le cours" : "Ajouter un cours"}
                   </h3>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-[#0f2744] dark:bg-[#e0521c] text-white">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0e2643] dark:bg-[#e0511b] text-white">
                       {activeNiveau === "NB" ? "Nouveaux Bacheliers (NB)" : `Licence ${activeNiveau === "L2" ? "2 (L2)" : "1 (L1)"}`}
                     </span>
-                    <span className="text-xs text-slate-400">
-                      Promotion automatiquement définie
+                    <span className="text-xs text-[#5a6a80]">
+                      Promotion définie
                     </span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#151D27] text-slate-500 cursor-pointer"
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] cursor-pointer shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <form onSubmit={handleSaveModal} className="p-6 space-y-4">
+              <form onSubmit={handleSaveModal} className="p-5 overflow-y-auto space-y-4">
 
                 {/* 1. Matière avec sélection intelligente */}
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
-                      Matière au programme ({activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`}) * :
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Matière au programme ({activeNiveau}) <span className="text-[#e0511b]">*</span>
                     </label>
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
-                      ⚡ Règle auto : filières & prof pré-remplis
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                      Filières &amp; prof pré-remplis
                     </span>
                   </div>
 
@@ -1704,7 +1704,7 @@ export default function AdminEDTPage() {
                         handleSelectMatiere(e.target.value);
                       }
                     }}
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-xs font-bold mb-2 cursor-pointer"
+                    className="w-full min-h-[44px] px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs font-semibold mb-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                   >
                     <option value="">-- Choisir une matière au programme ({activeNiveau}) --</option>
                     {matieresForCurrentLevel.map((mName) => (
@@ -1721,20 +1721,20 @@ export default function AdminEDTPage() {
                     placeholder="Ou saisissez un nom de matière..."
                     value={formMatiere}
                     onChange={(e) => handleSelectMatiere(e.target.value)}
-                    className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-[#263241] bg-slate-50 dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-xs font-medium"
+                    className="w-full min-h-[42px] px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                   />
 
                   {/* Suggestions rapides sous forme de pilules cliquables */}
-                  <div className="flex flex-wrap gap-1 mt-2">
+                  <div className="flex flex-wrap gap-1.5 mt-2">
                     {matieresForCurrentLevel.slice(0, 5).map((mName) => (
                       <button
                         key={mName}
                         type="button"
                         onClick={() => handleSelectMatiere(mName)}
-                        className={`text-[10px] px-2 py-0.5 rounded-md font-semibold transition-all cursor-pointer ${
+                        className={`text-[11px] px-2.5 py-1 rounded-full font-semibold transition-colors cursor-pointer ${
                           formMatiere === mName
-                            ? "bg-[#0f2744] dark:bg-[#e0521c] text-white"
-                            : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
+                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#eef2f7]"
                         }`}
                       >
                         {mName}
@@ -1745,12 +1745,12 @@ export default function AdminEDTPage() {
 
                 {/* 2. Enseignant avec déduction automatique & modification libre */}
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
-                      Nom de l&apos;Enseignant * :
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Nom de l&apos;enseignant <span className="text-[#e0511b]">*</span>
                     </label>
-                    <span className="text-[10px] text-slate-400">
-                      Modifiable selon vos désirs
+                    <span className="text-[10px] text-[#8a98ab]">
+                      Modifiable
                     </span>
                   </div>
                   <input
@@ -1759,19 +1759,19 @@ export default function AdminEDTPage() {
                     placeholder="Ex: Mister Halil"
                     value={formEnseignant}
                     onChange={(e) => setFormEnseignant(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-xs font-bold"
+                    className="w-full min-h-[44px] px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                   />
                   {/* Boutons pour changer le prof en 1 clic */}
-                  <div className="flex flex-wrap gap-1 mt-1.5">
+                  <div className="flex flex-wrap gap-1.5 mt-1.5">
                     {enseignantsList.map((name) => (
                       <button
                         key={name}
                         type="button"
                         onClick={() => setFormEnseignant(name)}
-                        className={`text-[10px] px-2 py-0.5 rounded transition-all cursor-pointer ${
+                        className={`text-[10px] px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                           formEnseignant === name
-                            ? "bg-[#e0521c] text-white font-bold"
-                            : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
+                            ? "bg-[#e0511b] text-white font-bold"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#eef2f7]"
                         }`}
                       >
                         {name}
@@ -1782,20 +1782,20 @@ export default function AdminEDTPage() {
 
                 {/* 3. Filière(s) concernée(s) (automatique mais personnalisable) */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA] mb-1.5">
-                    Filière(s) concernée(s) :
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5">
+                    Filière(s) concernée(s)
                   </label>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => setFormFilieres(["MPI", "SML", "MIASS"])}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                      className={`min-h-[36px] px-3 py-1 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${
                         formFilieres.length === 3
-                          ? "bg-purple-600 text-white border-purple-600 shadow-xs"
-                          : "bg-slate-50 dark:bg-[#151D27] text-slate-700 dark:text-[#AAB4C0] border-slate-200 dark:border-[#263241]"
+                          ? "bg-[#0e2643] text-white border-[#0e2643]"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241]"
                       }`}
                     >
-                      Tronc Commun (Toutes)
+                      Tronc Commun
                     </button>
                     {FILIERES_OPTIONS.map((fil) => {
                       const isSelected = formFilieres.includes(fil) && formFilieres.length < 3;
@@ -1813,10 +1813,10 @@ export default function AdminEDTPage() {
                               setFormFilieres([...formFilieres, fil]);
                             }
                           }}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                          className={`min-h-[36px] px-3 py-1 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${
                             isSelected
-                              ? "bg-[#e0521c] text-white border-[#e0521c] shadow-xs"
-                              : "bg-slate-50 dark:bg-[#151D27] text-slate-700 dark:text-[#AAB4C0] border-slate-200 dark:border-[#263241]"
+                              ? "bg-[#e0511b] text-white border-[#e0511b]"
+                              : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241]"
                           }`}
                         >
                           {fil}
@@ -1828,19 +1828,19 @@ export default function AdminEDTPage() {
 
                 {/* 4. Jour de la semaine */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA] mb-1.5">
-                    Jour de la semaine * :
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5">
+                    Jour de la semaine <span className="text-[#e0511b]">*</span>
                   </label>
-                  <div className="grid grid-cols-4 sm:grid-cols-7 gap-1">
+                  <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
                     {JOURS.map((j) => (
                       <button
                         key={j}
                         type="button"
                         onClick={() => setFormJour(j)}
-                        className={`py-2 text-xs font-bold rounded-lg border transition-all text-center cursor-pointer ${
+                        className={`min-h-[38px] py-1.5 text-xs font-bold rounded-[10px] border transition-colors text-center cursor-pointer ${
                           formJour === j
-                            ? "bg-[#0f2744] dark:bg-[#e0521c] text-white border-transparent"
-                            : "bg-slate-50 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] border-slate-200 dark:border-[#263241]"
+                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-transparent"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241]"
                         }`}
                       >
                         {j.slice(0, 3)}
@@ -1852,10 +1852,10 @@ export default function AdminEDTPage() {
                 {/* 5. Horaires (21h00 - 23h00 rapide en 1 clic) */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
-                      Créneau horaire * :
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Créneau horaire <span className="text-[#e0511b]">*</span>
                     </label>
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
                       Horaire standard HAS : 21h00 – 23h00
                     </span>
                   </div>
@@ -1872,10 +1872,10 @@ export default function AdminEDTPage() {
                             setFormDebut(p.debut);
                             setFormFin(p.fin);
                           }}
-                          className={`py-1.5 px-2.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                          className={`min-h-[36px] py-1 px-2.5 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${
                             isSelected
-                              ? "bg-[#0f2744] dark:bg-[#e0521c] text-white border-transparent shadow-xs scale-[1.01]"
-                              : "bg-slate-50 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] border-slate-200 dark:border-[#263241] hover:bg-slate-100"
+                              ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-transparent"
+                              : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:bg-[#eef2f7]"
                           }`}
                         >
                           {p.debut === "21:00" ? "21h00 – 23h00 (Principal)" : p.label}
@@ -1887,52 +1887,52 @@ export default function AdminEDTPage() {
                   {/* Saisie fine personnalisée des heures */}
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-500 mb-1">
-                        Heure début :
+                      <label className="block text-[11px] font-medium text-[#5a6a80] mb-1">
+                        Heure début
                       </label>
                       <input
                         type="time"
                         value={formDebut}
                         onChange={(e) => setFormDebut(e.target.value)}
-                        className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-xs font-bold"
+                        className="w-full min-h-[42px] px-3 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs font-bold"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-500 mb-1">
-                        Heure fin :
+                      <label className="block text-[11px] font-medium text-[#5a6a80] mb-1">
+                        Heure fin
                       </label>
                       <input
                         type="time"
                         value={formFin}
                         onChange={(e) => setFormFin(e.target.value)}
-                        className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-xs font-bold"
+                        className="w-full min-h-[42px] px-3 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs font-bold"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* 6. Lien Google Meet (Géré directement par les professeurs) */}
-                <div className="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/40">
+                <div className="p-3.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
-                      Lien Google Meet (Géré par l&apos;enseignant) :
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Lien Google Meet
                     </label>
-                    <span className="text-[10px] font-bold text-blue-600 dark:text-cyan-400 bg-white dark:bg-[#111821] px-2 py-0.5 rounded border border-blue-200 dark:border-blue-800">
-                      Optionnel pour l&apos;admin
+                    <span className="text-[10px] font-semibold text-[#0e2643] dark:text-cyan-400 bg-white dark:bg-[#111821] px-2 py-0.5 rounded-full border border-[#e6ebf2] dark:border-[#263241]">
+                      Optionnel
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-slate-600 dark:text-[#AAB4C0] mb-2 leading-relaxed">
-                    Vous planifiez uniquement les cours de l&apos;EDT. L&apos;enseignant responsable reçoit un <strong>email de rappel 1h avant son cours</strong> pour créer sa réunion Google Meet et entrer son lien lui-même depuis son espace.
+                  <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] mb-2 leading-relaxed">
+                    L&apos;enseignant responsable reçoit un <strong>email de rappel 1h avant son cours</strong> pour créer sa réunion Google Meet.
                   </p>
 
                   <div className="flex gap-2">
                     <input
                       type="url"
-                      placeholder="Lien Meet (optionnel — l'enseignant le renseignera lui-même)..."
+                      placeholder="Lien Meet (optionnel)..."
                       value={formMeetUrl}
                       onChange={(e) => setFormMeetUrl(e.target.value)}
-                      className="flex-1 h-9 px-3 rounded-lg border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-xs font-mono"
+                      className="flex-1 min-h-[40px] px-3 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs font-mono"
                     />
                     <button
                       type="button"
@@ -1948,43 +1948,43 @@ export default function AdminEDTPage() {
                         }
                       }}
                       title="Coller le lien copié depuis Google Meet"
-                      className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 dark:bg-[#151D27] dark:hover:bg-[#263241] border border-slate-200 dark:border-[#263241] text-xs font-bold text-slate-700 dark:text-[#AAB4C0] flex items-center gap-1 shrink-0 cursor-pointer"
+                      className="min-h-[40px] px-3 rounded-[10px] bg-white hover:bg-[#eef2f7] dark:bg-[#111821] dark:hover:bg-[#263241] border border-[#e6ebf2] dark:border-[#263241] text-xs font-semibold text-[#0e2643] dark:text-[#AAB4C0] flex items-center gap-1 shrink-0 cursor-pointer"
                     >
-                      <Copy className="w-3.5 h-3.5 text-slate-500" />
+                      <Copy className="w-3.5 h-3.5 text-[#5a6a80]" strokeWidth={1.8} />
                       Coller
                     </button>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#263241] flex-wrap gap-2">
+                <div className="flex items-center justify-between pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex-wrap gap-2">
                   {editingSeance ? (
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleDelete(editingSeance.id, editingSeance.matiere_nom)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-1 cursor-pointer"
+                        className="min-h-[40px] px-3 py-1.5 rounded-[10px] text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-1 cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
                         Supprimer
                       </button>
                       <button
                         type="button"
                         disabled={isSendingReminder}
                         onClick={() => handleSendSingleCourseReminder(editingSeance)}
-                        className="px-3 py-2 rounded-xl text-xs font-bold text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/40 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="min-h-[40px] px-3 py-1.5 rounded-[10px] text-xs font-semibold text-[#0e2643] dark:text-sky-400 hover:bg-[#eef2f7] dark:hover:bg-sky-950/40 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                         title="Envoyer un rappel email aux étudiants inscrits"
                       >
-                        <Mail className="w-3.5 h-3.5" />
-                        Envoyer rappel email
+                        <Mail className="w-3.5 h-3.5" strokeWidth={1.8} />
+                        Rappel email
                       </button>
                     </div>
                   ) : <div />}
 
-                  <div className="flex items-center gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={() => setModalOpen(false)}>
+                  <div className="flex items-center gap-2 ml-auto">
+                    <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={() => setModalOpen(false)}>
                       Annuler
                     </Button>
-                    <Button type="submit" variant="accent" size="sm" leftIcon={<Save className="w-3.5 h-3.5" />}>
+                    <Button type="submit" variant="accent" size="sm" className="min-h-[42px]" leftIcon={<Save className="w-3.5 h-3.5" strokeWidth={1.8} />}>
                       {editingSeance ? "Mettre à jour" : "Enregistrer"}
                     </Button>
                   </div>

@@ -74,8 +74,6 @@ export default function EtudiantCoursPage() {
     };
   }, [user.email]);
 
-  const [activeNiveauTab, setActiveNiveauTab] = useState<"all" | "NB" | "L1" | "L2">("all");
-
   const toggleFavorite = (courseId: string) => {
     setCourses((prev) =>
       prev.map((c) => (c.id === courseId ? { ...c, is_favorite: !c.is_favorite } : c))
@@ -86,27 +84,10 @@ export default function EtudiantCoursPage() {
   const userNiveau = user.classe?.niveau || (normalizeClasseCode(userClasseCode).startsWith("NB") ? "NB" : normalizeClasseCode(userClasseCode).startsWith("L2") ? "L2" : "L1");
 
   const filteredCourses = courses.filter((c) => {
-    // 1. Filtrage souple par classe / niveau de l'étudiant
+    // 1. Cloisonnement strict : chaque étudiant ne voit QUE les cours de son propre espace (NB, L1 ou L2 et sa filière)
     const matchesClasse = isCourseConcernedForStudent(c, userClasseCode, userNiveau);
 
-    // 2. Filtre par onglet (Tous / Matières NB / Matières L1 / Matières L2)
-    const courseLevel = (
-      c.matiere?.niveau ||
-      (c.classes && c.classes.some((cls) => cls.toUpperCase().includes("NB"))
-        ? "NB"
-        : c.classes && c.classes.some((cls) => cls.toUpperCase().includes("L2"))
-        ? "L2"
-        : "L1")
-    ).toUpperCase();
-
-    const matchesNiveauTab =
-      activeNiveauTab === "all"
-        ? true
-        : activeNiveauTab === "NB"
-        ? courseLevel === "NB" || (c.classes && c.classes.some((cls) => cls.toUpperCase().includes("NB")))
-        : courseLevel === activeNiveauTab;
-
-    // 3. Recherche textuelle
+    // 2. Recherche textuelle
     const query = searchQuery.trim().toLowerCase();
     const matchesSearch =
       !query ||
@@ -115,27 +96,34 @@ export default function EtudiantCoursPage() {
       (c.matiere?.name && c.matiere.name.toLowerCase().includes(query)) ||
       (c.professeur?.full_name && c.professeur.full_name.toLowerCase().includes(query));
 
-    // 4. Filtre par matière (comparaison tolérante string/number)
+    // 3. Filtre par matière (comparaison tolérante string/number)
     const matchesMatiere =
       selectedMatiere === "all" ||
       String(c.matiere_id) === String(selectedMatiere) ||
       String(c.matiere?.id) === String(selectedMatiere) ||
       c.matiere?.code === selectedMatiere;
 
-    // 5. Favoris
+    // 4. Favoris
     const matchesFavorites = !onlyFavorites || c.is_favorite;
 
-    // Si l'étudiant est sur l'onglet Tous, on affiche les cours qui concernent sa promotion/niveau
-    // S'il clique expressément sur un onglet NB, L1 ou L2, on affiche les cours de ce niveau
-    const accessCondition = activeNiveauTab === "all" ? matchesClasse : matchesNiveauTab;
-
-    return accessCondition && matchesSearch && matchesMatiere && matchesFavorites;
+    return matchesClasse && matchesSearch && matchesMatiere && matchesFavorites;
   });
 
   const allMatieresList = matieres.length > 0 ? matieres : MOCK_MATIERES;
+  const targetCodeNorm = normalizeClasseCode(userClasseCode);
   const availableMatieres = allMatieresList.filter((m) => {
-    if (activeNiveauTab === "all") return true;
-    return m.niveau === activeNiveauTab || (m.classes || []).some((cls) => cls.includes(activeNiveauTab));
+    const classes = (m.classes || []).map(normalizeClasseCode);
+    if (classes.length > 0) {
+      const levelClasses = classes.filter((c) => c.startsWith(userNiveau.toUpperCase()));
+      if (levelClasses.length === 0) return false;
+      const hasFil = ["MPI", "SML", "MIASS"].some((f) => targetCodeNorm.includes(f));
+      const hasCourseFil = levelClasses.some((c) => ["MPI", "SML", "MIASS"].some((f) => c.includes(f)));
+      if (hasFil && hasCourseFil) {
+        return levelClasses.some((c) => c === targetCodeNorm || c === userNiveau.toUpperCase());
+      }
+      return true;
+    }
+    return m.niveau?.toUpperCase() === userNiveau.toUpperCase();
   });
 
   return (
@@ -146,30 +134,20 @@ export default function EtudiantCoursPage() {
       matriculeOrTitle={user.matricule || "ETU001"}
       userNiveau={userNiveau}
       pageTitle="Cours et fiches académiques"
-      pageSubtitle="Supports officiels, syllabus et fiches de TD classés par niveau."
+      pageSubtitle={`Supports officiels de votre espace ${
+        userNiveau === "NB" ? "Nouveaux Bacheliers" : userNiveau === "L2" ? "Licence 2" : "Licence 1"
+      }${user.classe?.code ? ` (${user.classe.code})` : ""}.`}
     >
       <div className="space-y-4">
-        {/* Onglets Espaces : Matières NB / Matières L1 / Matières L2 */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {[
-            { id: "all" as const, label: "Tous" },
-            { id: "NB" as const, label: "Matières NB" },
-            { id: "L1" as const, label: "Matières L1" },
-            { id: "L2" as const, label: "Matières L2" },
-          ].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => { setActiveNiveauTab(t.id); setSelectedMatiere("all"); }}
-              className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                activeNiveauTab === t.id
-                  ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
-                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        {/* Badge fixe de l'espace de l'étudiant (strictement cloisonné à sa promotion) */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#0e2643] dark:bg-[#e0511b] text-white">
+            <GraduationCap className="w-3.5 h-3.5" strokeWidth={1.8} />
+            <span>
+              Espace {userNiveau === "NB" ? "Nouveaux Bacheliers (NB)" : userNiveau === "L2" ? "Licence 2 (L2)" : "Licence 1 (L1)"}
+              {user.classe?.code ? ` · ${user.classe.code}` : ""}
+            </span>
+          </span>
         </div>
 
         {/* Vidéothèque & Enregistrements des cours en ligne sur Google Drive (cloisonné à la promotion de l'étudiant, masqué pour NB) */}
@@ -283,7 +261,7 @@ export default function EtudiantCoursPage() {
               className="min-h-[46px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 flex-1 sm:flex-initial"
             >
               <option value="all">
-                {activeNiveauTab === "all" ? "Toutes les matières" : `Matières ${activeNiveauTab}`} ({availableMatieres.length})
+                Matières {userNiveau} ({availableMatieres.length})
               </option>
               {availableMatieres.map((m) => (
                 <option key={m.id} value={m.id}>

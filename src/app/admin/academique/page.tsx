@@ -31,7 +31,7 @@ const FILIERE_ICONS: Record<string, React.ReactNode> = {
 };
 
 export default function AdminAcademiquePage() {
-  const [tab, setTab] = useState<"filieres" | "classes" | "matieres_l1" | "matieres_l2">("filieres");
+  const [tab, setTab] = useState<"filieres" | "classes" | "matieres_nb" | "matieres_l1" | "matieres_l2">("filieres");
   const [filieres, setFilieres] = useState<Filiere[]>([]);
   const [classes, setClasses] = useState<Classe[]>([]);
   const [matieres, setMatieres] = useState<Matiere[]>([]);
@@ -54,10 +54,10 @@ export default function AdminAcademiquePage() {
   const [classeNiveau, setClasseNiveau] = useState<"L1" | "L2" | "NB">("L1");
   const [classeFiliereId, setClasseFiliereId] = useState("");
 
-  // Matière : nom, niveau (L1 ou L2), semestre, professeur assigné et classes concernées
+  // Matière : nom, niveau (NB, L1 ou L2), semestre, professeur assigné et classes concernées
   const [autoMatiereCode, setAutoMatiereCode] = useState("MAT001");
   const [matiereName, setMatiereName] = useState("");
-  const [matiereNiveau, setMatiereNiveau] = useState<"L1" | "L2">("L1");
+  const [matiereNiveau, setMatiereNiveau] = useState<"NB" | "L1" | "L2">("L1");
   const [matiereSemestre, setMatiereSemestre] = useState<"S1" | "S2" | "S3" | "S4">("S1");
   const [matiereProfId, setMatiereProfId] = useState<string>("");
   const [matiereClasses, setMatiereClasses] = useState<string[]>(["L1-MPI", "L1-SML", "L1-MIASS"]);
@@ -66,39 +66,46 @@ export default function AdminAcademiquePage() {
   const [editMatiereId, setEditMatiereId] = useState<string | null>(null);
   const [editMatiereModal, setEditMatiereModal] = useState(false);
 
-  const openAddMatiereModal = () => {
+  const getDefaultClassesForNiveau = (niv: "NB" | "L1" | "L2") => {
+    const targetCls = classes.filter((c) => c.niveau === niv).map((c) => c.code);
+    if (targetCls.length > 0) return targetCls;
+    if (niv === "NB") return ["NB-MPI", "NB-SML", "NB-MIASS"];
+    if (niv === "L2") return ["L2-MPI", "L2-SML", "L2-MIASS"];
+    return ["L1-MPI", "L1-SML", "L1-MIASS"];
+  };
+
+  const openAddMatiereModal = (targetNiveau?: "NB" | "L1" | "L2") => {
+    const niv: "NB" | "L1" | "L2" = targetNiveau || "L1";
     const nextCode = getNextMatiereCode();
     setAutoMatiereCode(nextCode);
     setMatiereName("");
-    setMatiereNiveau("L1");
-    setMatiereSemestre("S1");
-    setMatiereProfId(profs[0]?.id || "");
-    const l1Cls = classes.filter((c) => c.niveau === "L1").map((c) => c.code);
-    setMatiereClasses(l1Cls.length > 0 ? l1Cls : ["L1-MPI", "L1-SML", "L1-MIASS"]);
+    setMatiereNiveau(niv);
+    setMatiereSemestre(niv === "L2" ? "S3" : "S1");
+    setMatiereProfId("");
+    setMatiereClasses(getDefaultClassesForNiveau(niv));
     setMatiereModal(true);
   };
 
-  const handleNiveauChange = (newNiv: "L1" | "L2") => {
+  const handleNiveauChange = (newNiv: "NB" | "L1" | "L2") => {
     setMatiereNiveau(newNiv);
-    setMatiereSemestre(newNiv === "L1" ? "S1" : "S3");
-    const targetCls = classes.filter((c) => c.niveau === newNiv).map((c) => c.code);
-    const fallback = newNiv === "L1" ? ["L1-MPI", "L1-SML", "L1-MIASS"] : ["L2-MPI", "L2-SML", "L2-MIASS"];
-    setMatiereClasses(targetCls.length > 0 ? targetCls : fallback);
+    setMatiereSemestre(newNiv === "L2" ? "S3" : "S1");
+    setMatiereClasses(getDefaultClassesForNiveau(newNiv));
   };
 
   const openEditMatiere = (m: Matiere) => {
     setEditMatiereId(m.id);
     setAutoMatiereCode(m.code);
     setMatiereName(m.name);
+    const isNB = m.niveau === "NB" || (m.classes || []).some((c) => c.startsWith("NB"));
     const isL2 = m.niveau === "L2" || (m.classes || []).some((c) => c.startsWith("L2"));
-    const niv: "L1" | "L2" = isL2 ? "L2" : "L1";
+    const niv: "NB" | "L1" | "L2" = isNB ? "NB" : isL2 ? "L2" : "L1";
     setMatiereNiveau(niv);
     const validSem = (m.semestre === "S1" || m.semestre === "S2" || m.semestre === "S3" || m.semestre === "S4")
       ? m.semestre
-      : (niv === "L1" ? "S1" : "S3");
+      : (niv === "L2" ? "S3" : "S1");
     setMatiereSemestre(validSem);
-    setMatiereProfId(m.professeur_id || m.professeur?.id || profs[0]?.id || "");
-    setMatiereClasses(m.classes || (niv === "L1" ? ["L1-MPI", "L1-SML", "L1-MIASS"] : ["L2-MPI", "L2-SML", "L2-MIASS"]));
+    setMatiereProfId(m.professeur_id || m.professeur?.id || "");
+    setMatiereClasses(m.classes || getDefaultClassesForNiveau(niv));
     setEditMatiereModal(true);
   };
 
@@ -109,11 +116,11 @@ export default function AdminAcademiquePage() {
       alert("Veuillez sélectionner au moins une classe concernée.");
       return;
     }
-    // Empêcher strictement le mélange L1 et L2
-    const hasL1 = matiereClasses.some((c) => c.startsWith("L1"));
-    const hasL2 = matiereClasses.some((c) => c.startsWith("L2"));
-    if (hasL1 && hasL2) {
-      alert("Impossible d'associer une même matière à la fois en Licence 1 et Licence 2.");
+    const levelsUsed = new Set(
+      matiereClasses.map((c) => (c.startsWith("NB") ? "NB" : c.startsWith("L2") ? "L2" : "L1"))
+    );
+    if (levelsUsed.size > 1) {
+      alert("Impossible de mélanger NB, Licence 1 et Licence 2 dans une même matière.");
       return;
     }
 
@@ -200,11 +207,11 @@ export default function AdminAcademiquePage() {
       alert("Veuillez sélectionner au moins une classe concernée par cette matière.");
       return;
     }
-    // Empêcher strictement le mélange L1 et L2
-    const hasL1 = matiereClasses.some((c) => c.startsWith("L1"));
-    const hasL2 = matiereClasses.some((c) => c.startsWith("L2"));
-    if (hasL1 && hasL2) {
-      alert("Impossible d'associer une même matière à la fois en Licence 1 et Licence 2.");
+    const levelsUsed = new Set(
+      matiereClasses.map((c) => (c.startsWith("NB") ? "NB" : c.startsWith("L2") ? "L2" : "L1"))
+    );
+    if (levelsUsed.size > 1) {
+      alert("Impossible de mélanger NB, Licence 1 et Licence 2 dans une même matière.");
       return;
     }
 
@@ -260,7 +267,7 @@ export default function AdminAcademiquePage() {
       userEmail="direction@halil-academie.com"
       matriculeOrTitle="ADM001"
       pageTitle="Filières et matières"
-      pageSubtitle="Filières, classes et modules de formation L1 et L2."
+      pageSubtitle="Filières, classes et modules NB, L1 et L2."
     >
       <div className="space-y-5">
 
@@ -272,12 +279,13 @@ export default function AdminAcademiquePage() {
         )}
 
         {/* Onglets pilules */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {([
             ["filieres", `Filières · ${filieres.length}`],
             ["classes", `Classes · ${classes.length}`],
-            ["matieres_l1", `Matières L1 · ${matieres.filter(m => !(m.niveau === "L2" || (m.classes||[]).some(c=>c.startsWith("L2")))).length}`],
-            ["matieres_l2", `Matières L2 · ${matieres.filter(m => m.niveau === "L2" || (m.classes||[]).some(c=>c.startsWith("L2"))).length}`],
+            ["matieres_nb", `Matières NB · ${matieres.filter((m) => m.niveau === "NB" || (m.classes || []).some((c) => c.startsWith("NB"))).length}`],
+            ["matieres_l1", `Matières L1 · ${matieres.filter((m) => !(m.niveau === "NB" || (m.classes || []).some((c) => c.startsWith("NB"))) && !(m.niveau === "L2" || (m.classes || []).some((c) => c.startsWith("L2")))).length}`],
+            ["matieres_l2", `Matières L2 · ${matieres.filter((m) => m.niveau === "L2" || (m.classes || []).some((c) => c.startsWith("L2"))).length}`],
           ] as const).map(([key, label]) => (
             <button key={key} onClick={() => setTab(key as any)}
               className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
@@ -368,34 +376,120 @@ export default function AdminAcademiquePage() {
           </div>
         )}
 
-        {/* === MATIÈRES L1 === */}
-        {tab === "matieres_l1" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold text-[#0f2744] dark:text-[#F5F7FA] uppercase tracking-wider mb-0.5">Licence 1</p>
-                <p className="text-xs text-slate-500 dark:text-[#AAB4C0]">
-                  Matières associées aux classes de niveau Licence 1.
-                </p>
+        {/* === MATIÈRES NB / L1 / L2 === */}
+        {(tab === "matieres_nb" || tab === "matieres_l1" || tab === "matieres_l2") && (() => {
+          const tabLevel: "NB" | "L1" | "L2" =
+            tab === "matieres_nb" ? "NB" : tab === "matieres_l2" ? "L2" : "L1";
+          const tabTitle =
+            tabLevel === "NB" ? "Nouveaux Bacheliers (NB)" : tabLevel === "L2" ? "Licence 2" : "Licence 1";
+          const tabDesc =
+            tabLevel === "NB"
+              ? "Matières et enseignants officiels de l'emploi du temps Nouveaux Bacheliers."
+              : `Matières associées aux classes de niveau ${tabTitle}.`;
+          const filteredMatieres = matieres.filter((m) => {
+            const isNB = m.niveau === "NB" || (m.classes || []).some((c) => c.startsWith("NB"));
+            const isL2 = m.niveau === "L2" || (m.classes || []).some((c) => c.startsWith("L2"));
+            if (tabLevel === "NB") return isNB;
+            if (tabLevel === "L2") return isL2;
+            return !isNB && !isL2;
+          });
+
+          return (
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <p className="text-xs font-bold text-[#e0521c] uppercase tracking-wider mb-0.5">{tabTitle}</p>
+                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0]">{tabDesc}</p>
+                </div>
+                <Button
+                  variant="accent"
+                  size="sm"
+                  onClick={() => openAddMatiereModal(tabLevel)}
+                  leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+                  className="w-full sm:w-auto min-h-[42px]"
+                >
+                  Ajouter une matière {tabLevel}
+                </Button>
               </div>
-              <Button variant="accent" size="sm" onClick={() => { handleNiveauChange("L1"); openAddMatiereModal(); }} leftIcon={<Plus className="w-4 h-4" />}>
-                Ajouter une matière L1
-              </Button>
-            </div>
-            <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] overflow-hidden">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-blue-50 dark:bg-[#151D27] border-b border-slate-200 dark:border-[#263241]">
-                    {["Code", "Intitulé de la matière", "Enseignant", "Classes concernées", "Actions"].map((h) => (
-                      <th key={h} className="text-left text-xs font-bold text-slate-500 dark:text-[#AAB4C0] uppercase tracking-wider px-4 py-3">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#263241]">
-                  {matieres
-                    .filter(m => !(m.niveau === "L2" || (m.classes||[]).some(c=>c.startsWith("L2"))))
-                    .map((m) => {
-                      const displayClasses = m.classes && m.classes.length > 0 ? m.classes : ["L1-MPI"];
+
+              {/* Cartes Mobile */}
+              <div className="md:hidden space-y-2.5">
+                {filteredMatieres.map((m) => {
+                  const displayClasses = m.classes && m.classes.length > 0 ? m.classes : [`${tabLevel}-MPI`];
+                  const profItem = m.professeur || profs.find((p) => p.id === m.professeur_id);
+                  return (
+                    <div
+                      key={`mob-mat-${m.id}`}
+                      className="bg-white dark:bg-[#111821] p-4 rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-mono text-[11px] font-bold text-[#e0521c]">{m.code}</span>
+                          <h3 className="font-serif text-[16px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
+                            {m.name}
+                          </h3>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => openEditMatiere(m)}
+                            className="w-8 h-8 flex items-center justify-center rounded-[9px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0]"
+                            title="Modifier"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteConfirm({ id: m.id, type: "matiere", name: m.name })}
+                            className="w-8 h-8 flex items-center justify-center rounded-[9px] bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400"
+                            title="Supprimer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="text-xs">
+                        <span className="text-[#5a6a80] dark:text-[#AAB4C0]">Enseignant : </span>
+                        {profItem ? (
+                          <span className="font-semibold text-[#0e2643] dark:text-[#F5F7FA]">{profItem.full_name}</span>
+                        ) : (
+                          <span className="italic text-slate-400">Non assigné</span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap gap-1">
+                        {displayClasses.map((cCode) => (
+                          <span
+                            key={cCode}
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                              cCode.startsWith("NB")
+                                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                : "bg-[#eef2f7] text-[#0e2643] dark:bg-[#151D27] dark:text-[#AAB4C0]"
+                            }`}
+                          >
+                            {cCode}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Tableau Desktop */}
+              <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241]">
+                      {["Code", "Intitulé de la matière", "Enseignant", "Classes concernées", "Actions"].map((h) => (
+                        <th key={h} className="text-left text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] uppercase tracking-wider px-4 py-3">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#e6ebf2] dark:divide-[#263241]">
+                    {filteredMatieres.map((m) => {
+                      const displayClasses = m.classes && m.classes.length > 0 ? m.classes : [`${tabLevel}-MPI`];
                       const profItem = m.professeur || profs.find((p) => p.id === m.professeur_id);
                       return (
                         <tr key={m.id} className="hover:bg-slate-50/50 dark:hover:bg-[#151D27]/50">
@@ -418,7 +512,9 @@ export default function AdminAcademiquePage() {
                                   key={cCode}
                                   className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold text-white ${
                                     cCode.startsWith("NB")
-                                      ? "bg-emerald-600 dark:bg-emerald-700 shadow-xs"
+                                      ? "bg-emerald-600 dark:bg-emerald-700"
+                                      : tabLevel === "L2"
+                                      ? "bg-[#e0521c]"
                                       : "bg-[#0f2744] dark:bg-[#1E4976]"
                                   }`}
                                 >
@@ -436,97 +532,36 @@ export default function AdminAcademiquePage() {
                         </tr>
                       );
                     })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* === MATIÈRES L2 === */}
-        {tab === "matieres_l2" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold text-[#e0521c] uppercase tracking-wider mb-0.5">Licence 2</p>
-                <p className="text-xs text-slate-500 dark:text-[#AAB4C0]">
-                  Matières associées aux classes de niveau Licence 2.
-                </p>
+                  </tbody>
+                </table>
               </div>
-              <Button variant="accent" size="sm" onClick={() => { handleNiveauChange("L2"); openAddMatiereModal(); }} leftIcon={<Plus className="w-4 h-4" />}>
-                Ajouter une matière L2
-              </Button>
             </div>
-            <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] overflow-hidden">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-orange-50 dark:bg-[#151D27] border-b border-slate-200 dark:border-[#263241]">
-                    {["Code", "Intitulé de la matière", "Enseignant", "Classes concernées", "Actions"].map((h) => (
-                      <th key={h} className="text-left text-xs font-bold text-slate-500 dark:text-[#AAB4C0] uppercase tracking-wider px-4 py-3">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#263241]">
-                  {matieres
-                    .filter(m => m.niveau === "L2" || (m.classes||[]).some(c=>c.startsWith("L2")))
-                    .map((m) => {
-                      const displayClasses = m.classes && m.classes.length > 0 ? m.classes : ["L2-MPI"];
-                      const profItem = m.professeur || profs.find((p) => p.id === m.professeur_id);
-                      return (
-                        <tr key={m.id} className="hover:bg-slate-50/50 dark:hover:bg-[#151D27]/50">
-                          <td className="px-4 py-3 font-mono text-xs font-bold text-[#e0521c]">{m.code}</td>
-                          <td className="px-4 py-3 text-sm font-medium text-slate-900 dark:text-[#F5F7FA] max-w-xs">{m.name}</td>
-                          <td className="px-4 py-3">
-                            {profItem ? (
-                              <div className="flex flex-col">
-                                <span className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA]">{profItem.full_name}</span>
-                                <span className="text-[10px] text-[#e0521c] font-semibold">{profItem.specialite}</span>
-                              </div>
-                            ) : (
-                              <span className="text-xs text-slate-400 dark:text-[#687585] italic">Non assigné</span>
-                            )}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex flex-wrap gap-1 max-w-xs">
-                              {displayClasses.map((cCode) => (
-                                <span key={cCode} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold text-white bg-[#e0521c]">
-                                  {cCode}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-1">
-                              <button onClick={() => openEditMatiere(m)} className="p-1.5 text-slate-400 dark:text-[#AAB4C0] hover:text-[#0f2744] dark:hover:text-[#F5F7FA] hover:bg-blue-50 dark:hover:bg-[#151D27] rounded-lg cursor-pointer" title="Modifier"><Edit2 className="w-4 h-4" /></button>
-                              <button onClick={() => setDeleteConfirm({ id: m.id, type: "matiere", name: m.name })} className="p-1.5 text-slate-400 dark:text-[#AAB4C0] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg cursor-pointer" title="Supprimer"><Trash2 className="w-4 h-4" /></button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Modal Créer Filière */}
         {filiereModal && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200/90 dark:border-[#263241] space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#263241]">
-                <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">Ajouter une Filière</h3>
-                <button onClick={() => setFiliereModal(false)} className="text-slate-400 dark:text-[#AAB4C0] hover:text-slate-700 dark:hover:text-[#F5F7FA] cursor-pointer"><X className="w-5 h-5" /></button>
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-md w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
+                <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Ajouter une filière</h3>
+                <button
+                  onClick={() => setFiliereModal(false)}
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.8} />
+                </button>
               </div>
-              <form onSubmit={handleCreateFiliere} className="space-y-4">
+              <form onSubmit={handleCreateFiliere} className="p-5 overflow-y-auto space-y-4">
                 <Input label="Code de la filière" required placeholder="Ex. MPI, SML, MIASS..." value={filiereCode} onChange={(e) => setFiliereCode(e.target.value)} />
                 <Input label="Nom complet" required placeholder="Ex. Mathématiques, Physique et Informatique" value={filiereName} onChange={(e) => setFiliereName(e.target.value)} />
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">Description</label>
-                  <textarea rows={3} value={filiereDesc} onChange={(e) => setFiliereDesc(e.target.value)} placeholder="Objectifs et compétences..." className="w-full text-sm border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]" />
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Description</label>
+                  <textarea rows={3} value={filiereDesc} onChange={(e) => setFiliereDesc(e.target.value)} placeholder="Objectifs et compétences..." className="w-full text-sm border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] rounded-[12px] p-3 focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]" />
                 </div>
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#263241]">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setFiliereModal(false)}>Annuler</Button>
-                  <Button type="submit" variant="accent" size="sm">Créer la filière</Button>
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
+                  <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={() => setFiliereModal(false)}>Annuler</Button>
+                  <Button type="submit" variant="accent" size="sm" className="min-h-[42px]">Créer</Button>
                 </div>
               </form>
             </div>
@@ -535,34 +570,39 @@ export default function AdminAcademiquePage() {
 
         {/* Modal Créer Classe */}
         {classeModal && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200/90 dark:border-[#263241] space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#263241]">
-                <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">Ajouter une Classe</h3>
-                <button onClick={() => setClasseModal(false)} className="text-slate-400 dark:text-[#AAB4C0] hover:text-slate-700 dark:hover:text-[#F5F7FA] cursor-pointer"><X className="w-5 h-5" /></button>
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-md w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
+                <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Ajouter une classe</h3>
+                <button
+                  onClick={() => setClasseModal(false)}
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.8} />
+                </button>
               </div>
-              <form onSubmit={handleCreateClasse} className="space-y-4">
+              <form onSubmit={handleCreateClasse} className="p-5 overflow-y-auto space-y-4">
                 <Input label="Code de la classe" required placeholder="Ex. L1-MPI, L2-SML..." value={classeCode} onChange={(e) => setClasseCode(e.target.value)} />
                 <Input label="Intitulé officiel" required placeholder="Ex. Licence 1 — MPI" value={classeName} onChange={(e) => setClasseName(e.target.value)} />
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">Niveau</label>
-                    <select value={classeNiveau} onChange={(e) => setClasseNiveau(e.target.value as any)} className="w-full text-sm border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] rounded-lg p-2.5">
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Niveau</label>
+                    <select value={classeNiveau} onChange={(e) => setClasseNiveau(e.target.value as any)} className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] rounded-[12px] px-3.5 focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25">
                       <option value="NB">Nouveaux Bacheliers (NB)</option>
                       <option value="L1">Licence 1 (L1)</option>
                       <option value="L2">Licence 2 (L2)</option>
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">Filière</label>
-                    <select value={classeFiliereId} onChange={(e) => setClasseFiliereId(e.target.value)} className="w-full text-sm border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] rounded-lg p-2.5">
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Filière</label>
+                    <select value={classeFiliereId} onChange={(e) => setClasseFiliereId(e.target.value)} className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] rounded-[12px] px-3.5 focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25">
                       {filieres.map((f) => <option key={f.id} value={f.id}>{f.code}</option>)}
                     </select>
                   </div>
                 </div>
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#263241]">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setClasseModal(false)}>Annuler</Button>
-                  <Button type="submit" variant="accent" size="sm">Créer la classe</Button>
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
+                  <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={() => setClasseModal(false)}>Annuler</Button>
+                  <Button type="submit" variant="accent" size="sm" className="min-h-[42px]">Créer</Button>
                 </div>
               </form>
             </div>
@@ -571,27 +611,30 @@ export default function AdminAcademiquePage() {
 
         {/* Modal Créer Matière */}
         {matiereModal && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-            <div className="bg-white dark:bg-[#111821] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-[#263241] space-y-4 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#263241]">
-                <div>
-                  <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">Ajouter une Matière</h3>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0]">Intitulé et sélection des classes concernées</p>
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-lg w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Ajouter une matière</h3>
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">Intitulé et sélection des classes concernées</p>
                 </div>
-                <button onClick={() => setMatiereModal(false)} className="p-1.5 text-slate-400 dark:text-[#AAB4C0] hover:text-slate-700 dark:hover:text-[#F5F7FA] rounded-lg hover:bg-slate-100 dark:hover:bg-[#151D27] cursor-pointer">
-                  <X className="w-5 h-5" />
+                <button
+                  onClick={() => setMatiereModal(false)}
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <form onSubmit={handleCreateMatiere} className="space-y-4">
+              <form onSubmit={handleCreateMatiere} className="p-5 overflow-y-auto space-y-4">
                 {/* Code matière attribué automatiquement */}
-                <div className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-[#151D27] rounded-xl border border-slate-200 dark:border-[#263241]">
+                <div className="flex items-center justify-between p-3.5 bg-[#f5f7fa] dark:bg-[#151D27] rounded-[12px] border border-[#e6ebf2] dark:border-[#263241]">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#AAB4C0] block mb-0.5">Code attribué</span>
-                    <span className="font-mono text-base font-extrabold text-[#e0521c]">{autoMatiereCode}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5a6a80] dark:text-[#AAB4C0] block mb-0.5">Code attribué</span>
+                    <span className="font-mono text-base font-bold text-[#e0511b]">{autoMatiereCode}</span>
                   </div>
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
-                    Attribué automatiquement
+                    Automatique
                   </span>
                 </div>
 
@@ -606,58 +649,85 @@ export default function AdminAcademiquePage() {
 
                 {/* Choix du niveau académique */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#F5F7FA]">
-                    Niveau d&apos;enseignement <span className="text-[#e0521c]">*</span>
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    Niveau d&apos;enseignement <span className="text-[#e0511b]">*</span>
                   </label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleNiveauChange("NB")}
+                      className={`min-h-[42px] flex items-center justify-center px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
+                        matiereNiveau === "NB"
+                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0]"
+                      }`}
+                    >
+                      <span>NB</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleNiveauChange("L1")}
-                      className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                      className={`min-h-[42px] flex items-center justify-center px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                         matiereNiveau === "L1"
-                          ? "bg-[#0f2744] dark:bg-[#e0521c] text-white border-[#0f2744] dark:border-[#e0521c] shadow-sm"
-                          : "bg-slate-50 dark:bg-[#151D27] border-slate-200 dark:border-[#263241] text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0]"
                       }`}
                     >
-                      <span>Licence 1 (L1)</span>
+                      <span>Licence 1</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleNiveauChange("L2")}
-                      className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                      className={`min-h-[42px] flex items-center justify-center px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                         matiereNiveau === "L2"
-                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b] shadow-sm"
-                          : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0]"
                       }`}
                     >
-                      <span>Licence 2 (L2)</span>
+                      <span>Licence 2</span>
                     </button>
                   </div>
-                  <p className="text-[11px] text-slate-400 dark:text-[#687585]">
-                    Une matière appartient exclusivement à la Licence 1 ou à la Licence 2 (jamais aux deux niveaux).
-                  </p>
+                </div>
+
+                {/* Choix de l'enseignant responsable */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    Enseignant responsable
+                  </label>
+                  <select
+                    value={matiereProfId}
+                    onChange={(e) => setMatiereProfId(e.target.value)}
+                    className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] rounded-[12px] px-3.5 focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
+                  >
+                    <option value="">— Non assigné / Choisir un enseignant —</option>
+                    {profs.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.full_name}{p.specialite ? ` (${p.specialite})` : ""}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 {/* Semestre d'enseignement */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#F5F7FA]">
-                      Semestre d&apos;enseignement <span className="text-[#e0521c]">*</span>
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Semestre d&apos;enseignement <span className="text-[#e0511b]">*</span>
                     </label>
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-[#AAB4C0]">
-                      {matiereNiveau === "L1" ? "L1 : Semestre 1 ou 2" : "L2 : Semestre 3 ou 4"}
+                    <span className="text-[11px] font-semibold text-[#5a6a80] dark:text-[#AAB4C0]">
+                      {matiereNiveau === "NB" ? "Session NB" : matiereNiveau === "L1" ? "L1 : S1 ou S2" : "L2 : S3 ou S4"}
                     </span>
                   </div>
 
-                  {matiereNiveau === "L1" ? (
-                    <div className="grid grid-cols-2 gap-3">
+                  {matiereNiveau !== "L2" ? (
+                    <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         onClick={() => setMatiereSemestre("S1")}
-                        className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                        className={`min-h-[42px] flex items-center justify-center gap-2 px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                           matiereSemestre === "S1"
-                            ? "bg-[#0f2744] dark:bg-[#e0521c] text-white border-[#0f2744] dark:border-[#e0521c] shadow-sm"
-                            : "bg-slate-50 dark:bg-[#151D27] border-slate-200 dark:border-[#263241] text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-[#eef2f7] dark:hover:bg-[#192535]"
                         }`}
                       >
                         <span>Semestre 1 (S1)</span>
@@ -665,24 +735,24 @@ export default function AdminAcademiquePage() {
                       <button
                         type="button"
                         onClick={() => setMatiereSemestre("S2")}
-                        className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                        className={`min-h-[42px] flex items-center justify-center gap-2 px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                           matiereSemestre === "S2"
-                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b] shadow-sm"
-                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-[#eef2f7] dark:hover:bg-[#192535]"
                         }`}
                       >
                         <span>Semestre 2 (S2)</span>
                       </button>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         onClick={() => setMatiereSemestre("S3")}
-                        className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                        className={`min-h-[42px] flex items-center justify-center gap-2 px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                           matiereSemestre === "S3"
-                            ? "bg-[#e0511b] text-white border-[#e0511b] shadow-sm"
-                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                            ? "bg-[#e0511b] text-white border-[#e0511b]"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-[#eef2f7] dark:hover:bg-[#192535]"
                         }`}
                       >
                         <span>Semestre 3 (S3)</span>
@@ -690,10 +760,10 @@ export default function AdminAcademiquePage() {
                       <button
                         type="button"
                         onClick={() => setMatiereSemestre("S4")}
-                        className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                        className={`min-h-[42px] flex items-center justify-center gap-2 px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                           matiereSemestre === "S4"
-                            ? "bg-[#e0511b] text-white border-[#e0511b] shadow-sm"
-                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                            ? "bg-[#e0511b] text-white border-[#e0511b]"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-[#eef2f7] dark:hover:bg-[#192535]"
                         }`}
                       >
                         <span>Semestre 4 (S4)</span>
@@ -703,10 +773,10 @@ export default function AdminAcademiquePage() {
                 </div>
 
                 {/* Classes concernées strictement filtrées selon le niveau */}
-                <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-[#263241]">
+                <div className="space-y-2 pt-2 border-t border-[#e6ebf2] dark:border-[#263241]">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#F5F7FA]">
-                      Classes concernées ({matiereNiveau}) <span className="text-[#e0521c]">*</span>
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Classes concernées ({matiereNiveau}) <span className="text-[#e0511b]">*</span>
                     </label>
                     <button
                       type="button"
@@ -714,24 +784,24 @@ export default function AdminAcademiquePage() {
                         const available = classes.filter((c) => c.niveau === matiereNiveau).map((c) => c.code);
                         setMatiereClasses(available.length > 0 ? available : (matiereNiveau === "L1" ? ["L1-MPI", "L1-SML", "L1-MIASS"] : ["L2-MPI", "L2-SML", "L2-MIASS"]));
                       }}
-                      className="text-[11px] font-bold text-[#e0521c] hover:underline cursor-pointer"
+                      className="text-[11px] font-semibold text-[#e0511b] hover:underline cursor-pointer"
                     >
-                      Sélectionner tout {matiereNiveau}
+                      Tout sélectionner
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] rounded-xl">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] rounded-[12px]">
                     {classes
-                      .filter((cls) => (matiereNiveau === "L1" ? cls.niveau === "L1" || cls.niveau === "NB" : cls.niveau === "L2"))
+                      .filter((cls) => cls.niveau === matiereNiveau)
                       .map((cls) => {
                         const checked = matiereClasses.includes(cls.code);
                         return (
                           <label
                             key={cls.id}
-                            className={`flex items-center gap-2 p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                            className={`flex items-center gap-2 p-2.5 rounded-[10px] border text-xs font-medium cursor-pointer transition-colors ${
                               checked
-                                ? "bg-white dark:bg-[#111821] border-[#0f2744] dark:border-[#e0521c] text-[#0f2744] dark:text-[#F5F7FA] shadow-xs font-bold"
-                                : "border-slate-200 dark:border-[#263241] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-100/60 dark:hover:bg-[#192535]"
+                                ? "bg-white dark:bg-[#111821] border-[#0e2643] dark:border-[#e0511b] text-[#0e2643] dark:text-[#F5F7FA] font-bold"
+                                : "border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-white/60 dark:hover:bg-[#192535]"
                             }`}
                           >
                             <input
@@ -744,7 +814,7 @@ export default function AdminAcademiquePage() {
                                   setMatiereClasses(matiereClasses.filter((c) => c !== cls.code));
                                 }
                               }}
-                              className="rounded border-slate-300 dark:border-[#263241] text-[#0f2744] dark:text-[#e0521c] focus:ring-[#0f2744]"
+                              className="rounded border-[#cfd8e3] dark:border-[#263241] text-[#0e2643] dark:text-[#e0511b] focus:ring-[#0e2643]"
                             />
                             <span>{cls.code}</span>
                           </label>
@@ -753,12 +823,12 @@ export default function AdminAcademiquePage() {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#263241]">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setMatiereModal(false)}>
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
+                  <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={() => setMatiereModal(false)}>
                     Annuler
                   </Button>
-                  <Button type="submit" variant="accent" size="sm" disabled={!matiereName.trim() || matiereClasses.length === 0}>
-                    Ajouter la matière
+                  <Button type="submit" variant="accent" size="sm" className="min-h-[42px]" disabled={!matiereName.trim() || matiereClasses.length === 0}>
+                    Ajouter
                   </Button>
                 </div>
               </form>
@@ -768,20 +838,20 @@ export default function AdminAcademiquePage() {
 
         {/* Modal Suppression */}
         {deleteConfirm && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-xl max-w-sm w-full p-6 shadow-xl border border-slate-200/90 dark:border-[#263241] space-y-4">
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-sm w-full p-5 border border-[#e6ebf2] dark:border-[#263241] space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-800/50 flex items-center justify-center shrink-0">
-                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
+                <div className="w-10 h-10 rounded-[12px] bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-800/50 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" strokeWidth={1.8} />
                 </div>
                 <div>
-                  <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA]">Supprimer « {deleteConfirm.name} »</h3>
-                  <p className="text-xs text-slate-600 dark:text-[#AAB4C0] mt-1">Cette action est irréversible et peut affecter les étudiants et cours associés.</p>
+                  <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">Supprimer « {deleteConfirm.name} »</h3>
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] mt-1 leading-relaxed">Cette action est irréversible et peut affecter les étudiants et cours associés.</p>
                 </div>
               </div>
-              <div className="border-t border-slate-100 dark:border-[#263241] pt-3 flex justify-end gap-2">
-                <Button variant="ghost" size="sm" className="rounded-lg text-xs" onClick={() => setDeleteConfirm(null)}>Annuler</Button>
-                <Button variant="danger" size="sm" className="rounded-lg text-xs" onClick={() => {
+              <div className="border-t border-[#e6ebf2] dark:border-[#263241] pt-3 flex justify-end gap-2.5">
+                <Button variant="outline" size="sm" className="min-h-[40px]" onClick={() => setDeleteConfirm(null)}>Annuler</Button>
+                <Button variant="danger" size="sm" className="min-h-[40px]" onClick={() => {
                   if (deleteConfirm.type === "filiere") handleDeleteFiliere(deleteConfirm.id);
                   else if (deleteConfirm.type === "classe") handleDeleteClasse(deleteConfirm.id);
                   else handleDeleteMatiere(deleteConfirm.id);
@@ -793,26 +863,29 @@ export default function AdminAcademiquePage() {
 
         {/* Modal Modifier Matière */}
         {editMatiereModal && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-            <div className="bg-white dark:bg-[#111821] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-[#263241] space-y-4 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#263241]">
-                <div>
-                  <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">Modifier la Matière</h3>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0]">Intitulé et classes concernées</p>
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-lg w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Modifier la matière</h3>
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">Intitulé et classes concernées</p>
                 </div>
-                <button onClick={() => setEditMatiereModal(false)} className="p-1.5 text-slate-400 dark:text-[#AAB4C0] hover:text-slate-700 dark:hover:text-[#F5F7FA] rounded-lg hover:bg-slate-100 dark:hover:bg-[#151D27] cursor-pointer">
-                  <X className="w-5 h-5" />
+                <button
+                  onClick={() => setEditMatiereModal(false)}
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <form onSubmit={handleSaveEditMatiere} className="space-y-4">
+              <form onSubmit={handleSaveEditMatiere} className="p-5 overflow-y-auto space-y-4">
                 {/* Code matière */}
-                <div className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-[#151D27] rounded-xl border border-slate-200 dark:border-[#263241]">
+                <div className="flex items-center justify-between p-3.5 bg-[#f5f7fa] dark:bg-[#151D27] rounded-[12px] border border-[#e6ebf2] dark:border-[#263241]">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#AAB4C0] block mb-0.5">Code matière</span>
-                    <span className="font-mono text-base font-extrabold text-[#e0521c]">{autoMatiereCode}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5a6a80] dark:text-[#AAB4C0] block mb-0.5">Code matière</span>
+                    <span className="font-mono text-base font-bold text-[#e0511b]">{autoMatiereCode}</span>
                   </div>
-                  <span className="text-xs text-slate-400 dark:text-[#687585] font-medium">Identifiant unique</span>
+                  <span className="text-xs text-[#8a98ab] dark:text-[#687585] font-medium">Identifiant unique</span>
                 </div>
 
                 <Input
@@ -825,55 +898,85 @@ export default function AdminAcademiquePage() {
 
                 {/* Niveau académique */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#F5F7FA]">
-                    Niveau d&apos;enseignement <span className="text-[#e0521c]">*</span>
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    Niveau d&apos;enseignement <span className="text-[#e0511b]">*</span>
                   </label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleNiveauChange("NB")}
+                      className={`min-h-[42px] flex items-center justify-center px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
+                        matiereNiveau === "NB"
+                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0]"
+                      }`}
+                    >
+                      <span>NB</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleNiveauChange("L1")}
-                      className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                      className={`min-h-[42px] flex items-center justify-center px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                         matiereNiveau === "L1"
-                          ? "bg-[#0f2744] dark:bg-[#e0521c] text-white border-[#0f2744] dark:border-[#e0521c] shadow-sm"
-                          : "bg-slate-50 dark:bg-[#151D27] border-slate-200 dark:border-[#263241] text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0]"
                       }`}
                     >
-                      <span>Licence 1 (L1)</span>
+                      <span>Licence 1</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleNiveauChange("L2")}
-                      className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                      className={`min-h-[42px] flex items-center justify-center px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                         matiereNiveau === "L2"
-                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b] shadow-sm"
-                          : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0]"
                       }`}
                     >
-                      <span>Licence 2 (L2)</span>
+                      <span>Licence 2</span>
                     </button>
                   </div>
+                </div>
+
+                {/* Enseignant responsable */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    Enseignant responsable
+                  </label>
+                  <select
+                    value={matiereProfId}
+                    onChange={(e) => setMatiereProfId(e.target.value)}
+                    className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] rounded-[12px] px-3.5 focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
+                  >
+                    <option value="">— Non assigné / Choisir un enseignant —</option>
+                    {profs.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.full_name}{p.specialite ? ` (${p.specialite})` : ""}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 {/* Semestre d'enseignement */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#F5F7FA]">
-                      Semestre d&apos;enseignement <span className="text-[#e0521c]">*</span>
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Semestre d&apos;enseignement <span className="text-[#e0511b]">*</span>
                     </label>
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-[#AAB4C0]">
-                      {matiereNiveau === "L1" ? "L1 : Semestre 1 ou 2" : "L2 : Semestre 3 ou 4"}
+                    <span className="text-[11px] font-semibold text-[#5a6a80] dark:text-[#AAB4C0]">
+                      {matiereNiveau === "NB" ? "Session NB" : matiereNiveau === "L1" ? "L1 : S1 ou S2" : "L2 : S3 ou S4"}
                     </span>
                   </div>
 
-                  {matiereNiveau === "L1" ? (
-                    <div className="grid grid-cols-2 gap-3">
+                  {matiereNiveau !== "L2" ? (
+                    <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         onClick={() => setMatiereSemestre("S1")}
-                        className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                        className={`min-h-[42px] flex items-center justify-center gap-2 px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                           matiereSemestre === "S1"
-                            ? "bg-[#0f2744] dark:bg-[#e0521c] text-white border-[#0f2744] dark:border-[#e0521c] shadow-sm"
-                            : "bg-slate-50 dark:bg-[#151D27] border-slate-200 dark:border-[#263241] text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-[#eef2f7] dark:hover:bg-[#192535]"
                         }`}
                       >
                         <span>Semestre 1 (S1)</span>
@@ -881,24 +984,24 @@ export default function AdminAcademiquePage() {
                       <button
                         type="button"
                         onClick={() => setMatiereSemestre("S2")}
-                        className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                        className={`min-h-[42px] flex items-center justify-center gap-2 px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                           matiereSemestre === "S2"
-                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b] shadow-sm"
-                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-[#eef2f7] dark:hover:bg-[#192535]"
                         }`}
                       >
                         <span>Semestre 2 (S2)</span>
                       </button>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         onClick={() => setMatiereSemestre("S3")}
-                        className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                        className={`min-h-[42px] flex items-center justify-center gap-2 px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                           matiereSemestre === "S3"
-                            ? "bg-[#e0511b] text-white border-[#e0511b] shadow-sm"
-                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                            ? "bg-[#e0511b] text-white border-[#e0511b]"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-[#eef2f7] dark:hover:bg-[#192535]"
                         }`}
                       >
                         <span>Semestre 3 (S3)</span>
@@ -906,10 +1009,10 @@ export default function AdminAcademiquePage() {
                       <button
                         type="button"
                         onClick={() => setMatiereSemestre("S4")}
-                        className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                        className={`min-h-[42px] flex items-center justify-center gap-2 px-3 rounded-[12px] border text-xs font-bold transition-colors cursor-pointer ${
                           matiereSemestre === "S4"
-                            ? "bg-[#e0511b] text-white border-[#e0511b] shadow-sm"
-                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#192535]"
+                            ? "bg-[#e0511b] text-white border-[#e0511b]"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0] hover:bg-[#eef2f7] dark:hover:bg-[#192535]"
                         }`}
                       >
                         <span>Semestre 4 (S4)</span>
@@ -919,10 +1022,10 @@ export default function AdminAcademiquePage() {
                 </div>
 
                 {/* Classes concernées */}
-                <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-[#263241]">
+                <div className="space-y-2 pt-2 border-t border-[#e6ebf2] dark:border-[#263241]">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#F5F7FA]">
-                      Classes concernées ({matiereNiveau}) <span className="text-[#e0521c]">*</span>
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                      Classes concernées ({matiereNiveau}) <span className="text-[#e0511b]">*</span>
                     </label>
                     <button
                       type="button"
@@ -930,24 +1033,24 @@ export default function AdminAcademiquePage() {
                         const available = classes.filter((c) => c.niveau === matiereNiveau).map((c) => c.code);
                         setMatiereClasses(available.length > 0 ? available : (matiereNiveau === "L1" ? ["L1-MPI", "L1-SML", "L1-MIASS"] : ["L2-MPI", "L2-SML", "L2-MIASS"]));
                       }}
-                      className="text-[11px] font-bold text-[#e0521c] hover:underline cursor-pointer"
+                      className="text-[11px] font-semibold text-[#e0511b] hover:underline cursor-pointer"
                     >
-                      Sélectionner tout {matiereNiveau}
+                      Tout sélectionner
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] rounded-xl">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] rounded-[12px]">
                     {classes
-                      .filter((cls) => (matiereNiveau === "L1" ? cls.niveau === "L1" || cls.niveau === "NB" : cls.niveau === "L2"))
+                      .filter((cls) => cls.niveau === matiereNiveau)
                       .map((cls) => {
                         const checked = matiereClasses.includes(cls.code);
                         return (
                           <label
                             key={cls.id}
-                            className={`flex items-center gap-2 p-2.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                            className={`flex items-center gap-2 p-2.5 rounded-[10px] border text-xs font-medium cursor-pointer transition-colors ${
                               checked
-                                ? "bg-white dark:bg-[#111821] border-[#0f2744] dark:border-[#e0521c] text-[#0f2744] dark:text-[#F5F7FA] shadow-xs font-bold"
-                                : "border-slate-200 dark:border-[#263241] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-100/60 dark:hover:bg-[#192535]"
+                                ? "bg-white dark:bg-[#111821] border-[#0e2643] dark:border-[#e0511b] text-[#0e2643] dark:text-[#F5F7FA] font-bold"
+                                : "border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-white/60 dark:hover:bg-[#192535]"
                             }`}
                           >
                             <input
@@ -960,7 +1063,7 @@ export default function AdminAcademiquePage() {
                                   setMatiereClasses(matiereClasses.filter((c) => c !== cls.code));
                                 }
                               }}
-                              className="rounded border-slate-300 dark:border-[#263241] text-[#0f2744] dark:text-[#e0521c] focus:ring-[#0f2744]"
+                              className="rounded border-[#cfd8e3] dark:border-[#263241] text-[#0e2643] dark:text-[#e0511b] focus:ring-[#0e2643]"
                             />
                             <span>{cls.code}</span>
                           </label>
@@ -969,12 +1072,12 @@ export default function AdminAcademiquePage() {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#263241]">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setEditMatiereModal(false)}>
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
+                  <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={() => setEditMatiereModal(false)}>
                     Annuler
                   </Button>
-                  <Button type="submit" variant="accent" size="sm" disabled={!matiereName.trim() || matiereClasses.length === 0}>
-                    Enregistrer les modifications
+                  <Button type="submit" variant="accent" size="sm" className="min-h-[42px]" disabled={!matiereName.trim() || matiereClasses.length === 0}>
+                    Enregistrer
                   </Button>
                 </div>
               </form>

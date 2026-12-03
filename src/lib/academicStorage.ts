@@ -194,7 +194,7 @@ export async function syncCoursesWithServer(): Promise<Cours[]> {
         });
         try {
           localStorage.setItem(STORAGE_KEYS.COURS, JSON.stringify(cleaned));
-        } catch {}
+        } catch { }
       }
 
       window.dispatchEvent(new Event("has_academic_storage_updated"));
@@ -471,7 +471,7 @@ export function getStoredProfesseurs(): Professeur[] {
   if ((updated || cleaned.length !== merged.length) && typeof window !== "undefined") {
     try {
       localStorage.setItem(STORAGE_KEYS.PROFESSEURS, JSON.stringify(cleaned));
-    } catch {}
+    } catch { }
   }
 
   return cleaned.map((p) => ({
@@ -615,6 +615,9 @@ export function getStudentsForProfesseur(prof: Partial<Professeur>): Profile[] {
 // === GESTION DES SALONS DE DISCUSSION (L'ADMIN PEUT EN CRÉER / SUPPRIMER) ===
 export function getStoredSalons(): ChatSalon[] {
   return getStorageItem<ChatSalon[]>(STORAGE_KEYS.SALONS, DEFAULT_SALONS);
+  const stored = getStorageItem<ChatSalon[]>(STORAGE_KEYS.SALONS, DEFAULT_SALONS);
+  const missingDefaults = DEFAULT_SALONS.filter((ds) => !stored.some((s) => s.id === ds.id));
+  return missingDefaults.length > 0 ? [...missingDefaults, ...stored] : stored;
 }
 
 export function saveSalon(salon: ChatSalon): void {
@@ -635,13 +638,13 @@ export function deleteSalon(id: string): void {
 
 /**
  * Filtre les salons accessibles à un utilisateur selon son rôle, son niveau et sa classe.
- * L'administrateur a accès à TOUS les salons.
- * L'enseignant a accès au salon général et aux salons des niveaux/classes qu'il enseigne.
- * L'étudiant ne peut accéder QU'AU salon général, au salon de son niveau (ex: L1) et au salon de sa classe (ex: L1 MPI).
+ * L'administrateur et l'enseignant accèdent à tous les salons.
+ * L'étudiant ne peut accéder QU'AU salon de son propre niveau (NB, L1 ou L2) / classe.
  */
 export function getAccessibleSalons(
   role?: UserRole,
-  userNiveau?: string
+  userNiveau?: string,
+  userClasseCode?: string
 ): ChatSalon[] {
   const stored = getStoredSalons();
   const all = stored.length > 0 ? stored : DEFAULT_SALONS;
@@ -649,192 +652,230 @@ export function getAccessibleSalons(
   // Admins and professors see all salons
   if (role === "admin" || role === "professeur") return all;
 
-  // Students only see the salon matching their niveau
-  if (role === "etudiant" && userNiveau) {
-    const niveau = userNiveau.toUpperCase();
+  // Students only see the salon matching their own level/class
+  if (role === "etudiant") {
+    const classeNorm = normalizeClasseCode(userClasseCode);
+    const niveau = (
+      userNiveau ||
+      (classeNorm.startsWith("NB") ? "NB" : classeNorm.startsWith("L2") ? "L2" : "L1")
+    ).toUpperCase();
+
     const filtered = all.filter((s) => {
+      if (s.type === "classe" && s.classe) {
+        const sClasseNorm = normalizeClasseCode(s.classe);
+        if (classeNorm) return sClasseNorm === classeNorm;
+        return sClasseNorm.startsWith(niveau);
+      }
       if (s.niveau) return s.niveau.toUpperCase() === niveau;
-      // Fallback: match by salon ID (e.g. salon-l1 for L1)
       return s.id.toLowerCase().includes(niveau.toLowerCase());
     });
-    return filtered.length > 0 ? filtered : all;
+
+    if (filtered.length > 0) return filtered;
+    return DEFAULT_SALONS.filter((d) => d.niveau?.toUpperCase() === niveau);
   }
 
   return all;
 }
 
-/**
- * Filtre les professeurs pour un étudiant selon sa classe et son niveau.
- * Un étudiant de L1 MPI ne verra que les professeurs qui enseignent en L1 MPI !
- */
-export function getAccessibleProfesseurs(
-  userNiveau?: string,
-  userClasse?: string
-): Professeur[] {
-  const allProfs = getStoredProfesseurs();
-  if (!userClasse && !userNiveau) return allProfs;
+  /**
+   * Filtre les professeurs pour un étudiant selon sa classe et son niveau.
+   * Un étudiant de L1 MPI ne verra que les professeurs qui enseignent en L1 MPI !
+   */
+  export function getAccessibleProfesseurs(
+    userNiveau?: string,
+    userClasse?: string
+  ): Professeur[] {
+    const allProfs = getStoredProfesseurs();
+    if (!userClasse && !userNiveau) return allProfs;
 
-  const targetNiveau = (userNiveau || "L1").toUpperCase();
-  const targetClasse = (userClasse || "L1 MPI").toUpperCase().replace("-", " ");
+    const targetNiveau = (userNiveau || "L1").toUpperCase();
+    const targetClasse = (userClasse || "L1 MPI").toUpperCase().replace("-", " ");
 
-  return allProfs.filter((prof) => {
-    // Vérifier si le prof a au moins une matière enseignée dans la classe ou le niveau de l'étudiant
-    const teachesClasse = prof.classes.some((c) => {
-      const normalized = c.toUpperCase().replace("-", " ");
-      return normalized === targetClasse || targetClasse.includes(normalized) || normalized.includes(targetClasse);
-    });
-
-    const teachesNiveau = prof.niveaux.some((n) => n.toUpperCase() === targetNiveau);
-
-    const teachesMatiereInClasse = prof.matieres?.some((m) => {
-      const matchNiv = m.niveau.toUpperCase() === targetNiveau;
-      const matchCls = m.classes?.some((mc) => {
-        const norm = mc.toUpperCase().replace("-", " ");
-        return norm === targetClasse || targetClasse.includes(norm) || norm.includes(targetClasse);
+    return allProfs.filter((prof) => {
+      // Vérifier si le prof a au moins une matière enseignée dans la classe ou le niveau de l'étudiant
+      const teachesClasse = prof.classes.some((c) => {
+        const normalized = c.toUpperCase().replace("-", " ");
+        return normalized === targetClasse || targetClasse.includes(normalized) || normalized.includes(targetClasse);
       });
-      return matchCls || matchNiv;
+
+      const teachesNiveau = prof.niveaux.some((n) => n.toUpperCase() === targetNiveau);
+
+      const teachesMatiereInClasse = prof.matieres?.some((m) => {
+        const matchNiv = m.niveau.toUpperCase() === targetNiveau;
+        const matchCls = m.classes?.some((mc) => {
+          const norm = mc.toUpperCase().replace("-", " ");
+          return norm === targetClasse || targetClasse.includes(norm) || norm.includes(targetClasse);
+        });
+        return matchCls || matchNiv;
+      });
+
+      return teachesClasse || teachesMatiereInClasse || (teachesNiveau && !prof.classes.length);
     });
-
-    return teachesClasse || teachesMatiereInClasse || (teachesNiveau && !prof.classes.length);
-  });
-}
-
-// === GESTION DE LA MESSAGERIE DIRECTE RÉELLE (PAS DE FAUSSES DONNÉES) ===
-export function getStoredDirectMessages(): Message[] {
-  return getStorageItem<Message[]>(STORAGE_KEYS.MESSAGES, []);
-}
-
-export function saveDirectMessage(msg: Message): void {
-  const list = getStoredDirectMessages();
-  list.unshift(msg);
-  setStorageItem(STORAGE_KEYS.MESSAGES, list);
-}
-
-export function markDirectMessageRead(id: string): void {
-  const list = getStoredDirectMessages();
-  const updated = list.map((m) => (m.id === id ? { ...m, is_read: true } : m));
-  setStorageItem(STORAGE_KEYS.MESSAGES, updated);
-}
-
-// === GÉNÉRATEUR DE LIENS GOOGLE MEET (https://meet.google.com/xxx-xxxx-xxx) STRICTEMENT QUE DES LETTRES ===
-export function generateMeetLink(): string {
-  // Purement des lettres minuscules de a à z (aucun chiffre)
-  const chars = "abcdefghijklmnopqrstuvwxyz";
-  const seg = (n: number) =>
-    Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-  return `https://meet.google.com/${seg(3)}-${seg(4)}-${seg(3)}`;
-}
-
-// Convertit un fichier téléversé en Data URL Base64 pour persistance permanente dans le navigateur
-export function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = (err) => reject(err);
-    reader.readAsDataURL(file);
-  });
-}
-
-// === GESTION DES FILIÈRES (PERSISTÉ EN LOCALSTORAGE - 3 FILIÈRES OFFICIELLES) ===
-export function getStoredFilieres(): Filiere[] {
-  const list = getStorageItem<Filiere[]>(STORAGE_KEYS.FILIERES, MOCK_FILIERES);
-  // Filtrer impérativement toute ancienne trace de PRÉPA
-  const cleaned = list.filter((f) => f.code !== "PRÉPA" && f.id !== "44444444-4444-4444-4444-444444444444");
-  return cleaned.length > 0 ? cleaned : MOCK_FILIERES;
-}
-
-export function saveFiliere(filiere: Filiere): void {
-  const list = getStoredFilieres();
-  const index = list.findIndex((f) => f.id === filiere.id);
-  if (index >= 0) {
-    list[index] = filiere;
-  } else {
-    list.unshift(filiere);
   }
-  setStorageItem(STORAGE_KEYS.FILIERES, list);
-}
 
-export function deleteFiliere(id: string): void {
-  const list = getStoredFilieres().filter((f) => f.id !== id);
-  setStorageItem(STORAGE_KEYS.FILIERES, list);
-}
-
-// === GESTION DES CLASSES (PERSISTÉ EN LOCALSTORAGE) ===
-export function getStoredClasses(): Classe[] {
-  return getStorageItem<Classe[]>(STORAGE_KEYS.CLASSES, MOCK_CLASSES);
-}
-
-export function saveClasse(cls: Classe): void {
-  const list = getStoredClasses();
-  const index = list.findIndex((c) => c.id === cls.id);
-  if (index >= 0) {
-    list[index] = cls;
-  } else {
-    list.unshift(cls);
+  // === GESTION DE LA MESSAGERIE DIRECTE RÉELLE (PAS DE FAUSSES DONNÉES) ===
+  export function getStoredDirectMessages(): Message[] {
+    return getStorageItem<Message[]>(STORAGE_KEYS.MESSAGES, []);
   }
-  setStorageItem(STORAGE_KEYS.CLASSES, list);
-}
 
-export function deleteClasse(id: string): void {
-  const list = getStoredClasses().filter((c) => c.id !== id);
-  setStorageItem(STORAGE_KEYS.CLASSES, list);
-}
+  export function saveDirectMessage(msg: Message): void {
+    const list = getStoredDirectMessages();
+    list.unshift(msg);
+    setStorageItem(STORAGE_KEYS.MESSAGES, list);
+  }
 
-// === GESTION DES MATIÈRES (PERSISTÉ EN LOCALSTORAGE AVEC CLASSES CONCERNÉES ET PROFESSEUR) ===
-export function getStoredMatieres(): Matiere[] {
-  const list = getStorageItem<Matiere[]>(STORAGE_KEYS.MATIERES, MOCK_MATIERES);
-  // Synchroniser automatiquement avec les matières officielles de référence si manquantes
-  const missingDefaults = MOCK_MATIERES.filter(
-    (dm) => !list.some((m) => m.id === dm.id || m.name.toLowerCase() === dm.name.toLowerCase())
-  );
-  const fullList = missingDefaults.length > 0 ? [...list, ...missingDefaults] : list;
-  const profs = getStoredProfesseurs();
+  export function markDirectMessageRead(id: string): void {
+    const list = getStoredDirectMessages();
+    const updated = list.map((m) => (m.id === id ? { ...m, is_read: true } : m));
+    setStorageItem(STORAGE_KEYS.MESSAGES, updated);
+  }
 
-  return fullList.map((m, idx) => {
-    const defaultM = MOCK_MATIERES.find((dm) => dm.id === m.id || dm.name.toLowerCase() === m.name.toLowerCase());
-    const code = m.code?.startsWith("MAT") ? m.code : (defaultM?.code || `MAT${String(idx + 1).padStart(3, "0")}`);
-    const classes = m.classes && m.classes.length > 0 ? m.classes : (defaultM?.classes || ["L1-MPI"]);
-    const niveau = defaultM?.niveau || m.niveau || (classes.some((c) => c.startsWith("L2")) ? "L2" : "L1");
+  // === GÉNÉRATEUR DE LIENS GOOGLE MEET (https://meet.google.com/xxx-xxxx-xxx) STRICTEMENT QUE DES LETTRES ===
+  export function generateMeetLink(): string {
+    // Purement des lettres minuscules de a à z (aucun chiffre)
+    const chars = "abcdefghijklmnopqrstuvwxyz";
+    const seg = (n: number) =>
+      Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    return `https://meet.google.com/${seg(3)}-${seg(4)}-${seg(3)}`;
+  }
 
-    // Trouver le professeur assigné
-    let assignedProf = profs.find((p) => p.id === m.professeur_id);
-    if (!assignedProf) {
-      assignedProf = profs.find((p) =>
-        p.matieres?.some(
-          (pm) => pm.code === code || pm.nom.toLowerCase() === m.name.toLowerCase()
-        )
-      );
+  // Convertit un fichier téléversé en Data URL Base64 pour persistance permanente dans le navigateur
+  export function fileToDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (err) => reject(err);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // === GESTION DES FILIÈRES (PERSISTÉ EN LOCALSTORAGE - 3 FILIÈRES OFFICIELLES) ===
+  export function getStoredFilieres(): Filiere[] {
+    const list = getStorageItem<Filiere[]>(STORAGE_KEYS.FILIERES, MOCK_FILIERES);
+    // Filtrer impérativement toute ancienne trace de PRÉPA
+    const cleaned = list.filter((f) => f.code !== "PRÉPA" && f.id !== "44444444-4444-4444-4444-444444444444");
+    return cleaned.length > 0 ? cleaned : MOCK_FILIERES;
+  }
+
+  export function saveFiliere(filiere: Filiere): void {
+    const list = getStoredFilieres();
+    const index = list.findIndex((f) => f.id === filiere.id);
+    if (index >= 0) {
+      list[index] = filiere;
+    } else {
+      list.unshift(filiere);
     }
-
-    return {
-      ...m,
-      code,
-      classes,
-      niveau,
-      professeur_id: assignedProf?.id || m.professeur_id || null,
-      professeur: assignedProf || null,
-    };
-  });
-}
-
-export function saveMatiere(mat: Matiere): void {
-  const list = getStoredMatieres();
-  const index = list.findIndex((m) => m.id === mat.id);
-  if (index >= 0) {
-    list[index] = mat;
-  } else {
-    list.unshift(mat);
+    setStorageItem(STORAGE_KEYS.FILIERES, list);
   }
-  setStorageItem(STORAGE_KEYS.MATIERES, list);
 
-  // Synchroniser automatiquement l'enseignant assigné
-  if (mat.professeur_id) {
+  export function deleteFiliere(id: string): void {
+    const list = getStoredFilieres().filter((f) => f.id !== id);
+    setStorageItem(STORAGE_KEYS.FILIERES, list);
+  }
+
+  // === GESTION DES CLASSES (PERSISTÉ EN LOCALSTORAGE) ===
+  export function getStoredClasses(): Classe[] {
+    return getStorageItem<Classe[]>(STORAGE_KEYS.CLASSES, MOCK_CLASSES);
+  }
+
+  export function saveClasse(cls: Classe): void {
+    const list = getStoredClasses();
+    const index = list.findIndex((c) => c.id === cls.id);
+    if (index >= 0) {
+      list[index] = cls;
+    } else {
+      list.unshift(cls);
+    }
+    setStorageItem(STORAGE_KEYS.CLASSES, list);
+  }
+
+  export function deleteClasse(id: string): void {
+    const list = getStoredClasses().filter((c) => c.id !== id);
+    setStorageItem(STORAGE_KEYS.CLASSES, list);
+  }
+
+  // === GESTION DES MATIÈRES (PERSISTÉ EN LOCALSTORAGE AVEC CLASSES CONCERNÉES ET PROFESSEUR) ===
+  export function getStoredMatieres(): Matiere[] {
+    const list = getStorageItem<Matiere[]>(STORAGE_KEYS.MATIERES, MOCK_MATIERES);
+    // Synchroniser automatiquement avec les matières officielles de référence si manquantes
+    const missingDefaults = MOCK_MATIERES.filter(
+      (dm) => !list.some((m) => m.id === dm.id || m.name.toLowerCase() === dm.name.toLowerCase())
+    );
+    const fullList = missingDefaults.length > 0 ? [...list, ...missingDefaults] : list;
     const profs = getStoredProfesseurs();
+
+    return fullList.map((m, idx) => {
+      const defaultM = MOCK_MATIERES.find((dm) => dm.id === m.id || dm.name.toLowerCase() === m.name.toLowerCase());
+      const code = m.code?.startsWith("MAT") ? m.code : (defaultM?.code || `MAT${String(idx + 1).padStart(3, "0")}`);
+      const classes = m.classes && m.classes.length > 0 ? m.classes : (defaultM?.classes || ["L1-MPI"]);
+      const niveau = defaultM?.niveau || m.niveau || (classes.some((c) => c.startsWith("L2")) ? "L2" : "L1");
+
+      // Respecter strictement le professeur choisi explicitement sur la matière
+      const mNiveau =
+        m.niveau ||
+        ((m.classes || []).some((c) => c.startsWith("NB"))
+          ? "NB"
+          : (m.classes || []).some((c) => c.startsWith("L2"))
+            ? "L2"
+            : "L1");
+      const defaultByLevel = MOCK_MATIERES.find(
+        (dm) =>
+          dm.id === m.id ||
+          (dm.name.toLowerCase() === m.name.toLowerCase() && (dm.niveau || "L1") === mNiveau)
+      );
+      const resolvedNiveau = defaultByLevel?.niveau || mNiveau;
+      const targetProfId = m.professeur_id !== undefined ? m.professeur_id : defaultByLevel?.professeur_id;
+      let assignedProf = targetProfId ? profs.find((p) => p.id === targetProfId) : undefined;
+      if (!assignedProf && m.professeur_id === undefined) {
+        assignedProf = profs.find((p) =>
+          p.matieres?.some(
+            (pm) =>
+              pm.code === code ||
+              (pm.nom.toLowerCase() === m.name.toLowerCase() && (pm.niveau || "L1") === resolvedNiveau)
+          )
+        );
+      }
+
+      return {
+        ...m,
+        code,
+        classes,
+        niveau: resolvedNiveau,
+        professeur_id: assignedProf?.id ?? targetProfId ?? null,
+        professeur: assignedProf || null,
+      };
+    });
+  }
+
+  export function saveMatiere(mat: Matiere): void {
+    const list = getStorageItem<Matiere[]>(STORAGE_KEYS.MATIERES, MOCK_MATIERES);
+    const fullList = [
+      ...list,
+      ...MOCK_MATIERES.filter(
+        (dm) =>
+          !list.some(
+            (m) =>
+              m.id === dm.id ||
+              (m.name.toLowerCase() === dm.name.toLowerCase() && (m.niveau || "L1") === (dm.niveau || "L1"))
+          )
+      ),
+    ];
+    const index = fullList.findIndex((m) => m.id === mat.id);
+    if (index >= 0) {
+      fullList[index] = mat;
+    } else {
+      fullList.unshift(mat);
+    }
+    setStorageItem(STORAGE_KEYS.MATIERES, fullList);
+
+    // Synchroniser l'enseignant assigné sans toucher aux matières d'autres niveaux
+    const profs = getStoredProfesseurs();
+    const matNiveau = mat.niveau || "L1";
     const updatedProfs = profs.map((p) => {
-      const isTarget = p.id === mat.professeur_id;
+      const isTarget = Boolean(mat.professeur_id && p.id === mat.professeur_id);
       const currentMatieres = p.matieres || [];
       const alreadyHas = currentMatieres.some(
-        (pm) => pm.code === mat.code || pm.nom.toLowerCase() === mat.name.toLowerCase()
+        (pm) => pm.code === mat.code || (pm.nom.toLowerCase() === mat.name.toLowerCase() && (pm.niveau || "L1") === matNiveau)
       );
 
       if (isTarget) {
@@ -842,15 +883,19 @@ export function saveMatiere(mat: Matiere): void {
           id: mat.id,
           nom: mat.name,
           code: mat.code,
-          niveau: mat.niveau || "L1",
+          niveau: matNiveau,
           classes: mat.classes || [],
         };
         const nextMatieres = alreadyHas
-          ? currentMatieres.map((pm) => (pm.code === mat.code ? newMatiereItem : pm))
+          ? currentMatieres.map((pm) =>
+            pm.code === mat.code || (pm.nom.toLowerCase() === mat.name.toLowerCase() && (pm.niveau || "L1") === matNiveau)
+              ? newMatiereItem
+              : pm
+          )
           : [...currentMatieres, newMatiereItem];
 
         const combinedClasses = Array.from(new Set([...p.classes, ...(mat.classes || [])]));
-        const combinedNiveaux = Array.from(new Set([...p.niveaux, mat.niveau || "L1"]));
+        const combinedNiveaux = Array.from(new Set([...p.niveaux, matNiveau]));
 
         return {
           ...p,
@@ -859,747 +904,722 @@ export function saveMatiere(mat: Matiere): void {
           niveaux: combinedNiveaux,
           specialite: deduceSpecialiteFromMatieres(nextMatieres, p.specialite),
         };
-      } else {
-        const filtered = currentMatieres.filter(
-          (pm) => pm.code !== mat.code && pm.nom.toLowerCase() !== mat.name.toLowerCase()
-        );
-        return {
-          ...p,
-          matieres: filtered,
-          specialite: deduceSpecialiteFromMatieres(filtered, p.specialite),
-        };
       }
+
+      const filtered = currentMatieres.filter(
+        (pm) =>
+          !(
+            pm.code === mat.code ||
+            (pm.nom.toLowerCase() === mat.name.toLowerCase() && (pm.niveau || "L1") === matNiveau)
+          )
+      );
+      return {
+        ...p,
+        matieres: filtered,
+        specialite: deduceSpecialiteFromMatieres(filtered, p.specialite),
+      };
     });
     setStorageItem(STORAGE_KEYS.PROFESSEURS, updatedProfs);
   }
-}
 
-export function deleteMatiere(id: string): void {
-  const list = getStoredMatieres().filter((m) => m.id !== id);
-  setStorageItem(STORAGE_KEYS.MATIERES, list);
-}
-
-/**
- * Génère automatiquement le prochain code matière au format MAT001, MAT002...
- */
-export function getNextMatiereCode(): string {
-  const matieres = getStoredMatieres();
-  const existingCodes = new Set(matieres.map((m) => m.code?.toUpperCase().trim()));
-  let count = 1;
-  while (existingCodes.has(`MAT${String(count).padStart(3, "0")}`)) {
-    count++;
+  export function deleteMatiere(id: string): void {
+    const list = getStoredMatieres().filter((m) => m.id !== id);
+    setStorageItem(STORAGE_KEYS.MATIERES, list);
   }
-  return `MAT${String(count).padStart(3, "0")}`;
-}
 
-export function normalizeClasseCode(code?: string | null): string {
-  if (!code) return "";
-  return code.toUpperCase().replace(/[\s\-_]/g, "");
-}
+  /**
+   * Génère automatiquement le prochain code matière au format MAT001, MAT002...
+   */
+  export function getNextMatiereCode(): string {
+    const matieres = getStoredMatieres();
+    const existingCodes = new Set(matieres.map((m) => m.code?.toUpperCase().trim()));
+    let count = 1;
+    while (existingCodes.has(`MAT${String(count).padStart(3, "0")}`)) {
+      count++;
+    }
+    return `MAT${String(count).padStart(3, "0")}`;
+  }
 
-/**
- * Vérifie avec une tolérance absolue si un cours concerne un étudiant selon sa classe (ou son niveau).
- * Résout définitivement tout décalage d'espaces ("L1 MPI"), de tirets ("L1-MPI") ou de majuscules.
- */
-export function isCourseConcernedForStudent(
-  course: Cours,
-  userClasseCode?: string,
-  userNiveau?: string
-): boolean {
-  if (!userClasseCode && !userNiveau) return true;
+  export function normalizeClasseCode(code?: string | null): string {
+    if (!code) return "";
+    return code.toUpperCase().replace(/[\s\-_]/g, "");
+  }
 
-  const targetCodeNorm = normalizeClasseCode(userClasseCode);
-  const targetNiveau = (
-    userNiveau ||
-    (targetCodeNorm.startsWith("NB") ? "NB" : targetCodeNorm.startsWith("L2") ? "L2" : "L1")
-  ).toUpperCase();
+  /**
+   * Vérifie avec une tolérance absolue si un cours concerne un étudiant selon sa classe (ou son niveau).
+   * Résout définitivement tout décalage d'espaces ("L1 MPI"), de tirets ("L1-MPI") ou de majuscules.
+   */
+  export function isCourseConcernedForStudent(
+    course: Cours,
+    userClasseCode?: string,
+    userNiveau?: string
+  ): boolean {
+    if (!userClasseCode && !userNiveau) return true;
 
-  // Déterminer le niveau du cours (NB, L1 ou L2)
-  const courseLevel = (
-    course.matiere?.niveau ||
-    (course.classes && course.classes.some((cls) => cls.toUpperCase().includes("NB"))
-      ? "NB"
-      : course.classes && course.classes.some((cls) => cls.toUpperCase().includes("L2"))
-      ? "L2"
-      : "L1")
-  ).toUpperCase();
+    const targetCodeNorm = normalizeClasseCode(userClasseCode);
+    const targetNiveau = (
+      userNiveau ||
+      (targetCodeNorm.startsWith("NB") ? "NB" : targetCodeNorm.startsWith("L2") ? "L2" : "L1")
+    ).toUpperCase();
 
-  // Si le cours est du même niveau d'études (NB, L1 ou L2) que l'étudiant : visibilité garantie
-  if (courseLevel === targetNiveau) {
+    // 1. Classes spécifiées sur le cours ou sur sa matière
+    const rawClasses = [
+      ...(course.classes || []),
+      ...(course.matiere?.classes || []),
+      ...(course.classe?.code ? [course.classe.code] : []),
+    ];
+    const normalizedClasses = rawClasses.map(normalizeClasseCode).filter(Boolean);
+
+    // 2. Si des classes cibles existent, cloisonnement strict par niveau (NB / L1 / L2) puis par filière
+    if (normalizedClasses.length > 0) {
+      const levelClasses = normalizedClasses.filter((c) => c.startsWith(targetNiveau));
+      if (levelClasses.length === 0) return false;
+
+      const hasFiliereInTarget = ["MPI", "SML", "MIASS"].some((f) => targetCodeNorm.includes(f));
+      const hasSpecificFiliereInCourse = levelClasses.some((c) =>
+        ["MPI", "SML", "MIASS"].some((f) => c.includes(f))
+      );
+
+      if (hasFiliereInTarget && hasSpecificFiliereInCourse) {
+        return levelClasses.some((c) => c === targetCodeNorm || c === targetNiveau);
+      }
+      return true;
+    }
+
+    // 3. Sans classes explicites : vérification stricte du niveau de la matière / classe
+    const matNiveau = (course.matiere?.niveau || course.classe?.niveau || "").toUpperCase();
+    if (matNiveau) {
+      return matNiveau === targetNiveau;
+    }
+
     return true;
   }
 
-  // 1. Classes spécifiées sur le cours ou sur sa matière
-  const rawClasses = [
-    ...(course.classes || []),
-    ...(course.matiere?.classes || []),
-    ...(course.classe?.code ? [course.classe.code] : []),
+
+  // Emploi du temps officiel HAS (Un seul EDT par promotion L1 et L2, filières différenciées)
+  // Tous les cours officiels de HAS sont dispensés en soirée sur le créneau 21h00 - 23h00
+  export const DEFAULT_SEANCES_EDT: SeanceEDT[] = [
+    // --- PROMOTION LICENCE 1 (Semestre 2 - Cours Officiels en Ligne) ---
+    {
+      id: "seance-has-l1-analyse2-lundi",
+      classe_id: "promo-l1",
+      classe_nom: "Licence 1",
+      semestre: "Semestre 2",
+      jour: "Lundi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Analyse 2",
+      matiere_code: "MAT015",
+      professeur_nom: "Pape Ibrahima Samb",
+      professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L1",
+      filieres: ["MPI", "SML", "MIASS"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+    {
+      id: "seance-has-l1-magneto",
+      classe_id: "promo-l1",
+      classe_nom: "Licence 1",
+      semestre: "Semestre 2",
+      jour: "Mardi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Magnétostatique",
+      matiere_code: "MAT025",
+      professeur_nom: "Ndiogou Ndiaye",
+      professeur_id: "25013b47-9a78-4f97-8552-977450abdad2",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L1",
+      filieres: ["MPI", "SML"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+    {
+      id: "seance-has-l1-langage-c",
+      classe_id: "promo-l1",
+      classe_nom: "Licence 1",
+      semestre: "Semestre 2",
+      jour: "Mercredi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Langage C",
+      matiere_code: "MAT019",
+      professeur_nom: "Pape Thiam",
+      professeur_id: "5bfff82c-62a6-48d4-801f-9e9ac5421df5",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L1",
+      filieres: ["MPI"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+    {
+      id: "seance-has-l1-finance",
+      classe_id: "promo-l1",
+      classe_nom: "Licence 1",
+      semestre: "Semestre 2",
+      jour: "Mercredi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Finance des entreprises",
+      matiere_code: "MAT026",
+      professeur_nom: "El Hadji Mamour Seynabou Diop",
+      professeur_id: "prof-mamour",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L1",
+      filieres: ["MIASS"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+    {
+      id: "seance-has-l1-algebre2-vendredi",
+      classe_id: "promo-l1",
+      classe_nom: "Licence 1",
+      semestre: "Semestre 2",
+      jour: "Vendredi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Algèbre 2",
+      matiere_code: "MAT016",
+      professeur_nom: "Pape Ibrahima Samb",
+      professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L1",
+      filieres: ["MPI", "SML", "MIASS"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+
+    // --- PROMOTION LICENCE 2 (Semestre 4 - Cours Officiels en Ligne) ---
+    {
+      id: "seance-has-l2-compta-lundi",
+      classe_id: "promo-l2",
+      classe_nom: "Licence 2",
+      semestre: "Semestre 4",
+      jour: "Lundi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Comptabilité Financière",
+      matiere_code: "MAT027",
+      professeur_nom: "El Hadji Mamour Seynabou Diop",
+      professeur_id: "prof-mamour",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L2",
+      filieres: ["MIASS"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+    {
+      id: "seance-has-l2-analyse4",
+      classe_id: "promo-l2",
+      classe_nom: "Licence 2",
+      semestre: "Semestre 4",
+      jour: "Mardi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Analyse 4",
+      matiere_code: "MAT021",
+      professeur_nom: "Pape Ibrahima Samb",
+      professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L2",
+      filieres: ["MIASS", "MPI"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+    {
+      id: "seance-has-l2-proba",
+      classe_id: "promo-l2",
+      classe_nom: "Licence 2",
+      semestre: "Semestre 4",
+      jour: "Jeudi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Probabilité",
+      matiere_code: "MAT020",
+      professeur_nom: "Pape Ibrahima Samb",
+      professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L2",
+      filieres: ["MIASS", "MPI"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+    {
+      id: "seance-has-l2-chimie-org",
+      classe_id: "promo-l2",
+      classe_nom: "Licence 2",
+      semestre: "Semestre 4",
+      jour: "Jeudi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Chimie Organique",
+      matiere_code: "MAT023",
+      professeur_nom: "Ndiogou Ndiaye",
+      professeur_id: "25013b47-9a78-4f97-8552-977450abdad2",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L2",
+      filieres: ["SML"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+    {
+      id: "seance-has-l2-chimie-inorg",
+      classe_id: "promo-l2",
+      classe_nom: "Licence 2",
+      semestre: "Semestre 4",
+      jour: "Samedi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Chimie Inorganique",
+      matiere_code: "MAT024",
+      professeur_nom: "Ndiogou Ndiaye",
+      professeur_id: "25013b47-9a78-4f97-8552-977450abdad2",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L2",
+      filieres: ["SML"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+    {
+      id: "seance-has-l2-electromag",
+      classe_id: "promo-l2",
+      classe_nom: "Licence 2",
+      semestre: "Semestre 4",
+      jour: "Dimanche",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Électromagnétismes",
+      matiere_code: "MAT022",
+      professeur_nom: "Ndiogou Ndiaye",
+      professeur_id: "25013b47-9a78-4f97-8552-977450abdad2",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "L2",
+      filieres: ["MPI"],
+      created_at: "2026-10-19T17:00:00.000Z",
+      updated_at: "2026-10-19T17:00:00.000Z",
+    },
+
+    // --- PROMOTION NOUVEAUX BACHELIERS (Programme intensif de démarrage) ---
+    {
+      id: "seance-has-nb-algo-lundi",
+      classe_id: "promo-nb",
+      classe_nom: "Nouveaux Bacheliers",
+      semestre: "Session Préparatoire",
+      jour: "Lundi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Algorithme et programmation",
+      matiere_code: "MAT011",
+      professeur_nom: "Ibrahima Anne",
+      professeur_id: "32e74ddd-3e79-410a-8a87-4bfdff1fc099",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "NB",
+      filieres: ["MPI", "SML", "MIASS"],
+      created_at: "2026-11-27T12:00:00.000Z",
+      updated_at: "2026-11-27T12:00:00.000Z",
+    },
+    {
+      id: "seance-has-nb-analyse1-mercredi",
+      classe_id: "promo-nb",
+      classe_nom: "Nouveaux Bacheliers",
+      semestre: "Session Préparatoire",
+      jour: "Mercredi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Analyse 1",
+      matiere_code: "MAT009",
+      professeur_nom: "Pape Ibrahima Samb",
+      professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "NB",
+      filieres: ["MPI", "SML", "MIASS"],
+      created_at: "2026-11-27T12:00:00.000Z",
+      updated_at: "2026-11-27T12:00:00.000Z",
+    },
+    {
+      id: "seance-has-nb-electricite-vendredi",
+      classe_id: "promo-nb",
+      classe_nom: "Nouveaux Bacheliers",
+      semestre: "Session Préparatoire",
+      jour: "Vendredi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Electricité",
+      matiere_code: "MAT013",
+      professeur_nom: "Ndiogou Ndiaye",
+      professeur_id: "25013b47-9a78-4f97-8552-977450abdad2",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "NB",
+      filieres: ["MPI", "SML"], // HORS MIASS
+      created_at: "2026-11-27T12:00:00.000Z",
+      updated_at: "2026-11-27T12:00:00.000Z",
+    },
+    {
+      id: "seance-has-nb-economie-dimanche",
+      classe_id: "promo-nb",
+      classe_nom: "Nouveaux Bacheliers",
+      semestre: "Session Préparatoire",
+      jour: "Dimanche",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Economie",
+      matiere_code: "MAT014",
+      professeur_nom: "Jean Pierre Ndong",
+      professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "NB",
+      filieres: ["MIASS"], // MIASS only
+      created_at: "2026-11-27T12:00:00.000Z",
+      updated_at: "2026-11-27T12:00:00.000Z",
+    },
   ];
 
-  // Si aucune classe n'est restreinte : cours général visible par toute la promotion
-  if (rawClasses.length === 0) {
-    const matNiveau = (course.matiere?.niveau || "").toUpperCase();
-    if (matNiveau) {
-      return matNiveau === targetNiveau || targetCodeNorm.startsWith(matNiveau);
+  export function getDeletedSeanceIds(): string[] {
+    return getStorageItem<string[]>(STORAGE_KEYS.DELETED_SEANCES, []);
+  }
+
+  export function markSeanceAsDeleted(id: string): void {
+    if (typeof window === "undefined") return;
+    const current = getDeletedSeanceIds();
+    if (!current.includes(id)) {
+      const next = [...current, id];
+      try {
+        localStorage.setItem(STORAGE_KEYS.DELETED_SEANCES, JSON.stringify(next));
+      } catch { }
     }
-    return true;
   }
 
-  // 2. Normalisation de toutes les classes cibles
-  const normalizedClasses = rawClasses.map(normalizeClasseCode).filter(Boolean);
-
-  // 3. Correspondance directe stricte ou réciproque
-  if (targetCodeNorm) {
-    const match = normalizedClasses.some((c) => {
-      if (c === targetCodeNorm) return true;
-      if (targetCodeNorm.includes(c) || c.includes(targetCodeNorm)) return true;
-      return false;
-    });
-    if (match) return true;
-  }
-
-  // 4. Si la classe cible est juste le niveau (ex: "L1" ou "L2")
-  const niveauMatch = normalizedClasses.some((c) => {
-    if (c === targetNiveau) return true;
-    if (c.startsWith(targetNiveau)) return true;
-    return false;
-  });
-  if (niveauMatch) return true;
-
-  // 5. Matière associée au même niveau
-  const matiereNiveau = (course.matiere?.niveau || "").toUpperCase();
-  if (matiereNiveau && matiereNiveau === targetNiveau) {
-    return true;
-  }
-
-  return false;
-}
-
-
-// Emploi du temps officiel HAS (Un seul EDT par promotion L1 et L2, filières différenciées)
-// Tous les cours officiels de HAS sont dispensés en soirée sur le créneau 21h00 - 23h00
-export const DEFAULT_SEANCES_EDT: SeanceEDT[] = [
-  // --- PROMOTION LICENCE 1 (Semestre 2 - Cours Officiels en Ligne) ---
-  {
-    id: "seance-has-l1-analyse2-lundi",
-    classe_id: "promo-l1",
-    classe_nom: "Licence 1",
-    semestre: "Semestre 2",
-    jour: "Lundi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Analyse 2",
-    matiere_code: "MAT015",
-    professeur_nom: "Pape Ibrahima Samb",
-    professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L1",
-    filieres: ["MPI", "SML", "MIASS"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-  {
-    id: "seance-has-l1-magneto",
-    classe_id: "promo-l1",
-    classe_nom: "Licence 1",
-    semestre: "Semestre 2",
-    jour: "Mardi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Magnétostatique",
-    matiere_code: "MAT025",
-    professeur_nom: "Ndiogou Ndiaye",
-    professeur_id: "25013b47-9a78-4f97-8552-977450abdad2",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L1",
-    filieres: ["MPI", "SML"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-  {
-    id: "seance-has-l1-langage-c",
-    classe_id: "promo-l1",
-    classe_nom: "Licence 1",
-    semestre: "Semestre 2",
-    jour: "Mercredi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Langage C",
-    matiere_code: "MAT019",
-    professeur_nom: "Pape Thiam",
-    professeur_id: "5bfff82c-62a6-48d4-801f-9e9ac5421df5",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L1",
-    filieres: ["MPI"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-  {
-    id: "seance-has-l1-finance",
-    classe_id: "promo-l1",
-    classe_nom: "Licence 1",
-    semestre: "Semestre 2",
-    jour: "Mercredi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Finance des entreprises",
-    matiere_code: "MAT026",
-    professeur_nom: "El Hadji Mamour Seynabou Diop",
-    professeur_id: "prof-mamour",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L1",
-    filieres: ["MIASS"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-  {
-    id: "seance-has-l1-algebre2-vendredi",
-    classe_id: "promo-l1",
-    classe_nom: "Licence 1",
-    semestre: "Semestre 2",
-    jour: "Vendredi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Algèbre 2",
-    matiere_code: "MAT016",
-    professeur_nom: "Pape Ibrahima Samb",
-    professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L1",
-    filieres: ["MPI", "SML", "MIASS"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-
-  // --- PROMOTION LICENCE 2 (Semestre 4 - Cours Officiels en Ligne) ---
-  {
-    id: "seance-has-l2-compta-lundi",
-    classe_id: "promo-l2",
-    classe_nom: "Licence 2",
-    semestre: "Semestre 4",
-    jour: "Lundi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Comptabilité Financière",
-    matiere_code: "MAT027",
-    professeur_nom: "El Hadji Mamour Seynabou Diop",
-    professeur_id: "prof-mamour",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L2",
-    filieres: ["MIASS"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-  {
-    id: "seance-has-l2-analyse4",
-    classe_id: "promo-l2",
-    classe_nom: "Licence 2",
-    semestre: "Semestre 4",
-    jour: "Mardi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Analyse 4",
-    matiere_code: "MAT021",
-    professeur_nom: "Pape Ibrahima Samb",
-    professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L2",
-    filieres: ["MIASS", "MPI"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-  {
-    id: "seance-has-l2-proba",
-    classe_id: "promo-l2",
-    classe_nom: "Licence 2",
-    semestre: "Semestre 4",
-    jour: "Jeudi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Probabilité",
-    matiere_code: "MAT020",
-    professeur_nom: "Pape Ibrahima Samb",
-    professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L2",
-    filieres: ["MIASS", "MPI"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-  {
-    id: "seance-has-l2-chimie-org",
-    classe_id: "promo-l2",
-    classe_nom: "Licence 2",
-    semestre: "Semestre 4",
-    jour: "Jeudi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Chimie Organique",
-    matiere_code: "MAT023",
-    professeur_nom: "Ndiogou Ndiaye",
-    professeur_id: "25013b47-9a78-4f97-8552-977450abdad2",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L2",
-    filieres: ["SML"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-  {
-    id: "seance-has-l2-chimie-inorg",
-    classe_id: "promo-l2",
-    classe_nom: "Licence 2",
-    semestre: "Semestre 4",
-    jour: "Samedi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Chimie Inorganique",
-    matiere_code: "MAT024",
-    professeur_nom: "Ndiogou Ndiaye",
-    professeur_id: "25013b47-9a78-4f97-8552-977450abdad2",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L2",
-    filieres: ["SML"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-  {
-    id: "seance-has-l2-electromag",
-    classe_id: "promo-l2",
-    classe_nom: "Licence 2",
-    semestre: "Semestre 4",
-    jour: "Dimanche",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Électromagnétismes",
-    matiere_code: "MAT022",
-    professeur_nom: "Ndiogou Ndiaye",
-    professeur_id: "25013b47-9a78-4f97-8552-977450abdad2",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "L2",
-    filieres: ["MPI"],
-    created_at: "2026-10-19T17:00:00.000Z",
-    updated_at: "2026-10-19T17:00:00.000Z",
-  },
-
-  // --- PROMOTION NOUVEAUX BACHELIERS (Programme intensif de démarrage) ---
-  {
-    id: "seance-has-nb-algo-lundi",
-    classe_id: "promo-nb",
-    classe_nom: "Nouveaux Bacheliers",
-    semestre: "Session Préparatoire",
-    jour: "Lundi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Algorithme et programmation",
-    matiere_code: "MAT011",
-    professeur_nom: "Ibrahima Anne",
-    professeur_id: "32e74ddd-3e79-410a-8a87-4bfdff1fc099",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "NB",
-    filieres: ["MPI", "SML", "MIASS"],
-    created_at: "2026-11-27T12:00:00.000Z",
-    updated_at: "2026-11-27T12:00:00.000Z",
-  },
-  {
-    id: "seance-has-nb-analyse1-mercredi",
-    classe_id: "promo-nb",
-    classe_nom: "Nouveaux Bacheliers",
-    semestre: "Session Préparatoire",
-    jour: "Mercredi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Analyse 1",
-    matiere_code: "MAT009",
-    professeur_nom: "Pape Ibrahima Samb",
-    professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "NB",
-    filieres: ["MPI", "SML", "MIASS"],
-    created_at: "2026-11-27T12:00:00.000Z",
-    updated_at: "2026-11-27T12:00:00.000Z",
-  },
-  {
-    id: "seance-has-nb-electricite-vendredi",
-    classe_id: "promo-nb",
-    classe_nom: "Nouveaux Bacheliers",
-    semestre: "Session Préparatoire",
-    jour: "Vendredi",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Electricité",
-    matiere_code: "MAT013",
-    professeur_nom: "Ndiogou Ndiaye",
-    professeur_id: "25013b47-9a78-4f97-8552-977450abdad2",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "NB",
-    filieres: ["MPI", "SML"], // HORS MIASS
-    created_at: "2026-11-27T12:00:00.000Z",
-    updated_at: "2026-11-27T12:00:00.000Z",
-  },
-  {
-    id: "seance-has-nb-economie-dimanche",
-    classe_id: "promo-nb",
-    classe_nom: "Nouveaux Bacheliers",
-    semestre: "Session Préparatoire",
-    jour: "Dimanche",
-    heure_debut: "21:00",
-    heure_fin: "23:00",
-    matiere_nom: "Economie",
-    matiere_code: "MAT014",
-    professeur_nom: "Jean Pierre Ndong",
-    professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817",
-    type_seance: "COURS",
-    meet_url: null,
-    niveau: "NB",
-    filieres: ["MIASS"], // MIASS only
-    created_at: "2026-11-27T12:00:00.000Z",
-    updated_at: "2026-11-27T12:00:00.000Z",
-  },
-];
-
-export function getDeletedSeanceIds(): string[] {
-  return getStorageItem<string[]>(STORAGE_KEYS.DELETED_SEANCES, []);
-}
-
-export function markSeanceAsDeleted(id: string): void {
-  if (typeof window === "undefined") return;
-  const current = getDeletedSeanceIds();
-  if (!current.includes(id)) {
-    const next = [...current, id];
+  export function unmarkSeanceAsDeleted(id: string): void {
+    if (typeof window === "undefined") return;
+    const current = getDeletedSeanceIds();
+    const next = current.filter((x) => x !== id);
     try {
       localStorage.setItem(STORAGE_KEYS.DELETED_SEANCES, JSON.stringify(next));
-    } catch {}
+    } catch { }
   }
-}
 
-export function unmarkSeanceAsDeleted(id: string): void {
-  if (typeof window === "undefined") return;
-  const current = getDeletedSeanceIds();
-  const next = current.filter((x) => x !== id);
-  try {
-    localStorage.setItem(STORAGE_KEYS.DELETED_SEANCES, JSON.stringify(next));
-  } catch {}
-}
+  export function getStoredMeetLinks(): Record<string, string> {
+    return getStorageItem<Record<string, string>>(STORAGE_KEYS.MEET_LINKS, {});
+  }
 
-export function getStoredMeetLinks(): Record<string, string> {
-  return getStorageItem<Record<string, string>>(STORAGE_KEYS.MEET_LINKS, {});
-}
-
-export function saveMeetLink(seanceId: string, meetUrl?: string | null): void {
-  if (typeof window === "undefined") return;
-  const current = getStoredMeetLinks();
-  let cleanMeet: string | null = null;
-  if (meetUrl && meetUrl.trim()) {
-    cleanMeet = meetUrl.trim();
-    if (!cleanMeet.startsWith("http://") && !cleanMeet.startsWith("https://")) {
-      cleanMeet = `https://${cleanMeet}`;
+  export function saveMeetLink(seanceId: string, meetUrl?: string | null): void {
+    if (typeof window === "undefined") return;
+    const current = getStoredMeetLinks();
+    let cleanMeet: string | null = null;
+    if (meetUrl && meetUrl.trim()) {
+      cleanMeet = meetUrl.trim();
+      if (!cleanMeet.startsWith("http://") && !cleanMeet.startsWith("https://")) {
+        cleanMeet = `https://${cleanMeet}`;
+      }
+      current[seanceId] = cleanMeet;
+    } else {
+      delete current[seanceId];
     }
-    current[seanceId] = cleanMeet;
-  } else {
-    delete current[seanceId];
+    setStorageItem(STORAGE_KEYS.MEET_LINKS, current);
+
+    // Mettre à jour immédiatement la séance dans SEANCES_EDT local
+    const seances = getStorageItem<SeanceEDT[]>(STORAGE_KEYS.SEANCES_EDT, []);
+    if (Array.isArray(seances) && seances.length > 0) {
+      const updated = seances.map((s) => (s.id === seanceId ? { ...s, meet_url: cleanMeet } : s));
+      setStorageItem(STORAGE_KEYS.SEANCES_EDT, updated);
+    }
   }
-  setStorageItem(STORAGE_KEYS.MEET_LINKS, current);
 
-  // Mettre à jour immédiatement la séance dans SEANCES_EDT local
-  const seances = getStorageItem<SeanceEDT[]>(STORAGE_KEYS.SEANCES_EDT, []);
-  if (Array.isArray(seances) && seances.length > 0) {
-    const updated = seances.map((s) => (s.id === seanceId ? { ...s, meet_url: cleanMeet } : s));
-    setStorageItem(STORAGE_KEYS.SEANCES_EDT, updated);
-  }
-}
-
-/**
- * Synchronise en temps réel la création ou suppression d'un lien Meet par un enseignant
- */
-export async function syncSeanceMeetToServer(
-  seanceId: string,
-  meetUrl: string | null,
-  userEmail?: string
-): Promise<void> {
-  if (typeof window === "undefined") return;
-  try {
-    await fetch("/api/academic/seances", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        seanceId,
-        meetUrl,
-        adminEmail: userEmail || "professeur@has.sn",
-        isProfAction: true,
-      }),
-    });
-  } catch {}
-}
-
-/**
- * Supprime tous les liens Google Meet de toutes les séances.
- * Les professeurs les créeront au moment voulu (1h avant leur cours).
- */
-export async function clearAllMeetLinks(adminEmail?: string): Promise<void> {
-  if (typeof window !== "undefined") {
-    try {
-      localStorage.removeItem(STORAGE_KEYS.MEET_LINKS);
-      localStorage.setItem(STORAGE_KEYS.MEET_LINKS, "{}");
-      const list = getStoredSeancesEDT();
-      const cleaned = list.map((s) => ({ ...s, meet_url: null }));
-      setStorageItem(STORAGE_KEYS.SEANCES_EDT, cleaned);
-      setStorageItem(STORAGE_KEYS.MEET_LINKS, {});
-      window.dispatchEvent(new Event("has_academic_storage_updated"));
-    } catch {}
-
+  /**
+   * Synchronise en temps réel la création ou suppression d'un lien Meet par un enseignant
+   */
+  export async function syncSeanceMeetToServer(
+    seanceId: string,
+    meetUrl: string | null,
+    userEmail?: string
+  ): Promise<void> {
+    if (typeof window === "undefined") return;
     try {
       await fetch("/api/academic/seances", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          clearAllMeets: true,
+          seanceId,
+          meetUrl,
+          adminEmail: userEmail || "professeur@has.sn",
+          isProfAction: true,
+        }),
+      });
+    } catch { }
+  }
+
+  /**
+   * Supprime tous les liens Google Meet de toutes les séances.
+   * Les professeurs les créeront au moment voulu (1h avant leur cours).
+   */
+  export async function clearAllMeetLinks(adminEmail?: string): Promise<void> {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.MEET_LINKS);
+        localStorage.setItem(STORAGE_KEYS.MEET_LINKS, "{}");
+        const list = getStoredSeancesEDT();
+        const cleaned = list.map((s) => ({ ...s, meet_url: null }));
+        setStorageItem(STORAGE_KEYS.SEANCES_EDT, cleaned);
+        setStorageItem(STORAGE_KEYS.MEET_LINKS, {});
+        window.dispatchEvent(new Event("has_academic_storage_updated"));
+      } catch { }
+
+      try {
+        await fetch("/api/academic/seances", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clearAllMeets: true,
+            adminEmail: adminEmail || "direction@halil-academie.com",
+          }),
+        });
+      } catch { }
+    }
+  }
+
+  // Purge automatique pour réinitialiser le cache EDT obsolète sur tous les navigateurs étudiants & profs
+  if (typeof window !== "undefined") {
+    try {
+      const PURGE_FLAG = "has_edt_sync_v10_nb_permanent";
+      if (!localStorage.getItem(PURGE_FLAG)) {
+        localStorage.setItem(PURGE_FLAG, "true");
+        localStorage.removeItem(STORAGE_KEYS.MEET_LINKS);
+        localStorage.setItem(STORAGE_KEYS.MEET_LINKS, "{}");
+        localStorage.removeItem(STORAGE_KEYS.DELETED_SEANCES);
+        localStorage.setItem(STORAGE_KEYS.DELETED_SEANCES, "[]");
+        localStorage.setItem(STORAGE_KEYS.SEANCES_EDT, JSON.stringify(DEFAULT_SEANCES_EDT));
+      }
+    } catch { }
+  }
+
+  export function getStoredSeancesEDT(): SeanceEDT[] {
+    const deletedSet = new Set(getDeletedSeanceIds());
+    const list = getStorageItem<SeanceEDT[]>(STORAGE_KEYS.SEANCES_EDT, []);
+    const meetLinks = getStoredMeetLinks();
+
+    const baseList = list && Array.isArray(list) && list.length > 0 ? list : DEFAULT_SEANCES_EDT;
+
+    // Nettoyer les anciens mocks obsolètes et les séances explicitement supprimées
+    const obsoleteIds = new Set([
+      "seance-has-l2-magneto",
+      "seance-has-l2-analyse3",
+      "seance-has-l1-electricite",
+      "seance-has-l1-economie",
+      "seance-has-l1-partage-info",
+      "seance-has-l2-partage-info",
+    ]);
+
+    const filtered = baseList.filter((s) => !obsoleteIds.has(s.id) && !deletedSet.has(s.id));
+
+    // Garantir que les séances fixes Nouveaux Bacheliers (NB) ne disparaissent jamais du cache local
+    if (!filtered.some((s) => s.niveau === "NB")) {
+      DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB" && !deletedSet.has(s.id)).forEach((nb) => {
+        filtered.push({ ...nb });
+      });
+    }
+
+    // Migrer M. Diop et préserver les liens Meet configurés
+    for (const s of filtered) {
+      if (
+        s.professeur_nom?.toLowerCase() === "m. diop" ||
+        s.professeur_id === "prof-m-diop" ||
+        (s.matiere_nom?.toLowerCase().includes("finance") && (!s.professeur_nom || s.professeur_nom.toLowerCase().includes("diop")))
+      ) {
+        s.professeur_nom = "El Hadji Mamour Seynabou Diop";
+        s.professeur_id = "prof-mamour";
+      }
+
+      if (
+        s.professeur_id === "prof-jp-ndong" ||
+        s.professeur_nom === "Jp" ||
+        s.professeur_nom === "Jean Pierre Ndong (JP)"
+      ) {
+        s.professeur_nom = "Jean Pierre Ndong";
+        s.professeur_id = "33787d28-ede4-4bc1-aa39-689241d3d817";
+      }
+
+      const saved = meetLinks[s.id];
+      if (saved && typeof saved === "string" && saved.trim()) {
+        s.meet_url = saved.trim();
+      }
+    }
+
+    return filtered;
+  }
+
+  export function resetDefaultSeancesEDT(): SeanceEDT[] {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.DELETED_SEANCES);
+      } catch { }
+    }
+    setStorageItem(STORAGE_KEYS.SEANCES_EDT, DEFAULT_SEANCES_EDT);
+    return DEFAULT_SEANCES_EDT;
+  }
+
+  export function saveSeanceEDT(seance: SeanceEDT, adminEmail?: string): void {
+    unmarkSeanceAsDeleted(seance.id);
+
+    let cleanMeet = seance.meet_url ? seance.meet_url.trim() : null;
+    if (cleanMeet && !cleanMeet.startsWith("http://") && !cleanMeet.startsWith("https://")) {
+      cleanMeet = `https://${cleanMeet}`;
+    }
+    const cleanSeance: SeanceEDT = {
+      ...seance,
+      meet_url: cleanMeet,
+      updated_at: seance.updated_at || new Date().toISOString(),
+    };
+
+    // Mémoriser de façon persistante dans le stockage protégé des liens Meet
+    saveMeetLink(cleanSeance.id, cleanMeet);
+
+    const list = getStoredSeancesEDT();
+    const index = list.findIndex((s) => s.id === cleanSeance.id);
+    if (index >= 0) {
+      list[index] = cleanSeance;
+    } else {
+      list.push(cleanSeance);
+    }
+    setStorageItem(STORAGE_KEYS.SEANCES_EDT, list);
+    pushSeancesToServer(list, adminEmail);
+  }
+
+  export function deleteSeanceEDT(id: string, adminEmail?: string): void {
+    markSeanceAsDeleted(id);
+    const list = getStoredSeancesEDT().filter((s) => s.id !== id);
+    setStorageItem(STORAGE_KEYS.SEANCES_EDT, list);
+    pushSeancesToServer(list, adminEmail);
+    pushDeletionToServer(id, adminEmail);
+  }
+
+  export async function pushDeletionToServer(deletedId: string, adminEmail?: string): Promise<void> {
+    if (typeof window === "undefined") return;
+    try {
+      await fetch("/api/academic/seances", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deletedId, adminEmail: adminEmail || "direction@halil-academie.com" }),
+      });
+    } catch { }
+  }
+
+  /**
+   * Envoie la liste des séances au serveur pour partage instantané avec tous les comptes
+   */
+  export async function pushSeancesToServer(
+    seances: SeanceEDT[],
+    adminEmail?: string,
+    slots?: Record<"L1" | "L2", string[]>
+  ): Promise<void> {
+    if (typeof window === "undefined") return;
+    try {
+      let slotsToSend = slots;
+      if (!slotsToSend) {
+        try {
+          const rawL1 = localStorage.getItem("has_edt_slots_L1");
+          const rawL2 = localStorage.getItem("has_edt_slots_L2");
+          slotsToSend = {
+            L1: rawL1 ? JSON.parse(rawL1) : ["21:00–23:00"],
+            L2: rawL2 ? JSON.parse(rawL2) : ["21:00–23:00"],
+          };
+        } catch { }
+      }
+
+      await fetch("/api/academic/seances", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          seances,
+          slots: slotsToSend,
           adminEmail: adminEmail || "direction@halil-academie.com",
         }),
       });
-    } catch {}
-  }
-}
-
-// Purge automatique pour réinitialiser le cache EDT obsolète sur tous les navigateurs étudiants & profs
-if (typeof window !== "undefined") {
-  try {
-    const PURGE_FLAG = "has_edt_sync_v10_nb_permanent";
-    if (!localStorage.getItem(PURGE_FLAG)) {
-      localStorage.setItem(PURGE_FLAG, "true");
-      localStorage.removeItem(STORAGE_KEYS.MEET_LINKS);
-      localStorage.setItem(STORAGE_KEYS.MEET_LINKS, "{}");
-      localStorage.removeItem(STORAGE_KEYS.DELETED_SEANCES);
-      localStorage.setItem(STORAGE_KEYS.DELETED_SEANCES, "[]");
-      localStorage.setItem(STORAGE_KEYS.SEANCES_EDT, JSON.stringify(DEFAULT_SEANCES_EDT));
-    }
-  } catch {}
-}
-
-export function getStoredSeancesEDT(): SeanceEDT[] {
-  const deletedSet = new Set(getDeletedSeanceIds());
-  const list = getStorageItem<SeanceEDT[]>(STORAGE_KEYS.SEANCES_EDT, []);
-  const meetLinks = getStoredMeetLinks();
-  
-  const baseList = list && Array.isArray(list) && list.length > 0 ? list : DEFAULT_SEANCES_EDT;
-
-  // Nettoyer les anciens mocks obsolètes et les séances explicitement supprimées
-  const obsoleteIds = new Set([
-    "seance-has-l2-magneto",
-    "seance-has-l2-analyse3",
-    "seance-has-l1-electricite",
-    "seance-has-l1-economie",
-    "seance-has-l1-partage-info",
-    "seance-has-l2-partage-info",
-  ]);
-
-  const filtered = baseList.filter((s) => !obsoleteIds.has(s.id) && !deletedSet.has(s.id));
-
-  // Garantir que les séances fixes Nouveaux Bacheliers (NB) ne disparaissent jamais du cache local
-  if (!filtered.some((s) => s.niveau === "NB")) {
-    DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB" && !deletedSet.has(s.id)).forEach((nb) => {
-      filtered.push({ ...nb });
-    });
-  }
-
-  // Migrer M. Diop et préserver les liens Meet configurés
-  for (const s of filtered) {
-    if (
-      s.professeur_nom?.toLowerCase() === "m. diop" ||
-      s.professeur_id === "prof-m-diop" ||
-      (s.matiere_nom?.toLowerCase().includes("finance") && (!s.professeur_nom || s.professeur_nom.toLowerCase().includes("diop")))
-    ) {
-      s.professeur_nom = "El Hadji Mamour Seynabou Diop";
-      s.professeur_id = "prof-mamour";
-    }
-
-    if (
-      s.professeur_id === "prof-jp-ndong" ||
-      s.professeur_nom === "Jp" ||
-      s.professeur_nom === "Jean Pierre Ndong (JP)"
-    ) {
-      s.professeur_nom = "Jean Pierre Ndong";
-      s.professeur_id = "33787d28-ede4-4bc1-aa39-689241d3d817";
-    }
-
-    const saved = meetLinks[s.id];
-    if (saved && typeof saved === "string" && saved.trim()) {
-      s.meet_url = saved.trim();
+    } catch (err) {
+      console.warn("Info pushSeancesToServer:", err);
     }
   }
 
-  return filtered;
-}
-
-export function resetDefaultSeancesEDT(): SeanceEDT[] {
-  if (typeof window !== "undefined") {
+  /**
+   * Récupère les séances officielles enregistrées sur le serveur Supabase Cloud Storage.
+   * La base Supabase est la source de vérité absolue et universelle pour TOUS les appareils
+   * (étudiants, professeurs et administration).
+   */
+  export async function syncSeancesWithServer(): Promise<SeanceEDT[]> {
+    if (typeof window === "undefined") return DEFAULT_SEANCES_EDT;
     try {
-      localStorage.removeItem(STORAGE_KEYS.DELETED_SEANCES);
-    } catch {}
-  }
-  setStorageItem(STORAGE_KEYS.SEANCES_EDT, DEFAULT_SEANCES_EDT);
-  return DEFAULT_SEANCES_EDT;
-}
-
-export function saveSeanceEDT(seance: SeanceEDT, adminEmail?: string): void {
-  unmarkSeanceAsDeleted(seance.id);
-
-  let cleanMeet = seance.meet_url ? seance.meet_url.trim() : null;
-  if (cleanMeet && !cleanMeet.startsWith("http://") && !cleanMeet.startsWith("https://")) {
-    cleanMeet = `https://${cleanMeet}`;
-  }
-  const cleanSeance: SeanceEDT = {
-    ...seance,
-    meet_url: cleanMeet,
-    updated_at: seance.updated_at || new Date().toISOString(),
-  };
-
-  // Mémoriser de façon persistante dans le stockage protégé des liens Meet
-  saveMeetLink(cleanSeance.id, cleanMeet);
-
-  const list = getStoredSeancesEDT();
-  const index = list.findIndex((s) => s.id === cleanSeance.id);
-  if (index >= 0) {
-    list[index] = cleanSeance;
-  } else {
-    list.push(cleanSeance);
-  }
-  setStorageItem(STORAGE_KEYS.SEANCES_EDT, list);
-  pushSeancesToServer(list, adminEmail);
-}
-
-export function deleteSeanceEDT(id: string, adminEmail?: string): void {
-  markSeanceAsDeleted(id);
-  const list = getStoredSeancesEDT().filter((s) => s.id !== id);
-  setStorageItem(STORAGE_KEYS.SEANCES_EDT, list);
-  pushSeancesToServer(list, adminEmail);
-  pushDeletionToServer(id, adminEmail);
-}
-
-export async function pushDeletionToServer(deletedId: string, adminEmail?: string): Promise<void> {
-  if (typeof window === "undefined") return;
-  try {
-    await fetch("/api/academic/seances", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ deletedId, adminEmail: adminEmail || "direction@halil-academie.com" }),
-    });
-  } catch {}
-}
-
-/**
- * Envoie la liste des séances au serveur pour partage instantané avec tous les comptes
- */
-export async function pushSeancesToServer(
-  seances: SeanceEDT[],
-  adminEmail?: string,
-  slots?: Record<"L1" | "L2", string[]>
-): Promise<void> {
-  if (typeof window === "undefined") return;
-  try {
-    let slotsToSend = slots;
-    if (!slotsToSend) {
-      try {
-        const rawL1 = localStorage.getItem("has_edt_slots_L1");
-        const rawL2 = localStorage.getItem("has_edt_slots_L2");
-        slotsToSend = {
-          L1: rawL1 ? JSON.parse(rawL1) : ["21:00–23:00"],
-          L2: rawL2 ? JSON.parse(rawL2) : ["21:00–23:00"],
-        };
-      } catch {}
-    }
-
-    await fetch("/api/academic/seances", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        seances,
-        slots: slotsToSend,
-        adminEmail: adminEmail || "direction@halil-academie.com",
-      }),
-    });
-  } catch (err) {
-    console.warn("Info pushSeancesToServer:", err);
-  }
-}
-
-/**
- * Récupère les séances officielles enregistrées sur le serveur Supabase Cloud Storage.
- * La base Supabase est la source de vérité absolue et universelle pour TOUS les appareils
- * (étudiants, professeurs et administration).
- */
-export async function syncSeancesWithServer(): Promise<SeanceEDT[]> {
-  if (typeof window === "undefined") return DEFAULT_SEANCES_EDT;
-  try {
-    const res = await fetch("/api/academic/seances", {
-      cache: "no-store",
-      headers: { "Cache-Control": "no-cache" },
-    });
-    if (!res.ok) return getStoredSeancesEDT();
-    const data = await res.json();
-    if (data.success && Array.isArray(data.seances) && data.seances.length > 0) {
-      const serverSeances: SeanceEDT[] = data.seances;
-
-      const obsoleteIds = new Set([
-        "seance-has-l1-partage-info",
-        "seance-has-l2-partage-info",
-        "seance-has-l2-magneto",
-        "seance-has-l2-analyse3",
-        "seance-has-l1-electricite",
-        "seance-has-l1-economie",
-      ]);
-      const cleaned = serverSeances.filter((s) => !obsoleteIds.has(s.id));
-
-      // Garantir que les séances fixes NB sont toujours préservées même si le manifeste cloud n'est pas à jour
-      if (!cleaned.some((s) => s.niveau === "NB")) {
-        const deletedSet = new Set(getDeletedSeanceIds());
-        DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB" && !deletedSet.has(s.id)).forEach((nb) => {
-          cleaned.push({ ...nb });
-        });
-      }
-
-      // Mémoriser les liens Meet renvoyés par le serveur
-      const meetLinks: Record<string, string> = {};
-      cleaned.forEach((s) => {
-        if (s.meet_url && typeof s.meet_url === "string" && s.meet_url.trim()) {
-          meetLinks[s.id] = s.meet_url.trim();
-        }
+      const res = await fetch("/api/academic/seances", {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" },
       });
-      setStorageItem(STORAGE_KEYS.MEET_LINKS, meetLinks);
+      if (!res.ok) return getStoredSeancesEDT();
+      const data = await res.json();
+      if (data.success && Array.isArray(data.seances) && data.seances.length > 0) {
+        const serverSeances: SeanceEDT[] = data.seances;
 
-      // Synchroniser les créneaux slots reçus du serveur
-      if (data.slots && typeof window !== "undefined") {
-        try {
-          if (Array.isArray(data.slots.L1) && data.slots.L1.length > 0) {
-            localStorage.setItem("has_edt_slots_L1", JSON.stringify(data.slots.L1));
+        const obsoleteIds = new Set([
+          "seance-has-l1-partage-info",
+          "seance-has-l2-partage-info",
+          "seance-has-l2-magneto",
+          "seance-has-l2-analyse3",
+          "seance-has-l1-electricite",
+          "seance-has-l1-economie",
+        ]);
+        const cleaned = serverSeances.filter((s) => !obsoleteIds.has(s.id));
+
+        // Garantir que les séances fixes NB sont toujours préservées même si le manifeste cloud n'est pas à jour
+        if (!cleaned.some((s) => s.niveau === "NB")) {
+          const deletedSet = new Set(getDeletedSeanceIds());
+          DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB" && !deletedSet.has(s.id)).forEach((nb) => {
+            cleaned.push({ ...nb });
+          });
+        }
+
+        // Mémoriser les liens Meet renvoyés par le serveur
+        const meetLinks: Record<string, string> = {};
+        cleaned.forEach((s) => {
+          if (s.meet_url && typeof s.meet_url === "string" && s.meet_url.trim()) {
+            meetLinks[s.id] = s.meet_url.trim();
           }
-          if (Array.isArray(data.slots.L2) && data.slots.L2.length > 0) {
-            localStorage.setItem("has_edt_slots_L2", JSON.stringify(data.slots.L2));
-          }
-        } catch {}
+        });
+        setStorageItem(STORAGE_KEYS.MEET_LINKS, meetLinks);
+
+        // Synchroniser les créneaux slots reçus du serveur
+        if (data.slots && typeof window !== "undefined") {
+          try {
+            if (Array.isArray(data.slots.L1) && data.slots.L1.length > 0) {
+              localStorage.setItem("has_edt_slots_L1", JSON.stringify(data.slots.L1));
+            }
+            if (Array.isArray(data.slots.L2) && data.slots.L2.length > 0) {
+              localStorage.setItem("has_edt_slots_L2", JSON.stringify(data.slots.L2));
+            }
+          } catch { }
+        }
+
+        // La source de vérité absolue multi-appareils est le serveur Supabase
+        setStorageItem(STORAGE_KEYS.SEANCES_EDT, cleaned);
+        window.dispatchEvent(new CustomEvent("has_academic_storage_updated"));
+        return cleaned;
       }
-
-      // La source de vérité absolue multi-appareils est le serveur Supabase
-      setStorageItem(STORAGE_KEYS.SEANCES_EDT, cleaned);
-      window.dispatchEvent(new CustomEvent("has_academic_storage_updated"));
-      return cleaned;
+    } catch (err) {
+      console.warn("Info syncSeancesWithServer:", err);
     }
-  } catch (err) {
-    console.warn("Info syncSeancesWithServer:", err);
+    return getStoredSeancesEDT();
   }
-  return getStoredSeancesEDT();
-}
 

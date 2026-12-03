@@ -3,8 +3,7 @@
 import React, { useState, useEffect } from "react";
 import {
   Search, Plus, Edit2, Trash2, User, GraduationCap, Shield,
-  CheckCircle2, AlertCircle, X, Save, UserCheck, BookOpen,
-  Clock, Check, Mail, Phone,
+  CheckCircle2, AlertCircle, X, Save, UserCheck, BookOpen, UserX,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/Button";
@@ -32,9 +31,10 @@ export default function AdminComptesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editUser, setEditUser] = useState<Profile | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [revokeConfirm, setRevokeConfirm] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  const [isRevoking, setIsRevoking] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [pendingStudents, setPendingStudents] = useState<any[]>([]);
 
   // Form state
   const [formName, setFormName] = useState("");
@@ -58,18 +58,12 @@ export default function AdminComptesPage() {
     const storedStudents = getStoredStudents().filter((s) => !isAccountDeleted(s.id, s.email, s.username, s.full_name));
     setProfs(storedProfs);
 
-    // Charger les inscriptions en attente de validation administrative et tous les comptes du serveur
+    // Charger les comptes étudiants validés du serveur
     fetch("/api/admin/validation-inscriptions?status=all")
       .then((res) => res.json())
       .then((data) => {
-        if (data.pendingStudents) {
-          setPendingStudents(
-            (data.pendingStudents || []).filter((s: any) => !isAccountDeleted(s.id, s.email))
-          );
-        }
-
         const serverStudents: Profile[] = (data.students || [])
-          .filter((s: any) => !isAccountDeleted(s.id, s.email))
+          .filter((s: any) => !isAccountDeleted(s.id, s.email) && (s.is_active === true || s.statut_inscription === "valide"))
           .map((s: any) => ({
             id: s.id,
             email: s.email,
@@ -143,26 +137,6 @@ export default function AdminComptesPage() {
         ].filter((u) => !isAccountDeleted(u.id, u.email));
         setUsers(combined);
       });
-  };
-
-  const handleValidateStudent = async (studentId: string, action: "accept" | "reject") => {
-    try {
-      const res = await fetch("/api/admin/validation-inscriptions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentId, action }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setSuccessMsg(data.message);
-        setTimeout(() => setSuccessMsg(null), 4000);
-        loadData();
-      } else {
-        alert(data.error || "Erreur lors de la validation");
-      }
-    } catch {
-      alert("Erreur de communication avec le serveur");
-    }
   };
 
   useEffect(() => {
@@ -362,6 +336,53 @@ export default function AdminComptesPage() {
     setTimeout(() => setSuccessMsg(null), 4000);
   };
 
+  const handleRevoke = async (userId: string) => {
+    const u = users.find((x) => x.id === userId);
+    const targetEmail = u?.email;
+    const targetUsername = u?.username;
+    const targetFullName = u?.full_name || "l'utilisateur";
+
+    setRevokeConfirm(null);
+    setIsRevoking(userId);
+
+    setUsers((prev) =>
+      prev.map((x) =>
+        x.id === userId || (targetEmail && x.email?.toLowerCase() === targetEmail.toLowerCase())
+          ? { ...x, is_active: false }
+          : x
+      )
+    );
+
+    if (u?.role === "professeur") {
+      const existingProf = profs.find((p) => p.id === userId || p.email === targetEmail);
+      if (existingProf) {
+        saveProfesseur({ ...existingProf, is_active: false });
+      }
+    } else if (u) {
+      saveStudent({ ...u, is_active: false });
+    }
+
+    try {
+      await fetch("/api/admin/comptes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "revoke",
+          userId,
+          email: targetEmail,
+          username: targetUsername,
+        }),
+      });
+    } catch (err) {
+      console.warn("[REVOKE-SERVER-ERROR]", err);
+    } finally {
+      setIsRevoking(null);
+      setSuccessMsg(`Le compte de ${targetFullName} a été résilié (accès suspendu).`);
+      setTimeout(() => setSuccessMsg(null), 4000);
+      loadData();
+    }
+  };
+
   const handleDelete = async (userId: string) => {
     const u = users.find((x) => x.id === userId);
     const targetEmail = u?.email;
@@ -379,13 +400,6 @@ export default function AdminComptesPage() {
           (!targetEmail || x.email?.toLowerCase() !== targetEmail.toLowerCase()) &&
           (!targetUsername || x.username?.toLowerCase() !== targetUsername.toLowerCase()) &&
           (!targetFullName || x.full_name?.toLowerCase() !== targetFullName.toLowerCase())
-      )
-    );
-    setPendingStudents((prev) =>
-      prev.filter(
-        (x) =>
-          x.id !== userId &&
-          (!targetEmail || x.email?.toLowerCase() !== targetEmail.toLowerCase())
       )
     );
     setDeleteConfirm(null);
@@ -467,86 +481,7 @@ export default function AdminComptesPage() {
           </div>
         )}
 
-        {/* SECTION : INSCRIPTIONS EN ATTENTE DE VALIDATION */}
-        {pendingStudents.length > 0 && (
-          <div className="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-800 rounded-[18px] p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-[10px] bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center">
-                  <Clock className="w-4 h-4" strokeWidth={1.8} />
-                </div>
-                <div>
-                  <h2 className="font-serif text-base font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
-                    Demandes en attente ({pendingStudents.length})
-                  </h2>
-                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
-                    Étudiants en attente d&apos;autorisation d&apos;accès à la plateforme.
-                  </p>
-                </div>
-              </div>
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/80 self-start sm:self-auto">
-                Action requise
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-              {pendingStudents.map((st) => (
-                <div
-                  key={st.id}
-                  className="bg-white dark:bg-[#111821] border border-amber-200 dark:border-[#263241] rounded-[14px] p-4 flex flex-col justify-between gap-3"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="font-bold text-sm text-[#0d1b2f] dark:text-[#F5F7FA]">
-                        {st.full_name || "Candidat sans nom"}
-                      </span>
-                      <span className="font-mono text-[11px] font-bold text-[#c2410c] bg-orange-50 dark:bg-[#151D27] px-2 py-0.5 rounded-[8px] border border-orange-200 dark:border-[#263241]">
-                        {st.matricule || "Nouveau"}
-                      </span>
-                    </div>
-                    <div className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] space-y-1">
-                      <p className="flex items-center gap-1.5">
-                        <Mail className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
-                        <span className="truncate">{st.email}</span>
-                      </p>
-                      {st.phone && (
-                        <p className="flex items-center gap-1.5">
-                          <Phone className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
-                          <span>{st.phone}</span>
-                        </p>
-                      )}
-                      <p className="flex items-center gap-1.5">
-                        <GraduationCap className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
-                        <span>{st.filiere_id || st.classe || "MPI"}</span>
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-2 border-t border-[#e6ebf2] dark:border-[#263241]">
-                    <button
-                      type="button"
-                      onClick={() => handleValidateStudent(st.id, "accept")}
-                      className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer"
-                    >
-                      <Check className="w-3.5 h-3.5" strokeWidth={1.8} />
-                      Accepter
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleValidateStudent(st.id, "reject")}
-                      className="min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[#5a6a80] hover:text-rose-600 dark:text-[#AAB4C0] dark:hover:text-rose-300 border border-[#e6ebf2] dark:border-[#263241] text-xs font-semibold transition-all cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" strokeWidth={1.8} />
-                      Refuser
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Filtres — Page 26 (recherche + pills séparées) */}
+        {/* Filtres — recherche + pills séparées */}
         <div className="space-y-3">
           <div className="relative w-full">
             <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
@@ -558,7 +493,7 @@ export default function AdminComptesPage() {
               className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] dark:placeholder-[#687585] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
           </div>
-          <div className="flex gap-2 w-full overflow-x-auto pb-1">
+          <div className="flex gap-2 w-full overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {(["all", "professeur", "etudiant", "admin"] as const).map((r) => (
               <button
                 key={r}
@@ -596,9 +531,16 @@ export default function AdminComptesPage() {
                     {initials}
                   </div>
                   <div className="min-w-0">
-                    <span className="font-semibold text-[14px] text-[#0d1b2f] dark:text-[#F5F7FA] truncate block">
-                      {u.full_name}
-                    </span>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-semibold text-[14px] text-[#0d1b2f] dark:text-[#F5F7FA] truncate block">
+                        {u.full_name}
+                      </span>
+                      {u.is_active === false && (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 shrink-0">
+                          Résilié
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] truncate font-mono mt-0.5">
                       {u.email}
                     </p>
@@ -610,18 +552,8 @@ export default function AdminComptesPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                  {u.role === "etudiant" && !u.is_active && (
-                    <button
-                      type="button"
-                      onClick={() => handleValidateStudent(u.id, "accept")}
-                      title="Activer"
-                      className="w-8 h-8 bg-emerald-600 text-white rounded-[8px] flex items-center justify-center cursor-pointer"
-                    >
-                      <Check className="w-3.5 h-3.5" strokeWidth={1.8} />
-                    </button>
-                  )}
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                       u.role === "admin"
                         ? "bg-orange-50 text-[#c2410c] dark:bg-orange-950/40 dark:text-orange-300"
                         : "bg-[#eef2f7] text-[#42526a] dark:bg-[#151D27] dark:text-[#AAB4C0]"
@@ -629,6 +561,24 @@ export default function AdminComptesPage() {
                   >
                     {roleLabel}
                   </span>
+                  {u.is_active !== false && (
+                    <button
+                      type="button"
+                      onClick={() => setRevokeConfirm(u.id)}
+                      title="Résilier le compte"
+                      className="w-8 h-8 rounded-[8px] flex items-center justify-center text-amber-600 dark:text-amber-400 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100 cursor-pointer"
+                    >
+                      <UserX className="w-3.5 h-3.5" strokeWidth={1.8} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setDeleteConfirm(u.id)}
+                    title="Supprimer définitivement"
+                    className="w-8 h-8 rounded-[8px] flex items-center justify-center text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                  </button>
                 </div>
               </div>
             );
@@ -715,21 +665,20 @@ export default function AdminComptesPage() {
                       <td className="px-4 py-3 text-xs text-slate-600 dark:text-[#AAB4C0] font-mono">{u.phone || "—"}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1.5">
-                          {u.role === "etudiant" && !u.is_active && (
-                            <button
-                              type="button"
-                              onClick={() => handleValidateStudent(u.id, "accept")}
-                              title="Valider et activer ce compte étudiant"
-                              className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1"
-                            >
-                              <Check className="w-3 h-3" />
-                              Activer
-                            </button>
-                          )}
                           <button onClick={() => openEdit(u)} title="Modifier" className="p-1.5 text-slate-500 dark:text-[#AAB4C0] hover:text-[#0f2744] dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151D27] rounded-md cursor-pointer">
                             <Edit2 className="w-4 h-4" />
                           </button>
-                          <button onClick={() => setDeleteConfirm(u.id)} title="Supprimer" className="p-1.5 text-slate-500 dark:text-[#AAB4C0] hover:text-red-600 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-md cursor-pointer">
+                          {u.is_active !== false && (
+                            <button
+                              type="button"
+                              onClick={() => setRevokeConfirm(u.id)}
+                              title="Résilier ce compte (suspendre l'accès)"
+                              className="p-1.5 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 rounded-md cursor-pointer"
+                            >
+                              <UserX className="w-4 h-4" />
+                            </button>
+                          )}
+                          <button onClick={() => setDeleteConfirm(u.id)} title="Supprimer définitivement" className="p-1.5 text-slate-500 dark:text-[#AAB4C0] hover:text-red-600 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-md cursor-pointer">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
@@ -744,21 +693,21 @@ export default function AdminComptesPage() {
 
         {/* Modal Création / Édition */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-xl max-w-2xl w-full p-6 shadow-xl border border-slate-200/90 dark:border-[#263241] max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100 dark:border-[#263241]">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#e0521c] mb-0.5">Administration</p>
-                  <h3 className="font-serif text-xl font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                    {editUser ? `Modifier ${editUser.full_name}` : "Ajouter un Enseignant ou Utilisateur"}
-                  </h3>
-                </div>
-                <button onClick={() => setModalOpen(false)} className="p-1.5 text-slate-400 dark:text-[#687585] hover:bg-slate-100 dark:hover:bg-[#151D27] hover:text-slate-600 dark:hover:text-[#F5F7FA] rounded-md cursor-pointer">
-                  <X className="w-5 h-5" />
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-2xl w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
+                <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
+                  {editUser ? `Modifier ${editUser.full_name}` : "Ajouter un compte"}
+                </h3>
+                <button
+                  onClick={() => setModalOpen(false)}
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] dark:text-[#687585] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="p-5 overflow-y-auto space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input label="Nom complet" required placeholder="Ex. Pr. Papa Samb, Dr. Ousmane Touré..." value={formName} onChange={(e) => setFormName(e.target.value)} />
                   <Input label="Email académique" type="email" required placeholder="nom.prenom@has.sn" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} />
@@ -767,34 +716,34 @@ export default function AdminComptesPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <Input
-                      label="Identifiant / Login (nom d'utilisateur)"
+                      label="Identifiant / Login"
                       required
                       placeholder="Ex: mamour, ibou, papa..."
                       value={formUsername}
                       onChange={(e) => setFormUsername(e.target.value)}
                     />
-                    <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0]">Identifiant utilisé pour se connecter à l&apos;espace.</p>
+                    <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">Identifiant utilisé pour se connecter à l&apos;espace.</p>
                   </div>
                   <div className="space-y-1">
                     <Input
-                      label={editUser ? "Nouveau mot de passe (optionnel)" : "Mot de passe de connexion"}
+                      label={editUser ? "Nouveau mot de passe (optionnel)" : "Mot de passe"}
                       type="text"
                       required={!editUser}
                       placeholder={editUser ? "Laisser vide pour conserver" : "Ex: professeur, Has2026!..."}
                       value={formPassword}
                       onChange={(e) => setFormPassword(e.target.value)}
                     />
-                    <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0]">Mot de passe de connexion de l&apos;utilisateur.</p>
+                    <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">Mot de passe de connexion de l&apos;utilisateur.</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">Rôle <span className="text-red-500">*</span></label>
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Rôle <span className="text-[#e0511b]">*</span></label>
                     <select
                       value={formRole}
                       onChange={(e) => setFormRole(e.target.value as UserRole)}
-                      className="w-full text-sm border border-slate-300 dark:border-[#263241] rounded-md px-3 py-2.5 bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+                      className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
                     >
                       <option value="professeur">Professeur / Enseignant</option>
                       <option value="etudiant">Étudiant</option>
@@ -806,15 +755,15 @@ export default function AdminComptesPage() {
 
                 {/* Configuration spécifique Enseignant */}
                 {formRole === "professeur" && (
-                  <div className="p-4 bg-slate-50 dark:bg-[#151D27] rounded-xl border border-slate-200/90 dark:border-[#263241] space-y-4">
+                  <div className="p-4 bg-[#f5f7fa] dark:bg-[#151D27] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] space-y-4">
                     <div className="space-y-1.5">
-                      <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">
+                      <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
                         Spécialité officielle
                       </label>
                       <select
                         value={formSpecialite}
                         onChange={(e) => setFormSpecialite(e.target.value)}
-                        className="w-full text-sm border border-slate-300 dark:border-[#263241] rounded-md p-2.5 bg-white dark:bg-[#111821] font-medium text-slate-800 dark:text-[#F5F7FA]"
+                        className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-white dark:bg-[#111821] font-medium text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                       >
                         <option value="Informatique">Informatique</option>
                         <option value="Math">Math</option>
@@ -824,29 +773,29 @@ export default function AdminComptesPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-sm font-medium text-slate-700 dark:text-[#F5F7FA]">Biographie académique</label>
+                      <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Biographie académique</label>
                       <textarea
                         rows={2}
                         value={formBio}
                         onChange={(e) => setFormBio(e.target.value)}
                         placeholder="Titres universitaires, domaine de recherche..."
-                        className="w-full text-sm border border-slate-300 dark:border-[#263241] rounded-md p-2.5 bg-white dark:bg-[#111821] text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585]"
+                        className="w-full text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] p-3 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80] dark:placeholder-[#687585] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                       />
                     </div>
 
                     {/* Niveaux enseignés */}
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#F5F7FA]">
+                      <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
                         Niveaux enseignés (L1 / L2)
                       </label>
                       <div className="flex gap-3">
                         {["L1", "L2"].map((niv) => (
-                          <label key={niv} className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer text-slate-800 dark:text-[#F5F7FA]">
+                          <label key={niv} className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer text-[#0d1b2f] dark:text-[#F5F7FA]">
                             <input
                               type="checkbox"
                               checked={selectedNiveaux.includes(niv)}
                               onChange={() => toggleNiveau(niv)}
-                              className="rounded text-[#0f2744] dark:text-[#e0521c] focus:ring-[#0f2744]"
+                              className="rounded text-[#0e2643] dark:text-[#e0511b] focus:ring-[#0e2643]"
                             />
                             <span>Licence {niv === "L1" ? "1 (L1)" : "2 (L2)"}</span>
                           </label>
@@ -856,19 +805,19 @@ export default function AdminComptesPage() {
 
                     {/* Classes assignées */}
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#F5F7FA]">
-                        Classes assignées à cet enseignant
+                      <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                        Classes assignées
                       </label>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {availableClassesList.map((cls) => (
-                          <label key={cls} className="inline-flex items-center gap-2 p-2 rounded-lg border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#111821] text-xs cursor-pointer hover:bg-slate-100 dark:hover:bg-[#1c2633]">
+                          <label key={cls} className="inline-flex items-center gap-2 p-2.5 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-xs cursor-pointer hover:bg-[#eef2f7] dark:hover:bg-[#1c2633]">
                             <input
                               type="checkbox"
                               checked={selectedClasses.includes(cls)}
                               onChange={() => toggleClasse(cls)}
-                              className="rounded text-[#0f2744] dark:text-[#e0521c] focus:ring-[#0f2744]"
+                              className="rounded text-[#0e2643] dark:text-[#e0511b] focus:ring-[#0e2643]"
                             />
-                            <span className="font-semibold text-slate-800 dark:text-[#F5F7FA]">{cls}</span>
+                            <span className="font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">{cls}</span>
                           </label>
                         ))}
                       </div>
@@ -876,20 +825,20 @@ export default function AdminComptesPage() {
 
                     {/* Matières enseignées */}
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-[#F5F7FA]">
+                      <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
                         Matières enseignées ({selectedMatieres.length} sélectionnée(s))
                       </label>
-                      <div className="max-h-40 overflow-y-auto border border-slate-200 dark:border-[#263241] rounded-lg p-2 bg-white dark:bg-[#111821] space-y-1">
+                      <div className="max-h-40 overflow-y-auto border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] p-2 bg-white dark:bg-[#111821] space-y-1">
                         {MOCK_MATIERES.map((mat) => (
-                          <label key={mat.id} className="flex items-center gap-2 text-xs p-1.5 rounded hover:bg-slate-50 dark:hover:bg-[#151D27] cursor-pointer">
+                          <label key={mat.id} className="flex items-center gap-2 text-xs p-1.5 rounded-[8px] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={selectedMatieres.includes(mat.name)}
                               onChange={() => toggleMatiere(mat.name)}
-                              className="rounded text-[#0f2744] dark:text-[#e0521c] focus:ring-[#0f2744]"
+                              className="rounded text-[#0e2643] dark:text-[#e0511b] focus:ring-[#0e2643]"
                             />
-                            <span className="font-mono text-[10px] text-slate-400 dark:text-[#687585]">{mat.code}</span>
-                            <span className="text-slate-800 dark:text-[#F5F7FA]">{mat.name}</span>
+                            <span className="font-mono text-[10px] text-[#8a98ab] dark:text-[#687585]">{mat.code}</span>
+                            <span className="text-[#0d1b2f] dark:text-[#F5F7FA]">{mat.name}</span>
                           </label>
                         ))}
                       </div>
@@ -897,29 +846,47 @@ export default function AdminComptesPage() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-[#263241]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
                   {editUser ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="rounded-lg text-xs text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                      onClick={() => {
-                        const targetId = editUser.id;
-                        setModalOpen(false);
-                        setDeleteConfirm(targetId);
-                      }}
-                      leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-                    >
-                      Supprimer
-                    </Button>
+                    <div className="flex items-center gap-1.5">
+                      {editUser.is_active !== false && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="min-h-[40px] rounded-[10px] text-xs text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/40"
+                          onClick={() => {
+                            const targetId = editUser.id;
+                            setModalOpen(false);
+                            setRevokeConfirm(targetId);
+                          }}
+                          leftIcon={<UserX className="w-3.5 h-3.5" strokeWidth={1.8} />}
+                        >
+                          Résilier
+                        </Button>
+                      )}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="min-h-[40px] rounded-[10px] text-xs text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                        onClick={() => {
+                          const targetId = editUser.id;
+                          setModalOpen(false);
+                          setDeleteConfirm(targetId);
+                        }}
+                        leftIcon={<Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />}
+                      >
+                        Supprimer
+                      </Button>
+                    </div>
                   ) : (
                     <span />
                   )}
                   <div className="flex items-center gap-2 ml-auto">
-                    <Button type="button" variant="ghost" size="sm" className="rounded-lg text-xs" onClick={() => setModalOpen(false)}>Annuler</Button>
-                    <Button type="submit" variant="accent" size="sm" className="rounded-lg text-xs" leftIcon={<Save className="w-3.5 h-3.5" />}>
-                      {editUser ? "Enregistrer les modifications" : "Créer le compte"}
+                    <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={() => setModalOpen(false)}>Annuler</Button>
+                    <Button type="submit" variant="accent" size="sm" className="min-h-[42px]" leftIcon={<Save className="w-3.5 h-3.5" strokeWidth={1.8} />}>
+                      {editUser ? "Enregistrer" : "Créer"}
                     </Button>
                   </div>
                 </div>
@@ -928,23 +895,48 @@ export default function AdminComptesPage() {
           </div>
         )}
 
-        {/* Modal suppression */}
-        {deleteConfirm && (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-xl max-w-sm w-full p-6 shadow-xl border border-slate-200/90 dark:border-[#263241] space-y-4">
+        {/* Modal résiliation (révocation d'accès) */}
+        {revokeConfirm && (
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-sm w-full p-5 border border-[#e6ebf2] dark:border-[#263241] space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-lg bg-red-50 dark:bg-rose-950/40 border border-red-200/80 dark:border-rose-900/60 flex items-center justify-center shrink-0">
-                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-rose-400" />
+                <div className="w-10 h-10 rounded-[12px] bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 flex items-center justify-center shrink-0">
+                  <UserX className="w-5 h-5 text-amber-600 dark:text-amber-400" strokeWidth={1.8} />
                 </div>
                 <div>
-                  <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA]">Supprimer ce compte</h3>
-                  <p className="text-xs text-slate-600 dark:text-[#AAB4C0] mt-1">Le compte sera retiré de la liste académique. Cette action est irréversible.</p>
+                  <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">Résilier ce compte</h3>
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] mt-1 leading-relaxed">
+                    L&apos;utilisateur ne pourra plus se connecter à la plateforme, mais ses données historiques seront conservées.
+                  </p>
                 </div>
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#263241]">
-                <Button variant="ghost" size="sm" className="rounded-lg text-xs" disabled={Boolean(isDeleting)} onClick={() => setDeleteConfirm(null)}>Annuler</Button>
-                <Button variant="danger" size="sm" className="rounded-lg text-xs" disabled={Boolean(isDeleting)} onClick={() => handleDelete(deleteConfirm)}>
-                  {isDeleting === deleteConfirm ? "Suppression en cours..." : "Supprimer définitivement"}
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
+                <Button variant="outline" size="sm" className="min-h-[40px]" disabled={Boolean(isRevoking)} onClick={() => setRevokeConfirm(null)}>Annuler</Button>
+                <Button variant="accent" size="sm" className="min-h-[40px]" disabled={Boolean(isRevoking)} onClick={() => handleRevoke(revokeConfirm)}>
+                  {isRevoking === revokeConfirm ? "Résiliation..." : "Résilier"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal suppression */}
+        {deleteConfirm && (
+          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-sm w-full p-5 border border-[#e6ebf2] dark:border-[#263241] space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-[12px] bg-red-50 dark:bg-rose-950/40 border border-red-200/80 dark:border-rose-900/60 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-rose-400" strokeWidth={1.8} />
+                </div>
+                <div>
+                  <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">Supprimer ce compte</h3>
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] mt-1 leading-relaxed">Le compte sera retiré de la liste académique. Cette action est irréversible.</p>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
+                <Button variant="outline" size="sm" className="min-h-[40px]" disabled={Boolean(isDeleting)} onClick={() => setDeleteConfirm(null)}>Annuler</Button>
+                <Button variant="danger" size="sm" className="min-h-[40px]" disabled={Boolean(isDeleting)} onClick={() => handleDelete(deleteConfirm)}>
+                  {isDeleting === deleteConfirm ? "Suppression..." : "Supprimer"}
                 </Button>
               </div>
             </div>

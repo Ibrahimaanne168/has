@@ -125,7 +125,7 @@ export function ProfEmailVerificationBanner() {
       if (typeof window !== "undefined") {
         try {
           localStorage.setItem("has_auth_identifier", realEmail.trim().toLowerCase());
-        } catch {}
+        } catch { }
       }
 
       setStep("success");
@@ -192,39 +192,39 @@ export function ProfEmailVerificationBanner() {
 
       {/* ── MODAL DE VÉRIFICATION AVEC CODE OTP À 6 CHIFFRES ── */}
       {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="relative w-full max-w-md bg-white dark:bg-[#111821] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#263241] overflow-hidden">
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#081729]/60 backdrop-blur-[2px]">
+          <div className="relative w-full max-w-md bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
             {/* Header du modal */}
-            <div className="flex items-center justify-between p-5 bg-[#0f2744] text-white">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                  <Mail className="w-4 h-4 text-[#e0521c]" />
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-[10px] bg-[#eef2f7] dark:bg-[#151D27] flex items-center justify-center text-[#e0511b] shrink-0">
+                  <Mail className="w-4 h-4" strokeWidth={1.8} />
                 </div>
-                <div>
-                  <h3 className="font-bold text-sm font-serif">Vérification de l'adresse email</h3>
-                  <p className="text-[11px] text-white/70">Espace Corps Professoral HAS</p>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-base font-serif text-[#0e2643] dark:text-[#F5F7FA] truncate">Vérification de l'adresse email</h3>
+                  <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">Espace Corps Professoral HAS</p>
                 </div>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-white/70 hover:text-white transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-[10px] flex items-center justify-center hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] transition-colors cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.8} />
               </button>
             </div>
 
             {/* Corps du modal */}
-            <div className="p-6 space-y-4">
+            <div className="p-5 overflow-y-auto space-y-4">
               {errorMessage && (
-                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/50 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                <div className="p-3 rounded-[12px] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/50 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.8} />
                   <span>{errorMessage}</span>
                 </div>
               )}
 
               {successMessage && step !== "success" && (
-                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <div className="p-3 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.8} />
                   <span>{successMessage}</span>
                 </div>
               )}
@@ -233,8 +233,8 @@ export function ProfEmailVerificationBanner() {
               {step === "input_email" && (
                 <form onSubmit={handleSendCode} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA] mb-1.5">
-                      Votre véritable adresse email personnelle ou pro * :
+                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5">
+                      Votre adresse email personnelle ou pro <span className="text-[#e0511b]">*</span>
                     </label>
                     <input
                       type="email"
@@ -242,29 +242,31 @@ export function ProfEmailVerificationBanner() {
                       placeholder="ex: prenom.nom@gmail.com"
                       value={realEmail}
                       onChange={(e) => setRealEmail(e.target.value)}
-                      className="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-[#263241] bg-slate-50 dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-sm focus:border-[#0f2744] dark:focus:border-[#e0521c] focus:outline-hidden transition-all"
+                      className="w-full min-h-[44px] px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-sm focus:border-[#6093cb] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 transition-all"
                     />
-                    <p className="text-[11px] text-slate-500 dark:text-[#687585] mt-1.5 leading-relaxed">
+                    <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5 leading-relaxed">
                       L'administrateur planifie les cours sur l'emploi du temps. Vous recevrez à cette adresse un rappel <strong>1h avant chaque cours</strong> pour ajouter votre lien Meet.
                     </p>
                   </div>
 
-                  <div className="pt-2 flex justify-end gap-2">
+                  <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex justify-end gap-2">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
+                      className="min-h-[42px]"
                       onClick={() => setModalOpen(false)}
                     >
                       Annuler
                     </Button>
                     <Button
                       type="submit"
+                      variant="accent"
                       size="sm"
+                      className="min-h-[42px]"
                       isLoading={isLoading}
-                      className="bg-[#0f2744] hover:bg-[#1a3a5c] dark:bg-[#e0521c] text-white font-bold"
                     >
-                      M'envoyer le code (6 chiffres)
+                      M'envoyer le code
                     </Button>
                   </div>
                 </form>
@@ -274,18 +276,18 @@ export function ProfEmailVerificationBanner() {
               {step === "input_code" && (
                 <form onSubmit={handleConfirmCode} className="space-y-4">
                   <div className="text-center py-2">
-                    <div className="w-12 h-12 rounded-2xl bg-orange-50 dark:bg-orange-950/40 text-[#e0521c] flex items-center justify-center mx-auto mb-2 border border-orange-200/60 dark:border-orange-800/40">
-                      <Clock className="w-6 h-6 animate-pulse" />
+                    <div className="w-12 h-12 rounded-[14px] bg-[#fdf1eb] dark:bg-orange-950/40 text-[#e0511b] flex items-center justify-center mx-auto mb-2 border border-[#f5d5c6] dark:border-orange-800/40">
+                      <Clock className="w-6 h-6 animate-pulse" strokeWidth={1.8} />
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-[#AAB4C0]">
+                    <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
                       Un code secret à 6 chiffres a été envoyé à :<br />
-                      <strong className="text-slate-900 dark:text-white">{realEmail}</strong>
+                      <strong className="text-[#0e2643] dark:text-white">{realEmail}</strong>
                     </p>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-center text-slate-700 dark:text-[#F5F7FA] mb-2">
-                      Code de vérification (6 chiffres) :
+                    <label className="block text-xs font-semibold text-center text-[#0d1b2f] dark:text-[#F5F7FA] mb-2">
+                      Code de vérification (6 chiffres)
                     </label>
                     <input
                       type="text"
@@ -295,26 +297,27 @@ export function ProfEmailVerificationBanner() {
                       placeholder="••••••"
                       value={code}
                       onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                      className="w-full h-12 text-center font-mono font-black text-2xl tracking-[8px] rounded-xl border-2 border-slate-200 dark:border-[#263241] bg-slate-50 dark:bg-[#151D27] text-[#0f2744] dark:text-[#F5F7FA] focus:border-[#e0521c] focus:outline-hidden"
+                      className="w-full h-12 text-center font-mono font-bold text-2xl tracking-[8px] rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] focus:border-[#e0511b] focus:outline-none focus:ring-2 focus:ring-[#e0511b]/20"
                     />
-                    <p className="text-[11px] text-center text-slate-400 mt-1.5">
+                    <p className="text-[11px] text-center text-[#8a98ab] mt-1.5">
                       Code valable pendant 15 minutes.
                     </p>
                   </div>
 
-                  <div className="pt-2 flex flex-col sm:flex-row justify-between items-center gap-2">
+                  <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex flex-col sm:flex-row justify-between items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setStep("input_email")}
-                      className="text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400 underline cursor-pointer"
+                      className="text-xs text-[#5a6a80] hover:text-[#0e2643] dark:text-slate-400 underline cursor-pointer"
                     >
                       Changer d'adresse email
                     </button>
-                    <div className="flex gap-2 w-full sm:w-auto">
+                    <div className="flex gap-2 w-full sm:w-auto justify-end">
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="min-h-[40px]"
                         onClick={() => setModalOpen(false)}
                       >
                         Fermer
@@ -323,9 +326,9 @@ export function ProfEmailVerificationBanner() {
                         type="submit"
                         size="sm"
                         isLoading={isLoading}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                        className="min-h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
                       >
-                        Valider mon adresse
+                        Valider
                       </Button>
                     </div>
                   </div>
@@ -335,13 +338,13 @@ export function ProfEmailVerificationBanner() {
               {/* Étape 3 : Confirmation */}
               {step === "success" && (
                 <div className="text-center py-6 space-y-3">
-                  <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto border-2 border-emerald-300 dark:border-emerald-700">
-                    <CheckCircle2 className="w-8 h-8" />
+                  <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto border border-emerald-200 dark:border-emerald-700">
+                    <CheckCircle2 className="w-6 h-6" strokeWidth={1.8} />
                   </div>
-                  <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h4 className="font-serif text-base font-bold text-[#0e2643] dark:text-white">
                     Adresse certifiée avec succès !
                   </h4>
-                  <p className="text-xs text-slate-600 dark:text-[#AAB4C0]">
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
                     Votre adresse <strong>{realEmail}</strong> est désormais active. Vous recevrez vos rappels 1 heure avant chaque cours.
                   </p>
                 </div>

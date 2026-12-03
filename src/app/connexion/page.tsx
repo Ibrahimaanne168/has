@@ -45,7 +45,7 @@ function ConnexionForm() {
         setRememberMe(true);
         setEmailOrUsername(savedId);
       }
-    } catch {}
+    } catch { }
   }, []);
 
   const persistRememberPreference = (checked: boolean, identifier: string) => {
@@ -56,7 +56,7 @@ function ConnexionForm() {
       } else {
         localStorage.removeItem("has_remembered_identifier");
       }
-    } catch {}
+    } catch { }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -80,11 +80,11 @@ function ConnexionForm() {
       const allProfs = getStoredProfesseurs();
       const matchedProf = !isAdminInput
         ? allProfs.find((p) =>
-            (p.email && p.email.toLowerCase() === cleanInput) ||
-            (p.username && p.username.toLowerCase() === cleanInput) ||
-            (p.matricule && p.matricule.toLowerCase() === cleanInput) ||
-            (p.full_name && p.full_name.toLowerCase() === cleanInput)
-          )
+          (p.email && p.email.toLowerCase() === cleanInput) ||
+          (p.username && p.username.toLowerCase() === cleanInput) ||
+          (p.matricule && p.matricule.toLowerCase() === cleanInput) ||
+          (p.full_name && p.full_name.toLowerCase() === cleanInput)
+        )
         : null;
 
       if (matchedProf && typeof window !== "undefined") {
@@ -92,13 +92,13 @@ function ConnexionForm() {
           localStorage.setItem("has_current_professeur_profile_v2", JSON.stringify(matchedProf));
           localStorage.setItem("has_auth_role", "professeur");
           localStorage.setItem("has_auth_identifier", cleanInput);
-        } catch {}
+        } catch { }
       } else if (isAdminInput && typeof window !== "undefined") {
         try {
           localStorage.removeItem("has_current_professeur_profile_v2");
           localStorage.setItem("has_auth_role", "admin");
           localStorage.setItem("has_auth_identifier", cleanInput);
-        } catch {}
+        } catch { }
       }
 
       const supabase = createClient();
@@ -147,7 +147,7 @@ function ConnexionForm() {
                 localStorage.setItem("has_current_professeur_profile_v2", JSON.stringify(matchedProf));
                 localStorage.setItem("has_auth_role", "professeur");
                 localStorage.setItem("has_auth_identifier", cleanInput);
-              } catch {}
+              } catch { }
             }
             window.location.href = "/professeur";
             return;
@@ -244,7 +244,7 @@ function ConnexionForm() {
             if (!matchedProf) {
               localStorage.removeItem("has_current_professeur_profile_v2");
             }
-          } catch {}
+          } catch { }
         }
 
         const isAuthAdmin =
@@ -326,7 +326,7 @@ function ConnexionForm() {
             const resolved = await res.json();
             if (resolved?.email) targetEmail = resolved.email.toLowerCase();
           }
-        } catch {}
+        } catch { }
       }
 
       const supabase = createClient();
@@ -441,11 +441,10 @@ function ConnexionForm() {
               >
                 <span
                   aria-hidden="true"
-                  className={`w-5 h-5 rounded-[6px] border flex items-center justify-center transition-colors shrink-0 ${
-                    rememberMe
-                      ? "bg-[#d84a14] border-[#d84a14] text-white"
-                      : "bg-[#eef2f7] dark:bg-[#151D27] border-[#cdd7e5] dark:border-[#354559] text-transparent"
-                  }`}
+                  className={`w-5 h-5 rounded-[6px] border flex items-center justify-center transition-colors shrink-0 ${rememberMe
+                    ? "bg-[#d84a14] border-[#d84a14] text-white"
+                    : "bg-[#eef2f7] dark:bg-[#151D27] border-[#cdd7e5] dark:border-[#354559] text-transparent"
+                    }`}
                 >
                   <Check className="w-3.5 h-3.5" strokeWidth={2.4} />
                 </span>
@@ -496,12 +495,12 @@ function ConnexionForm() {
       {/* Modal Mot de passe oublié */}
       {forgotModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#071222]/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="forgot-pwd-title"
         >
-          <div className="bg-white dark:bg-[#111821] rounded-[20px] max-w-md w-full p-6 shadow-xl border border-[#e6ebf2] dark:border-[#263241] space-y-4">
+          <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-md w-full p-5 sm:p-6 border border-[#e6ebf2] dark:border-[#263241] space-y-4">
             <h2
               id="forgot-pwd-title"
               className="font-serif text-xl font-bold text-[#0e2643] dark:text-[#F5F7FA]"

@@ -122,40 +122,40 @@ export function ProfMeetModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white dark:bg-[#111821] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#263241] overflow-hidden">
+    <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#081729]/60 backdrop-blur-[2px]">
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 bg-[#0f2744] text-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-[#e0521c]">
-              <Video className="w-5 h-5" />
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-[10px] bg-[#eef2f7] dark:bg-[#151D27] flex items-center justify-center text-[#e0511b] shrink-0">
+              <Video className="w-4 h-4" strokeWidth={1.8} />
             </div>
-            <div>
-              <h3 className="font-bold text-base font-serif">Gérer mon lien Google Meet</h3>
-              <p className="text-xs text-white/70">Salle virtuelle pour vos étudiants</p>
+            <div className="min-w-0">
+              <h3 className="font-bold text-base font-serif text-[#0e2643] dark:text-[#F5F7FA] truncate">Gérer mon lien Google Meet</h3>
+              <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">Salle virtuelle pour vos étudiants</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-white/70 hover:text-white transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-[10px] flex items-center justify-center hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.8} />
           </button>
         </div>
 
         {/* Corps */}
-        <form onSubmit={handleSave} className="p-6 space-y-5">
+        <form onSubmit={handleSave} className="p-5 overflow-y-auto space-y-4">
           {/* Récapitulatif du cours */}
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-200/80 dark:border-[#263241] space-y-1.5">
-            <div className="flex items-center gap-2 text-sm font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-              <BookOpen className="w-4 h-4 text-[#e0521c] shrink-0" />
+          <div className="p-3.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] space-y-1.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#0e2643] dark:text-[#F5F7FA]">
+              <BookOpen className="w-4 h-4 text-[#e0511b] shrink-0" strokeWidth={1.8} />
               <span>{seance.matiere_nom}</span>
             </div>
-            <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-[#AAB4C0] flex-wrap">
-              <span className="font-bold text-[#0f2744] dark:text-[#F5F7FA]">{seance.jour}</span>
+            <div className="flex items-center gap-3 text-xs text-[#5a6a80] dark:text-[#AAB4C0] flex-wrap">
+              <span className="font-bold text-[#0e2643] dark:text-[#F5F7FA]">{seance.jour}</span>
               <span>•</span>
               <span className="inline-flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-[#e0521c]" />
+                <Clock className="w-3.5 h-3.5 text-[#e0511b]" strokeWidth={1.8} />
                 {seance.heure_debut} – {seance.heure_fin}
               </span>
               <span>•</span>
@@ -164,28 +164,28 @@ export function ProfMeetModal({
           </div>
 
           {toastMessage && (
-            <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="p-3 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" strokeWidth={1.8} />
               <span>{toastMessage}</span>
             </div>
           )}
 
           {/* Étape 1 : Ouvrir Google Meet */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
+            <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
               Étape 1 : Créer votre réunion sur Google Meet
             </label>
             <a
               href="https://meet.google.com/new"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs shadow-xs transition-all text-center"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-[12px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors text-center"
             >
-              <Video className="w-4 h-4 shrink-0" />
+              <Video className="w-4 h-4 shrink-0" strokeWidth={1.8} />
               <span>Ouvrir Google Meet (Créer la réunion)</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+              <ExternalLink className="w-3.5 h-3.5 opacity-80" strokeWidth={1.8} />
             </a>
-            <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0] leading-relaxed">
+            <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">
               Google Meet s&apos;ouvre dans un nouvel onglet. Copiez l&apos;adresse de votre réunion puis collez-la à l&apos;étape 2 ci-dessous.
             </p>
           </div>
@@ -193,15 +193,15 @@ export function ProfMeetModal({
           {/* Étape 2 : Coller le lien */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold text-slate-700 dark:text-[#F5F7FA]">
-                Étape 2 : Coller le lien de votre réunion :
+              <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                Étape 2 : Coller le lien de votre réunion
               </label>
               <button
                 type="button"
                 onClick={handlePasteClipboard}
-                className="text-[11px] font-bold text-blue-600 hover:text-blue-700 dark:text-cyan-400 inline-flex items-center gap-1 cursor-pointer"
+                className="text-[11px] font-semibold text-[#0e2643] hover:underline dark:text-cyan-400 inline-flex items-center gap-1 cursor-pointer"
               >
-                <Copy className="w-3 h-3" />
+                <Copy className="w-3 h-3" strokeWidth={1.8} />
                 Coller depuis presse-papier
               </button>
             </div>
@@ -212,77 +212,78 @@ export function ProfMeetModal({
                 placeholder="https://meet.google.com/xxx-xxxx-xxx"
                 value={meetUrl}
                 onChange={(e) => setMeetUrl(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-[#263241] bg-slate-50 dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] font-mono text-xs focus:border-[#0f2744] dark:focus:border-[#e0521c] focus:outline-hidden"
+                className="w-full min-h-[44px] px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] font-mono text-xs focus:border-[#6093cb] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
               />
             </div>
-            <p className="text-[11px] text-slate-400 dark:text-[#687585] mt-1.5">
+            <p className="text-[11px] text-[#8a98ab] dark:text-[#687585] mt-1.5">
               Ce lien sera immédiatement affiché aux étudiants dans leur emploi du temps et leur permettra de rejoindre votre cours.
             </p>
           </div>
 
           {/* Rappel Enregistrement Vidéo pour les Absents */}
-          <div className="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/40 space-y-2">
+          <div className="p-3.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] space-y-2">
             <div className="flex items-center gap-2">
               <GoogleDriveIcon className="w-3.5 h-3.5" />
-              <span className="text-xs font-bold text-[#0f2744] dark:text-cyan-300">
+              <span className="text-xs font-bold text-[#0e2643] dark:text-cyan-300">
                 Enregistrement de la séance (Google Drive)
               </span>
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-[#AAB4C0] leading-relaxed">
+            <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">
               Pour permettre aux étudiants absents de rattraper ce cours, pensez à lancer l&apos;enregistrement dans Google Meet. Déposez ensuite le fichier vidéo dans le dossier Drive de la promotion :
             </p>
-            <div className="flex items-center gap-2 pt-0.5">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <a
                 href={DRIVE_RECORDINGS.L1.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#111821] border border-blue-200 dark:border-blue-900 text-[#0f2744] dark:text-cyan-300 hover:bg-blue-50 text-[11px] font-bold shadow-2xs"
+                className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-[10px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-blue-900 text-[#0e2643] dark:text-cyan-300 hover:bg-[#eef2f7] text-[11px] font-semibold"
               >
-                <FolderOpen className="w-3.5 h-3.5 text-[#0f2744] dark:text-cyan-300" />
-                <span>Drive L1 (Licence 1)</span>
-                <ExternalLink className="w-3 h-3 opacity-70" />
+                <FolderOpen className="w-3.5 h-3.5 text-[#0e2643] dark:text-cyan-300" strokeWidth={1.8} />
+                <span>Drive L1</span>
+                <ExternalLink className="w-3 h-3 opacity-70" strokeWidth={1.8} />
               </a>
               <a
                 href={DRIVE_RECORDINGS.L2.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#111821] border border-orange-200 dark:border-orange-900 text-[#e0521c] hover:bg-orange-50 text-[11px] font-bold shadow-2xs"
+                className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-[10px] bg-white dark:bg-[#111821] border border-[#f5d5c6] dark:border-orange-900 text-[#e0511b] hover:bg-[#fdf1eb] text-[11px] font-semibold"
               >
-                <FolderOpen className="w-3.5 h-3.5 text-[#e0521c]" />
-                <span>Drive L2 (Licence 2)</span>
-                <ExternalLink className="w-3 h-3 opacity-70" />
+                <FolderOpen className="w-3.5 h-3.5 text-[#e0511b]" strokeWidth={1.8} />
+                <span>Drive L2</span>
+                <ExternalLink className="w-3 h-3 opacity-70" strokeWidth={1.8} />
               </a>
             </div>
           </div>
 
           {/* Boutons d'action */}
-          <div className="pt-2 border-t border-slate-100 dark:border-[#263241] flex items-center justify-between gap-2">
+          <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-2">
             <div>
               {seance.meet_url && (
                 <button
                   type="button"
                   onClick={handleClear}
                   disabled={isSaving}
-                  className="inline-flex items-center gap-1 text-xs text-red-500 hover:text-red-700 dark:hover:text-red-400 font-bold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-700 dark:hover:text-red-400 font-semibold cursor-pointer disabled:opacity-50"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Retirer le lien
+                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                  Retirer
                 </button>
               )}
             </div>
 
             <div className="flex items-center gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSaving}>
+              <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={onClose} disabled={isSaving}>
                 Annuler
               </Button>
               <Button
                 type="submit"
+                variant="accent"
                 size="sm"
+                className="min-h-[42px]"
                 isLoading={isSaving}
-                className="bg-[#0f2744] hover:bg-[#1a3a5c] dark:bg-[#e0521c] dark:hover:bg-[#f0632d] text-white font-bold"
+                leftIcon={<Save className="w-3.5 h-3.5" strokeWidth={1.8} />}
               >
-                <Save className="w-4 h-4 mr-1.5" />
-                Enregistrer le lien Meet
+                Enregistrer
               </Button>
             </div>
           </div>
