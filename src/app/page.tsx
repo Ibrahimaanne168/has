@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShoppingBag, LogIn } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/Button";
@@ -12,7 +12,7 @@ import { MarketplaceSection } from "@/components/marketplace/MarketplaceSection"
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const pillars = [
     {
@@ -67,8 +67,8 @@ export default function HomePage() {
                 {t("hero_desc")}
               </p>
 
-              {/* 3 actions */}
-              <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+              {/* Actions du Hero */}
+              <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                 <Link href="/#matieres" className="sm:w-auto">
                   <Button
                     variant="accent"
@@ -77,6 +77,28 @@ export default function HomePage() {
                     className="w-full sm:w-auto justify-center"
                   >
                     {t("hero_cta_matieres")}
+                  </Button>
+                </Link>
+
+                <Link href="/marketplace" className="sm:w-auto">
+                  <Button
+                    variant="outline-dark"
+                    size="lg"
+                    leftIcon={<ShoppingBag className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />}
+                    className="w-full sm:w-auto justify-center"
+                  >
+                    Marketplace
+                  </Button>
+                </Link>
+
+                <Link href="/connexion" className="sm:w-auto">
+                  <Button
+                    variant="outline-dark"
+                    size="lg"
+                    leftIcon={<LogIn className="w-4 h-4" strokeWidth={1.8} />}
+                    className="w-full sm:w-auto justify-center"
+                  >
+                    {language === "en" ? "Student Portal Login" : "Se connecter à l'ENT"}
                   </Button>
                 </Link>
 

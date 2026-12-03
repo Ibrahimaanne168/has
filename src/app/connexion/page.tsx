@@ -381,8 +381,10 @@ function ConnexionForm() {
               </div>
             ))}
 
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form method="post" autoComplete="on" onSubmit={handleLogin} className="space-y-4">
             <Input
+              id="login-username"
+              name="username"
               label="Login ou Email"
               required
               placeholder="Identifiant ou email"
@@ -392,6 +394,8 @@ function ConnexionForm() {
             />
 
             <Input
+              id="login-password"
+              name="password"
               label="Mot de passe"
               type={showPassword ? "text" : "password"}
               required

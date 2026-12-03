@@ -49,21 +49,13 @@ function GoogleLogo() {
   );
 }
 
-function AppleLogo() {
-  return (
-    <svg className="w-[18px] h-[18px] shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43Zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45Z" />
-    </svg>
-  );
-}
-
 function InscriptionContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const [step, setStep] = useState<SignupStep>("auth");
   const [oauthVerified, setOauthVerified] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState<"google" | "apple" | null>(null);
+  const [oauthLoading, setOauthLoading] = useState(false);
 
   // Politique lors de l'inscription
   const [policyAccepted, setPolicyAccepted] = useState(false);
@@ -104,7 +96,7 @@ function InscriptionContent() {
     fullName: string;
   } | null>(null);
 
-  // Retour depuis Google / Apple OAuth
+  // Retour depuis Google OAuth
   useEffect(() => {
     const oauthFlag = searchParams.get("oauth");
     const oauthErr = searchParams.get("oauth_error");
@@ -114,18 +106,44 @@ function InscriptionContent() {
     }
     if (oauthFlag === "1") {
       const supabase = createClient();
-      supabase.auth.getUser().then(({ data: { user } }) => {
-        if (user && user.email) {
-          setEmail(user.email);
-          const metaName =
-            (user.user_metadata?.full_name as string) ||
-            (user.user_metadata?.name as string) ||
-            "";
-          if (metaName) setFullName(metaName);
-          setOauthVerified(true);
-          setPolicyAccepted(true);
-          setStep("identity");
+      supabase.auth.getUser().then(async ({ data: { user } }) => {
+        if (!user || !user.email) return;
+        const meta = user.user_metadata || {};
+
+        if (meta.is_active === true && meta.statut_inscription === "valide") {
+          const role = meta.role as string | undefined;
+          window.location.href =
+            role === "admin" ? "/admin" : role === "professeur" ? "/professeur" : "/etudiant";
+          return;
         }
+
+        if (meta.statut_inscription === "en_attente" && meta.matricule) {
+          setCreatedUser({
+            id: user.id,
+            email: user.email,
+            matricule: String(meta.matricule),
+            fullName: String(meta.full_name || user.email),
+          });
+          if (meta.filiere === "MPI" || meta.filiere === "SML" || meta.filiere === "MIASS") {
+            setFiliere(meta.filiere);
+          }
+          if (meta.niveau === "L1" || meta.niveau === "L2" || meta.niveau === "NB") {
+            setNiveau(meta.niveau);
+          }
+          await supabase.auth.signOut();
+          setStep("done");
+          return;
+        }
+
+        setEmail(user.email);
+        const metaName =
+          (meta.full_name as string) ||
+          (meta.name as string) ||
+          "";
+        if (metaName) setFullName(metaName);
+        setOauthVerified(true);
+        setPolicyAccepted(true);
+        setStep("identity");
       });
     }
   }, [searchParams]);
@@ -198,8 +216,8 @@ function InscriptionContent() {
   };
   const isPasswordValid = Object.values(passwordChecks).every(Boolean);
 
-  // OAuth Google / Apple
-  const handleOAuth = async (provider: "google" | "apple") => {
+  // OAuth Google
+  const handleGoogleOAuth = async () => {
     setErrorMsg(null);
     if (!policyAccepted) {
       setErrorMsg(
@@ -208,24 +226,38 @@ function InscriptionContent() {
       return;
     }
 
-    setOauthLoading(provider);
+    setOauthLoading(true);
     try {
+      const checkRes = await fetch("/api/auth/oauth-providers", { cache: "no-store" });
+      if (checkRes.ok) {
+        const providers = await checkRes.json();
+        if (!providers.google) {
+          setErrorMsg(
+            "La connexion avec Google n'est pas encore activée dans Supabase (Authentication > Providers > Google). Veuillez continuer avec votre adresse e-mail ci-dessous."
+          );
+          setOauthLoading(false);
+          return;
+        }
+      }
+
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithOAuth({
-        provider,
+        provider: "google",
         options: {
           redirectTo: `${window.location.origin}/auth/callback?next=/inscription?oauth=1`,
+          queryParams: {
+            prompt: "select_account",
+          },
         },
       });
       if (error) {
         throw error;
       }
     } catch {
-      const label = provider === "google" ? "Google" : "Apple";
       setErrorMsg(
-        `La connexion avec ${label} n'est pas encore activée sur le serveur. Veuillez continuer avec votre adresse e-mail ci-dessous.`
+        "Impossible de démarrer la connexion avec Google. Veuillez continuer avec votre adresse e-mail ci-dessous."
       );
-      setOauthLoading(null);
+      setOauthLoading(false);
     }
   };
 
@@ -434,7 +466,7 @@ function InscriptionContent() {
       await navigator.clipboard.writeText(password);
       setCopiedPwd(true);
       setTimeout(() => setCopiedPwd(false), 2000);
-    } catch {}
+    } catch { }
   };
 
   // Finalisation Login + Mot de passe + Validation mot de passe
@@ -465,23 +497,23 @@ function InscriptionContent() {
       const endpoint = oauthVerified ? "/api/auth/oauth-complete" : "/api/auth/signup-step2";
       const payload = oauthVerified
         ? {
-            fullName: fullName.trim(),
-            username: username.trim().toLowerCase(),
-            password,
-            confirmPassword,
-            filiere,
-            niveau,
-          }
+          fullName: fullName.trim(),
+          username: username.trim().toLowerCase(),
+          password,
+          confirmPassword,
+          filiere,
+          niveau,
+        }
         : {
-            email,
-            code: code2FA.trim(),
-            fullName: fullName.trim(),
-            username: username.trim().toLowerCase(),
-            password,
-            confirmPassword,
-            filiere,
-            niveau,
-          };
+          email,
+          code: code2FA.trim(),
+          fullName: fullName.trim(),
+          username: username.trim().toLowerCase(),
+          password,
+          confirmPassword,
+          filiere,
+          niveau,
+        };
 
       const res = await fetch(endpoint, {
         method: "POST",
@@ -505,6 +537,29 @@ function InscriptionContent() {
         matricule: data.user?.matricule || "ETU001",
         fullName: fullName.trim(),
       });
+
+      // Inviter le gestionnaire de mots de passe du navigateur (Google / Apple) à enregistrer l'identifiant
+      try {
+        const PwdCred = (
+          window as unknown as {
+            PasswordCredential?: new (init: {
+              id: string;
+              password: string;
+              name?: string;
+            }) => Credential;
+          }
+        ).PasswordCredential;
+        if (PwdCred && navigator.credentials?.store) {
+          await navigator.credentials.store(
+            new PwdCred({
+              id: username.trim().toLowerCase(),
+              password,
+              name: fullName.trim(),
+            })
+          );
+        }
+      } catch { }
+
       setStep("done");
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Erreur");
@@ -563,9 +618,8 @@ function InscriptionContent() {
             {[1, 2, 3, 4].map((seg) => (
               <div
                 key={seg}
-                className={`h-1.5 rounded-full transition-colors duration-200 ${
-                  seg <= currentSegment ? "bg-[#e0511b]" : "bg-white/20"
-                }`}
+                className={`h-1.5 rounded-full transition-colors duration-200 ${seg <= currentSegment ? "bg-[#e0511b]" : "bg-white/20"
+                  }`}
               />
             ))}
           </div>
@@ -607,40 +661,24 @@ function InscriptionContent() {
             )}
 
             {/* ============================================================ */}
-            {/* ÉTAPE 1 : GOOGLE / APPLE / OU / E-MAIL + POLITIQUE           */}
+            {/* ÉTAPE 1 : GOOGLE / OU / E-MAIL + POLITIQUE                   */}
             {/* ============================================================ */}
             {step === "auth" && (
               <div className="space-y-4">
-                {/* Boutons OAuth */}
-                <div className="space-y-2.5">
-                  <button
-                    type="button"
-                    onClick={() => handleOAuth("google")}
-                    disabled={oauthLoading !== null}
-                    className="w-full h-12 px-4 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7]/60 hover:bg-[#eef2f7] dark:bg-[#151D27] dark:hover:bg-[#1c2633] text-[#0d1b2f] dark:text-[#F5F7FA] text-sm font-semibold flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
-                  >
-                    {oauthLoading === "google" ? (
-                      <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.8} />
-                    ) : (
-                      <GoogleLogo />
-                    )}
-                    <span>Continuer avec Google</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleOAuth("apple")}
-                    disabled={oauthLoading !== null}
-                    className="w-full h-12 px-4 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7]/60 hover:bg-[#eef2f7] dark:bg-[#151D27] dark:hover:bg-[#1c2633] text-[#0d1b2f] dark:text-[#F5F7FA] text-sm font-semibold flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
-                  >
-                    {oauthLoading === "apple" ? (
-                      <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.8} />
-                    ) : (
-                      <AppleLogo />
-                    )}
-                    <span>Continuer avec Apple</span>
-                  </button>
-                </div>
+                {/* Bouton Google OAuth */}
+                <button
+                  type="button"
+                  onClick={handleGoogleOAuth}
+                  disabled={oauthLoading}
+                  className="w-full h-12 px-4 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7]/60 hover:bg-[#eef2f7] dark:bg-[#151D27] dark:hover:bg-[#1c2633] text-[#0d1b2f] dark:text-[#F5F7FA] text-sm font-semibold flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
+                >
+                  {oauthLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.8} />
+                  ) : (
+                    <GoogleLogo />
+                  )}
+                  <span>Continuer avec Google</span>
+                </button>
 
                 {/* Séparateur OU */}
                 <div className="flex items-center gap-3 py-1">
@@ -691,11 +729,10 @@ function InscriptionContent() {
                   >
                     <span
                       aria-hidden="true"
-                      className={`w-5 h-5 rounded-[6px] border flex items-center justify-center transition-colors ${
-                        policyAccepted
-                          ? "bg-[#0e2643] border-[#0e2643] dark:bg-[#d84a14] dark:border-[#d84a14] text-white"
-                          : "bg-[#eef2f7] dark:bg-[#151D27] border-[#cdd7e5] dark:border-[#354559] text-transparent"
-                      }`}
+                      className={`w-5 h-5 rounded-[6px] border flex items-center justify-center transition-colors ${policyAccepted
+                        ? "bg-[#0e2643] border-[#0e2643] dark:bg-[#d84a14] dark:border-[#d84a14] text-white"
+                        : "bg-[#eef2f7] dark:bg-[#151D27] border-[#cdd7e5] dark:border-[#354559] text-transparent"
+                        }`}
                     >
                       <Check className="w-3.5 h-3.5" strokeWidth={2.4} />
                     </span>
@@ -832,11 +869,10 @@ function InscriptionContent() {
                         onChange={(e) => handleOtpChange(index, e.target.value)}
                         onKeyDown={(e) => handleOtpKeyDown(index, e)}
                         onPaste={handleOtpPaste}
-                        className={`h-14 sm:h-16 w-full text-center font-serif font-bold text-2xl rounded-[14px] border transition-colors focus:outline-none focus:ring-2 focus:ring-[#6093cb]/40 ${
-                          digit
-                            ? "bg-white dark:bg-[#1a2431] border-[#0e2643] dark:border-[#e0511b] text-[#0e2643] dark:text-[#F5F7FA]"
-                            : "bg-[#eef2f7] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643]"
-                        }`}
+                        className={`h-14 sm:h-16 w-full text-center font-serif font-bold text-2xl rounded-[14px] border transition-colors focus:outline-none focus:ring-2 focus:ring-[#6093cb]/40 ${digit
+                          ? "bg-white dark:bg-[#1a2431] border-[#0e2643] dark:border-[#e0511b] text-[#0e2643] dark:text-[#F5F7FA]"
+                          : "bg-[#eef2f7] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643]"
+                          }`}
                       />
                     ))}
                   </div>
@@ -878,7 +914,12 @@ function InscriptionContent() {
             {/* ÉTAPE 4 : CHOIX LOGIN + MOT DE PASSE + VALIDATION            */}
             {/* ============================================================ */}
             {step === "credentials" && (
-              <form onSubmit={handleCredentialsSubmit} autoComplete="on" className="space-y-4">
+              <form
+                method="post"
+                onSubmit={handleCredentialsSubmit}
+                autoComplete="on"
+                className="space-y-4"
+              >
                 <div className="space-y-1.5">
                   <label
                     htmlFor="username-input"
@@ -904,13 +945,12 @@ function InscriptionContent() {
                       onChange={(e) =>
                         setUsername(e.target.value.replace(/\s/g, "").toLowerCase())
                       }
-                      className={`w-full h-12 pl-10 pr-10 text-sm border rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80]/65 dark:placeholder-[#687585] focus:bg-white dark:focus:bg-[#1a2431] focus:outline-none focus:ring-2 transition-colors ${
-                        usernameStatus === "available"
-                          ? "border-emerald-500 focus:ring-emerald-400/35"
-                          : usernameStatus === "taken" || usernameStatus === "invalid"
-                            ? "border-red-400 focus:ring-red-400/35"
-                            : "border-[#e6ebf2] dark:border-[#263241] focus:border-[#0e2643] focus:ring-[#6093cb]/35"
-                      }`}
+                      className={`w-full h-12 pl-10 pr-10 text-sm border rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80]/65 dark:placeholder-[#687585] focus:bg-white dark:focus:bg-[#1a2431] focus:outline-none focus:ring-2 transition-colors ${usernameStatus === "available"
+                        ? "border-emerald-500 focus:ring-emerald-400/35"
+                        : usernameStatus === "taken" || usernameStatus === "invalid"
+                          ? "border-red-400 focus:ring-red-400/35"
+                          : "border-[#e6ebf2] dark:border-[#263241] focus:border-[#0e2643] focus:ring-[#6093cb]/35"
+                        }`}
                     />
                     <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
                       {usernameStatus === "checking" && (
@@ -930,11 +970,10 @@ function InscriptionContent() {
 
                   {usernameMsg && (
                     <p
-                      className={`text-xs font-medium ${
-                        usernameStatus === "available"
-                          ? "text-emerald-700 dark:text-emerald-400"
-                          : "text-red-600 dark:text-rose-400"
-                      }`}
+                      className={`text-xs font-medium ${usernameStatus === "available"
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : "text-red-600 dark:text-rose-400"
+                        }`}
                     >
                       {usernameMsg}
                     </p>
@@ -964,10 +1003,11 @@ function InscriptionContent() {
                 <div className="space-y-2">
                   <Input
                     id="signup-password"
-                    name="new-password"
+                    name="password"
                     label="Mot de passe"
                     type={showPassword ? "text" : "password"}
                     required
+                    minLength={8}
                     placeholder="••••••••••••"
                     autoComplete="new-password"
                     rightIcon={
@@ -1033,6 +1073,7 @@ function InscriptionContent() {
                   label="Confirmer le mot de passe"
                   type={showPassword ? "text" : "password"}
                   required
+                  minLength={8}
                   placeholder="••••••••••••"
                   autoComplete="new-password"
                   value={confirmPassword}
@@ -1061,16 +1102,14 @@ function InscriptionContent() {
                   ].map((rule) => (
                     <li
                       key={rule.label}
-                      className={`flex items-center gap-2 transition-colors ${
-                        rule.ok
-                          ? "text-emerald-700 dark:text-emerald-400 font-medium"
-                          : "text-[#5a6a80] dark:text-[#687585]"
-                      }`}
+                      className={`flex items-center gap-2 transition-colors ${rule.ok
+                        ? "text-emerald-700 dark:text-emerald-400 font-medium"
+                        : "text-[#5a6a80] dark:text-[#687585]"
+                        }`}
                     >
                       <Check
-                        className={`w-4 h-4 shrink-0 ${
-                          rule.ok ? "opacity-100" : "opacity-35"
-                        }`}
+                        className={`w-4 h-4 shrink-0 ${rule.ok ? "opacity-100" : "opacity-35"
+                          }`}
                         strokeWidth={2}
                       />
                       <span>{rule.label}</span>
