@@ -85,84 +85,65 @@ export default function EtudiantDashboard() {
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
       userNiveau={userNiveau}
+      pageTitle={`Ravi de vous revoir, ${user.full_name}`}
+      pageSubtitle={
+        userNiveau === "NB"
+          ? "Portail Nouveaux Bacheliers — planning fixe et cours en ligne."
+          : `Portail étudiant · ${user.classe?.code || "Licence"} · Supports officiels et plannings.`
+      }
     >
-      <div className="space-y-6">
-        {/* ============================================================================== */}
-        {/* PETITE BANDE DE RAPPEL DE RENOUVELLEMENT DE PAIEMENT */}
-        {/* ============================================================================== */}
+      <div className="space-y-5">
         <PaymentReminderBanner />
 
-        {/* ============================================================================== */}
-        {/* BANNIÈRE COMPTE À REBOURS NOUVEAUX BACHELIERS (TIMER FIXE) */}
-        {/* ============================================================================== */}
         {userNiveau === "NB" && (
           <NouveauxBacheliersTimer />
         )}
 
-        {/* ============================================================================== */}
-        {/* BANNIÈRE DE BIENVENUE ÉTUDIANT */}
-        {/* ============================================================================== */}
-        <div className="bg-[#0f2744] text-white rounded-xl p-6 sm:p-7 relative overflow-hidden shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] border border-[#0f2744]">
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white leading-snug">
-              Ravi de vous revoir, {user.full_name}
-            </h1>
-
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-              {userNiveau === "NB"
-                ? "Bienvenue sur votre portail Nouveaux Bacheliers de Halil Académie Scientifique. Retrouvez ici votre emploi du temps fixe et vos accès directs aux cours en ligne."
-                : "Bienvenue sur votre portail d'apprentissage de Halil Académie Scientifique. Consultez les supports officiels déposés par l'administration et restez à jour sur les plannings."}
-            </p>
-
-            <div className="pt-1 flex flex-wrap items-center gap-2.5 text-xs text-slate-200">
-              <span className="bg-white/10 border border-white/10 px-2.5 py-1 rounded-lg font-mono text-[11px]">
-                Matricule : {user.matricule}
-              </span>
-              {userNiveau === "NB" && (
-                <span className="bg-[#e0521c]/30 border border-[#e0521c]/50 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">
-                  🎓 Promotion Nouveaux Bacheliers
-                </span>
-              )}
-            </div>
-          </div>
+        {/* Badges identité & promotion */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#0e2643] dark:text-[#F5F7FA] px-3 py-1.5 rounded-full font-mono text-[11px] font-semibold">
+            Matricule : {user.matricule || "ETU001"}
+          </span>
+          {userNiveau === "NB" && (
+            <span className="inline-flex items-center gap-1.5 bg-orange-50 dark:bg-orange-950/40 border border-orange-200/80 dark:border-orange-800/50 text-[#c2410c] dark:text-[#f69562] px-3 py-1.5 rounded-full text-[11px] font-semibold">
+              <GraduationCap className="w-3.5 h-3.5" strokeWidth={1.8} />
+              Promotion Nouveaux Bacheliers
+            </span>
+          )}
         </div>
 
-        {/* ============================================================================== */}
-        {/* ALERTE OFFICIELLE EMPLOI DU TEMPS */}
-        {/* ============================================================================== */}
-        <div className="bg-[#F8FAFC] dark:bg-[#111821] border border-amber-300/60 dark:border-amber-500/30 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)]">
+        {/* Alerte officielle emploi du temps */}
+        <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-300/40 dark:border-amber-500/30 flex items-center justify-center shrink-0">
-              <Calendar className="w-4 h-4 text-[#e0521c]" />
+            <div className="w-10 h-10 rounded-[12px] bg-orange-50 dark:bg-orange-950/30 text-[#e0511b] flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5" strokeWidth={1.8} />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#e0521c] mb-0.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#e0511b] mb-0.5">
                 Emploi du temps officiel
               </p>
-              <h3 className="font-serif text-sm sm:text-base font-bold text-slate-900 dark:text-[#F5F7FA] leading-tight">
+              <h3 className="font-serif text-[16px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
                 {userNiveau === "NB"
                   ? "Planning fixe des cours Nouveaux Bacheliers"
                   : hasEDT
-                  ? "Planning de la Semaine validé"
+                  ? "Planning de la semaine validé"
                   : "Emploi du temps en cours de finalisation"}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-0.5">
+              <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5">
                 {userNiveau === "NB"
-                  ? "Vos cours se tiennent du Lundi au Dimanche (21h00–23h00) selon votre filière. Cliquez pour voir le tableau complet."
+                  ? "Vos cours se tiennent du Lundi au Dimanche (21h00–23h00) selon votre filière."
                   : hasEDT
-                  ? `Le planning officiel des cours est validé et disponible pour votre classe (${user.classe?.code || "L1-MPI"}).`
-                  : `L'administration publiera prochainement le planning officiel des cours pour la classe ${user.classe?.name || "L1-MPI"}.`}
+                  ? `Le planning officiel des cours est disponible pour votre classe (${user.classe?.code || "L1-MPI"}).`
+                  : `L'administration publiera prochainement le planning officiel pour ${user.classe?.name || "L1-MPI"}.`}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-            <Link href="/etudiant/edt" className="w-full sm:w-auto">
-              <Button variant="accent" size="sm" className="rounded-lg text-xs" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
-                Consulter l&apos;EDT
-              </Button>
-            </Link>
-          </div>
+          <Link href="/etudiant/edt" className="w-full sm:w-auto shrink-0">
+            <Button variant="accent" size="sm" className="w-full sm:w-auto min-h-[42px]" rightIcon={<ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />}>
+              Consulter l&apos;EDT
+            </Button>
+          </Link>
         </div>
 
         {/* ============================================================================== */}
@@ -203,19 +184,19 @@ export default function EtudiantDashboard() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {courses.slice(0, 4).map((c) => (
-              <Card key={c.id} hoverEffect className="flex flex-col justify-between overflow-hidden">
+              <Card key={c.id} className="flex flex-col justify-between overflow-hidden rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821]">
                 <div className="p-5 flex-1 flex flex-col">
-                  {/* 1. En-tête */}
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <Badge variant="primary" size="sm" uppercase>
                       {c.classe?.code || "Licence"}
                     </Badge>
                     <button
+                      type="button"
                       onClick={() => toggleFavorite(c.id)}
                       title={c.is_favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
-                      className="text-slate-300 dark:text-[#687585] hover:text-amber-500 dark:hover:text-amber-400 transition-colors p-1"
+                      className="text-slate-300 dark:text-[#687585] hover:text-amber-500 dark:hover:text-amber-400 transition-colors p-1 cursor-pointer"
                     >
                       <Star
                         className={`w-4 h-4 ${
@@ -225,62 +206,50 @@ export default function EtudiantDashboard() {
                     </button>
                   </div>
 
-                  {/* 2. Catégorie/Matière */}
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#e0521c] mb-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#e0511b] mb-1">
                     {c.matiere?.name}
                   </p>
 
-                  {/* 3. Titre 2 lignes max */}
-                  <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA] leading-snug line-clamp-2 mb-1.5">
+                  <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug line-clamp-2 mb-1.5">
                     {c.title}
                   </h3>
 
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0] line-clamp-2 leading-relaxed mb-4 flex-1">
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] line-clamp-2 leading-relaxed mb-4 flex-1">
                     {c.description}
                   </p>
 
-                  {/* 4. Métadonnées filaires */}
-                  <div className="pt-3 border-t border-slate-100/90 dark:border-[#263241] flex items-center justify-between text-xs text-slate-500 dark:text-[#AAB4C0]">
-                    <div className="flex items-center gap-1.5">
-                      <GraduationCap className="w-3.5 h-3.5 text-[#0f2744] dark:text-[#e0521c] shrink-0" />
-                      <span className="font-medium text-slate-700 dark:text-[#F5F7FA] truncate">{c.professeur?.full_name}</span>
-                    </div>
-                    <span className="text-[11px] text-slate-400 dark:text-[#687585]">
-                      {new Date(c.created_at).toLocaleDateString("fr-FR")}
+                  <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0] truncate">
+                      {c.professeur?.full_name || "Direction HAS"}
                     </span>
+                    {c.file_url && (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setViewingCourse(c)}
+                          className="min-h-[38px] inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 bg-[#0e2643] hover:bg-[#16355c] text-white rounded-[10px] transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          <span>Consulter</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            const name = c.file_name || `${(c.title || "cours").replace(/[/\\?%*:|"<>]/g, "_")}.pdf`;
+                            const proxyUrl = c.id
+                              ? `/api/academic/courses/download?id=${encodeURIComponent(c.id)}&name=${encodeURIComponent(name)}`
+                              : `/api/academic/courses/download?url=${encodeURIComponent(c.file_url!)}&name=${encodeURIComponent(name)}`;
+                            downloadOrOpenDocument(proxyUrl, name, e);
+                          }}
+                          title="Télécharger une copie PDF"
+                          className="w-9 h-9 inline-flex items-center justify-center bg-[#f5f7fa] dark:bg-[#1E293B] hover:bg-[#eef2f7] text-[#42526a] dark:text-[#AAB4C0] rounded-[10px] transition-colors cursor-pointer border border-[#e6ebf2] dark:border-[#263241]"
+                        >
+                          <Download className="w-4 h-4" strokeWidth={1.8} />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
-
-                {/* 5. Pied de carte */}
-                <CardFooter className="flex items-center justify-between gap-2 p-3 bg-slate-50/70 dark:bg-[#151D27] border-t border-slate-100/90 dark:border-[#263241]">
-                  {c.file_url ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setViewingCourse(c)}
-                        className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 bg-[#0f2744] hover:bg-[#1a385c] text-white rounded-xl transition-all flex-1 cursor-pointer active:scale-95 shadow-xs"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Consulter</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          const name = c.file_name || `${(c.title || "cours").replace(/[/\\?%*:|"<>]/g, "_")}.pdf`;
-                          const proxyUrl = c.id
-                            ? `/api/academic/courses/download?id=${encodeURIComponent(c.id)}&name=${encodeURIComponent(name)}`
-                            : `/api/academic/courses/download?url=${encodeURIComponent(c.file_url!)}&name=${encodeURIComponent(name)}`;
-                          downloadOrOpenDocument(proxyUrl, name, e);
-                        }}
-                        title="Télécharger une copie PDF"
-                        className="inline-flex items-center justify-center p-2 bg-slate-100 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-[#263241] text-slate-700 dark:text-[#AAB4C0] hover:text-[#0f2744] dark:hover:text-white rounded-xl transition-all cursor-pointer active:scale-95 border border-slate-200/80 dark:border-[#263241]"
-                      >
-                        <Download className="w-4 h-4" />
-                      </button>
-                    </>
-                  ) : null}
-                </CardFooter>
               </Card>
             ))}
           </div>
@@ -311,7 +280,7 @@ export default function EtudiantDashboard() {
             {MOCK_COMMUNIQUES.slice(0, 3).map((item) => (
               <div
                 key={item.id}
-                className="bg-white dark:bg-[#111821] p-5 rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:shadow-md transition-all duration-200"
+                className="bg-white dark:bg-[#111821] p-5 rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-[#0e2643]/30 transition-colors"
               >
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">

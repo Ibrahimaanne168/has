@@ -24,6 +24,7 @@ import { useCurrentProfesseur } from "@/lib/useCurrentProfesseur";
 import { passwordRegex, passwordRequirementsMessage } from "@/lib/validators";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/imageCompression";
+import { saveBrowserCredential } from "@/lib/passwordManager";
 import {
   ProfEmailVerificationBanner,
   isProfEmailVerified,
@@ -78,6 +79,7 @@ export default function ProfesseurProfilPage() {
       const supabase = createClient();
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
+      await saveBrowserCredential(prof.email || prof.username || "", newPassword, prof.full_name);
       setPasswordSuccess("Mot de passe modifié avec succès.");
       setNewPassword(""); setConfirmPassword("");
       setTimeout(() => setPasswordSuccess(null), 4000);
@@ -136,6 +138,8 @@ export default function ProfesseurProfilPage() {
       userName={prof.full_name}
       userEmail={prof.email}
       matriculeOrTitle={prof.matricule || "PROF001"}
+      pageTitle="Mon profil enseignant"
+      pageSubtitle="Spécialité, coordonnées, rappels Meet et sécurité du compte."
     >
       <div className="space-y-6 max-w-4xl">
         {/* Bannière de certification de l'adresse email */}
@@ -338,7 +342,7 @@ export default function ProfesseurProfilPage() {
                     </span>
                   ) : (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
-                      ⚠️ Adresse temporaire non vérifiée
+                      Adresse temporaire non vérifiée
                     </span>
                   )}
                 </div>
@@ -384,12 +388,25 @@ export default function ProfesseurProfilPage() {
                   {passwordError}
                 </div>
               )}
-              <form onSubmit={handleUpdatePassword} className="mt-4 space-y-4">
+              <form method="post" autoComplete="on" onSubmit={handleUpdatePassword} className="mt-4 space-y-4">
+                <input
+                  type="text"
+                  name="username"
+                  autoComplete="username"
+                  value={prof.email || prof.username || ""}
+                  readOnly
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="sr-only"
+                />
                 <div className="relative">
                   <Input
+                    id="prof-new-password"
+                    name="new-password"
                     label="Nouveau mot de passe"
                     type={showNewPwd ? "text" : "password"}
                     required
+                    autoComplete="new-password"
                     leftIcon={<Lock className="w-4 h-4" />}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
@@ -404,9 +421,12 @@ export default function ProfesseurProfilPage() {
                 </div>
                 <div className="relative">
                   <Input
+                    id="prof-confirm-password"
+                    name="confirm-password"
                     label="Confirmer le mot de passe"
                     type={showConfirmPwd ? "text" : "password"}
                     required
+                    autoComplete="new-password"
                     leftIcon={<Lock className="w-4 h-4" />}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}

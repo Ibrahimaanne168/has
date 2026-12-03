@@ -68,8 +68,8 @@ export default function ProfesseurDashboard() {
         return;
       }
     }
-    syncSeancesWithServer().then((s) => setSeances(s)).catch(() => {});
-    syncCoursesWithServer().then((c: Cours[]) => setCourses(c)).catch(() => {});
+    syncSeancesWithServer().then((s) => setSeances(s)).catch(() => { });
+    syncCoursesWithServer().then((c: Cours[]) => setCourses(c)).catch(() => { });
     const handleUpdate = () => {
       setCourses(getStoredCourses());
       setDirectMessages(getStoredDirectMessages());
@@ -137,96 +137,64 @@ export default function ProfesseurDashboard() {
       role="professeur"
       userName={prof.full_name}
       userEmail={prof.email}
-      matriculeOrTitle={prof.matricule || "PROF001"}
+      matriculeOrTitle={prof.matricule && prof.matricule !== "PROF-HAS" ? prof.matricule : "PRF001"}
+      pageTitle={`Bienvenue, ${prof.full_name}`}
+      pageSubtitle={`${prof.specialite || "Enseignant HAS"} · Supports de cours, plannings et échanges.`}
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Bannière de certification de l'adresse email officielle */}
         <ProfEmailVerificationBanner />
 
-        {/* En-tête Professeur */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-              Bienvenue, {prof.full_name}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] mt-1">
-              Gérez vos cours, déposez vos supports pédagogiques et répondez à vos promotions.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#151D27] border border-transparent dark:border-[#263241] text-xs font-semibold text-slate-700 dark:text-[#F5F7FA]">
-              {prof.specialite || "Étudiant spécialiste de matière"}
-            </span>
-            <span className="px-3 py-1.5 rounded-lg bg-[#0f2744]/10 dark:bg-[#151D27] border border-transparent dark:border-[#263241] text-xs font-mono font-bold text-[#0f2744] dark:text-[#e0521c]">
-              {prof.matricule && prof.matricule !== "PROF-HAS" ? prof.matricule : "PRF001"}
-            </span>
-          </div>
-        </div>
-
-        {/* Statistiques réelles et dynamiques (plus aucune fausse donnée) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {/* Statistiques réelles et dynamiques — Style épuré Page 22 */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {[
             {
               label: "Cours publiés",
               value: myCourses.length.toString(),
               sub: myCourses.length > 0 ? "Actifs au catalogue" : "Aucun cours",
-              icon: <BookOpen className="w-5 h-5 text-[#0f2744] dark:text-cyan-400" />,
-              color: "bg-[#0f2744]/5 dark:bg-[#151D27]",
             },
             {
               label: "Classes encadrées",
               value: classesCount.toString(),
               sub: classesCount > 0 ? classesEncadrees.slice(0, 2).join(", ") : "0 classe",
-              icon: <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
-              color: "bg-emerald-50 dark:bg-emerald-950/30",
             },
             {
               label: "Messages reçus",
               value: receivedMessages.length.toString(),
               sub: unreadMessagesCount > 0 ? `${unreadMessagesCount} non lu(s)` : "Tous lus",
-              icon: <MessageSquare className="w-5 h-5 text-amber-600 dark:text-amber-400" />,
-              color: "bg-amber-50 dark:bg-amber-950/30",
             },
             {
               label: "Étudiants encadrés",
               value: realStudentsCount.toString(),
-              sub: realStudentsCount === 0 ? "Aucun étudiant inscrit" : `${realStudentsCount} étudiant(s) inscrit(s)`,
-              icon: <BarChart3 className="w-5 h-5 text-[#e0521c]" />,
-              color: "bg-[#e0521c]/5 dark:bg-orange-950/30",
+              sub: realStudentsCount === 0 ? "Aucun étudiant inscrit" : `${realStudentsCount} inscrit(s)`,
             },
           ].map((stat) => (
-            <div key={stat.label} className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] p-5 shadow-xs dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] flex flex-col justify-between gap-3 transition-colors">
-              <div className="flex items-center justify-between">
-                <div className={`w-10 h-10 rounded-lg ${stat.color} border border-transparent dark:border-[#263241] flex items-center justify-center`}>
-                  {stat.icon}
-                </div>
-              </div>
-              <div>
-                <div className="font-serif text-2xl font-bold text-slate-900 dark:text-[#F5F7FA]">{stat.value}</div>
-                <div className="text-xs font-semibold text-slate-700 dark:text-[#AAB4C0]">{stat.label}</div>
-                <div className="text-[11px] text-slate-400 dark:text-[#687585] mt-0.5">{stat.sub}</div>
-              </div>
+            <div key={stat.label} className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 sm:p-5 transition-colors">
+              <div className="font-serif text-[28px] sm:text-[30px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none">{stat.value}</div>
+              <div className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mt-2">{stat.label}</div>
+              <div className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1 truncate">{stat.sub}</div>
             </div>
           ))}
         </div>
 
-        {/* Actions rapides */}
-        <div className="flex flex-wrap gap-3">
-          <Link href="/professeur/cours">
-            <Button variant="accent" size="md" leftIcon={<PlusCircle className="w-4 h-4" />}>
-              Déposer un nouveau cours
-            </Button>
-          </Link>
-          <Link href="/professeur/edt">
-            <Button variant="outline" size="md" leftIcon={<Calendar className="w-4 h-4" />}>
-              Voir les emplois du temps
-            </Button>
-          </Link>
-          <Link href="/professeur/messages">
-            <Button variant="outline" size="md" leftIcon={<MessageSquare className="w-4 h-4" />}>
-              Messagerie étudiants {unreadMessagesCount > 0 && `(${unreadMessagesCount})`}
-            </Button>
-          </Link>
+        {/* Actions rapides — Tuiles blanches sans conteneur englobant */}
+        <div className="space-y-3">
+          <h2 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Actions rapides</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            {[
+              { label: "Déposer un cours", href: "/professeur/cours", icon: <PlusCircle className="w-[18px] h-[18px] text-[#e0511b]" strokeWidth={1.8} /> },
+              { label: "Emploi du temps", href: "/professeur/edt", icon: <Calendar className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: unreadMessagesCount > 0 ? `Messages (${unreadMessagesCount})` : "Messagerie", href: "/professeur/messages", icon: <MessageSquare className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: "Salons de chat", href: "/professeur/chat", icon: <Users className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+            ].map((action) => (
+              <Link key={action.href} href={action.href}>
+                <div className="min-h-[82px] bg-white dark:bg-[#111821] p-3.5 rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 hover:bg-[#eef2f7]/50 dark:hover:bg-[#151D27] transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer">
+                  {action.icon}
+                  <span className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] leading-tight">{action.label}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
 
         {/* ============================================================================== */}
@@ -259,29 +227,29 @@ export default function ProfesseurDashboard() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {myCourses.slice(0, 3).map((c) => (
-                <div key={c.id} className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200 dark:border-[#263241] p-5 flex flex-col justify-between shadow-xs hover:border-[#0f2744]/40 dark:hover:border-[#e0521c]/50 transition-colors">
+                <div key={c.id} className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 flex flex-col justify-between hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 transition-colors">
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[#e0521c]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#e0511b]">
                         {c.matiere?.code || "COURS"}
                       </span>
                       {c.classe?.code && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#0f2744]/10 dark:bg-[#151D27] text-[#0f2744] dark:text-[#F5F7FA] border border-transparent dark:border-[#263241]">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA]">
                           {c.classe.code}
                         </span>
                       )}
                     </div>
-                    <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA] leading-snug">{c.title}</h3>
-                    {c.description && <p className="text-xs text-slate-600 dark:text-[#AAB4C0] line-clamp-2">{c.description}</p>}
+                    <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">{c.title}</h3>
+                    {c.description && <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] line-clamp-2">{c.description}</p>}
                   </div>
-                  <div className="pt-4 border-t border-slate-100 dark:border-[#263241] flex items-center justify-between text-xs text-slate-400 dark:text-[#687585] mt-3">
+                  <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between text-xs text-[#5a6a80] dark:text-[#687585] mt-4">
                     <span>{new Date(c.created_at).toLocaleDateString("fr-FR")}</span>
                     {c.file_url && (
-                      <a href={c.file_url} target="_blank" rel="noopener noreferrer" className="text-[#0f2744] dark:text-[#e0521c] hover:underline font-semibold flex items-center gap-1">
-                        <span>Voir PDF</span>
-                        <ExternalLink className="w-3 h-3" />
+                      <a href={c.file_url} target="_blank" rel="noopener noreferrer" className="text-[#0e2643] dark:text-[#f69562] hover:underline font-semibold flex items-center gap-1">
+                        <span>Consulter PDF</span>
+                        <ExternalLink className="w-3 h-3" strokeWidth={1.8} />
                       </a>
                     )}
                   </div>
@@ -327,29 +295,29 @@ export default function ProfesseurDashboard() {
               {mySeances.map((s) => (
                 <div
                   key={s.id}
-                  className="bg-white dark:bg-[#111821] rounded-2xl border-2 border-slate-200/90 dark:border-[#263241] p-5 flex flex-col justify-between shadow-xs hover:border-[#e0521c]/60 transition-all"
+                  className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 flex flex-col justify-between hover:border-[#0e2643]/35 transition-colors"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-1 rounded-lg bg-[#0f2744] text-white dark:bg-[#151D27] font-black text-xs uppercase tracking-wider">
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e6ebf2] dark:border-[#263241]">
+                      <span className="px-3 py-1 rounded-[8px] bg-[#0e2643] text-white dark:bg-[#1a385c] font-bold text-[11px] uppercase tracking-wider">
                         {s.jour}
                       </span>
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 dark:bg-orange-950/40 border border-orange-200/60 dark:border-orange-800/40 text-[#e0521c] font-black text-xs">
-                        <Clock className="w-3.5 h-3.5" />
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] dark:text-orange-300 font-bold text-[11px]">
+                        <Clock className="w-3 h-3" strokeWidth={1.8} />
                         <span>{s.heure_debut} – {s.heure_fin}</span>
                       </div>
                     </div>
 
                     <div>
-                      <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA] leading-tight">
+                      <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
                         {s.matiere_nom}
                       </h3>
-                      <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                        <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/60">
-                          Promotion {s.niveau || "HAS"}
+                      <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-blue-300">
+                          {s.niveau || "HAS"}
                         </span>
                         {s.filieres && s.filieres.length > 0 && (
-                          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/60">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300">
                             {s.filieres.join(" / ")}
                           </span>
                         )}
@@ -358,26 +326,24 @@ export default function ProfesseurDashboard() {
 
                     <div className="pt-2">
                       {s.meet_url ? (
-                        <div className="p-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 space-y-2">
-                          <div className="flex items-center justify-between text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                            <span className="flex items-center gap-1">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        <div className="p-3 rounded-[14px] bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 space-y-2">
+                          <div className="flex items-center justify-between text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                            <span className="flex items-center gap-1.5">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#0d8a53]" strokeWidth={1.8} />
                               Lien Meet actif
                             </span>
-                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
-                              Prêt
-                            </span>
+                            <span className="text-[11px] font-mono text-[#0d8a53]">Prêt</span>
                           </div>
                           <div className="flex items-center gap-1.5">
                             <a
                               href={s.meet_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1 transition-all"
+                              className="flex-1 min-h-[40px] py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
                             >
-                              <Video className="w-3.5 h-3.5" />
+                              <Video className="w-3.5 h-3.5" strokeWidth={1.8} />
                               Lancer Meet
-                              <ExternalLink className="w-2.5 h-2.5 opacity-80" />
+                              <ExternalLink className="w-3 h-3 opacity-80" />
                             </a>
                             <button
                               type="button"
@@ -387,36 +353,36 @@ export default function ProfesseurDashboard() {
                                 setTimeout(() => setCopiedLink(null), 2500);
                               }}
                               title="Copier le lien"
-                              className="p-1.5 rounded-lg border border-emerald-200 bg-white dark:bg-[#111821] text-slate-600 dark:text-slate-300 hover:bg-emerald-50 cursor-pointer"
+                              className="w-10 h-10 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#42526a] dark:text-slate-300 flex items-center justify-center cursor-pointer"
                             >
                               {copiedLink === s.meet_url ? (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                <CheckCircle2 className="w-4 h-4 text-[#0d8a53]" />
                               ) : (
-                                <Copy className="w-3.5 h-3.5" />
+                                <Copy className="w-4 h-4" />
                               )}
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingMeetSeance(s)}
                               title="Modifier le lien"
-                              className="px-2 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[#e0521c] font-bold text-xs cursor-pointer"
+                              className="w-10 h-10 rounded-[10px] bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] flex items-center justify-center cursor-pointer"
                             >
-                              <Edit2 className="w-3.5 h-3.5" />
+                              <Edit2 className="w-4 h-4" strokeWidth={1.8} />
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <div className="p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/40 space-y-2">
-                          <p className="text-[11px] font-bold text-amber-800 dark:text-amber-300">
-                            ⚠️ Aucun lien Meet configuré
-                          </p>
+                        <div className="space-y-2">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-[#b45309] dark:text-amber-300 text-[11px] font-semibold">
+                            Lien Meet requis
+                          </span>
                           <button
                             type="button"
                             onClick={() => setEditingMeetSeance(s)}
-                            className="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-[#e0521c] to-[#f07040] hover:brightness-110 active:scale-98 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer animate-pulse"
+                            className="w-full min-h-[42px] py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                           >
-                            <Video className="w-3.5 h-3.5" />
-                            + Créer / Ajouter mon Meet
+                            <Video className="w-4 h-4" strokeWidth={1.8} />
+                            Créer ou ajouter mon Meet
                           </button>
                         </div>
                       )}

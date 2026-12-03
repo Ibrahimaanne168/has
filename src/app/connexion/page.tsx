@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/Input";
 import { createClient } from "@/lib/supabase/client";
 import { getStoredProfesseurs } from "@/lib/academicStorage";
 import { getStudentPaymentStatus } from "@/lib/paymentValidation";
+import { saveBrowserCredential } from "@/lib/passwordManager";
 
 function ConnexionForm() {
   const router = useRouter();
@@ -269,6 +270,12 @@ function ConnexionForm() {
           }
         }
 
+        await saveBrowserCredential(
+          emailOrUsername.trim(),
+          password,
+          (data.user?.user_metadata?.full_name as string | undefined) || emailOrUsername.trim()
+        );
+
         if (role === "admin") {
           window.location.href = "/admin";
           return;
@@ -511,11 +518,14 @@ function ConnexionForm() {
                 {forgotSuccess}
               </div>
             ) : (
-              <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
+              <form method="post" autoComplete="on" onSubmit={handleForgotPasswordSubmit} className="space-y-4">
                 <Input
+                  id="forgot-email"
+                  name="email"
                   label="Votre adresse email"
                   type="email"
                   required
+                  autoComplete="username"
                   placeholder="exemple@email.com"
                   value={forgotEmail}
                   onChange={(e) => setForgotEmail(e.target.value)}

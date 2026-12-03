@@ -584,49 +584,16 @@ export default function AdminEtudiantsPage() {
       pageTitle="Liste des étudiants"
       pageSubtitle="Promotions NB, L1 et L2 par filière (MPI, SML, MIASS) avec émargement."
     >
-      <div className="space-y-5 pb-12">
-        {/* Actions principales */}
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => loadAllStudents()}
-            disabled={isLoading}
-            leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} strokeWidth={1.8} />}
-            className="text-xs min-h-[42px]"
-          >
-            Actualiser
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleCopyFullNames(true)}
-            disabled={filteredStudents.length === 0}
-            leftIcon={<Copy className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" strokeWidth={1.8} />}
-            className="text-xs font-semibold min-h-[42px]"
-          >
-            Copier les noms
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPrintModalOpen(true)}
-            disabled={filteredStudents.length === 0}
-            leftIcon={<Printer className="w-3.5 h-3.5 text-[#0d1b2f] dark:text-slate-300" strokeWidth={1.8} />}
-            className="text-xs min-h-[42px]"
-          >
-            Feuille d&apos;émargement
-          </Button>
-
+      <div className="space-y-4 pb-12">
+        {/* Actions principales — Page 25 (Exporter CSV | + Ajouter) */}
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5">
           <Button
             variant="outline"
             size="sm"
             onClick={handleExportCSV}
             disabled={filteredStudents.length === 0}
-            leftIcon={<FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />}
-            className="text-xs min-h-[42px]"
+            leftIcon={<FileSpreadsheet className="w-4 h-4 text-[#0e2643] dark:text-emerald-400" strokeWidth={1.8} />}
+            className="w-full sm:w-auto min-h-[44px] bg-white dark:bg-[#111821]"
           >
             Exporter CSV
           </Button>
@@ -636,7 +603,7 @@ export default function AdminEtudiantsPage() {
             size="sm"
             onClick={() => handleOpenCreateModal()}
             leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
-            className="text-xs min-h-[42px]"
+            className="w-full sm:w-auto min-h-[44px]"
           >
             Ajouter
           </Button>
@@ -674,384 +641,163 @@ export default function AdminEtudiantsPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* GRANDE SÉLECTION DU NIVEAU : NB, L1 VS L2                                 */}
+        {/* SÉLECTION DE PROMOTION COMPACTE (NB, L1, L2) & FILIÈRES — Page 25        */}
         {/* ========================================================================= */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* CARTE NOUVEAUX BACHELIERS (NB) */}
-          <button
-            onClick={() => setSelectedNiveau("NB")}
-            className={`p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer relative overflow-hidden group ${
-              selectedNiveau === "NB"
-                ? "bg-white dark:bg-[#111821] border-[#0f2744] dark:border-[#e0521c] ring-2 ring-[#0f2744]/20 dark:ring-[#e0521c]/30 shadow-md"
-                : "bg-white/60 dark:bg-[#111821]/60 border-slate-200 dark:border-[#263241] hover:border-slate-300 dark:hover:border-slate-600 hover:bg-white dark:hover:bg-[#111821]"
-            }`}
-          >
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center font-serif text-lg font-bold transition-colors ${
-                    selectedNiveau === "NB"
-                      ? "bg-emerald-600 text-white dark:bg-emerald-700"
-                      : "bg-slate-100 text-slate-700 dark:bg-[#182330] dark:text-[#AAB4C0]"
+        <div className="space-y-3">
+          <div className="grid grid-cols-3 gap-2">
+            {(["NB", "L1", "L2"] as const).map((niv) => {
+              const nivStats = niv === "NB" ? stats.nb : niv === "L1" ? stats.l1 : stats.l2;
+              const isActive = selectedNiveau === niv;
+              return (
+                <button
+                  key={niv}
+                  type="button"
+                  onClick={() => setSelectedNiveau(niv)}
+                  className={`min-h-[46px] px-3 py-2 rounded-[14px] border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                    isActive
+                      ? "bg-[#0e2643] dark:bg-[#e0511b] border-[#0e2643] dark:border-[#e0511b] text-white"
+                      : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] hover:border-[#0e2643]/40"
                   }`}
                 >
-                  NB
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-serif text-lg font-bold text-slate-900 dark:text-[#F5F7FA]">
-                      Nouveaux Bacheliers (NB)
+                  <div className="min-w-0">
+                    <span className="font-serif text-sm font-bold block leading-tight">
+                      {niv === "NB" ? "NB" : niv === "L1" ? "Licence 1" : "Licence 2"}
                     </span>
-                    {selectedNiveau === "NB" && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white">
-                        Active
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-0.5">
-                    Nouvelle cohorte entrante — MPI, SML et MIASS
-                  </p>
-                </div>
-              </div>
-
-              <div className="text-right">
-                <span className="font-serif text-2xl font-black text-slate-900 dark:text-[#F5F7FA]">
-                  {stats.nb.total}
-                </span>
-                <span className="block text-[10px] text-slate-500 dark:text-[#AAB4C0] uppercase font-bold tracking-wider">
-                  Étudiants
-                </span>
-              </div>
-            </div>
-
-            {/* Répartition par filière NB */}
-            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#263241] flex items-center justify-between text-xs">
-              <div className="flex items-center gap-3 text-slate-600 dark:text-[#AAB4C0]">
-                <span className="flex items-center gap-1 font-semibold text-blue-700 dark:text-cyan-400">
-                  <span className="w-2 h-2 rounded-full bg-blue-600"></span> MPI : {stats.nb.mpi}
-                </span>
-                <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600"></span> SML : {stats.nb.sml}
-                </span>
-                <span className="flex items-center gap-1 font-semibold text-purple-700 dark:text-purple-400">
-                  <span className="w-2 h-2 rounded-full bg-purple-600"></span> MIASS : {stats.nb.miass}
-                </span>
-              </div>
-              <span className="text-[11px] font-medium text-slate-400 group-hover:text-[#0f2744] dark:group-hover:text-[#e0521c] transition-colors flex items-center gap-1">
-                Afficher <ChevronRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-          </button>
-
-          {/* CARTE LICENCE 1 (L1) */}
-          <button
-            onClick={() => setSelectedNiveau("L1")}
-            className={`p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer relative overflow-hidden group ${
-              selectedNiveau === "L1"
-                ? "bg-white dark:bg-[#111821] border-[#0f2744] dark:border-[#e0521c] ring-2 ring-[#0f2744]/20 dark:ring-[#e0521c]/30 shadow-md"
-                : "bg-white/60 dark:bg-[#111821]/60 border-slate-200 dark:border-[#263241] hover:border-slate-300 dark:hover:border-slate-600 hover:bg-white dark:hover:bg-[#111821]"
-            }`}
-          >
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center font-serif text-lg font-bold transition-colors ${
-                    selectedNiveau === "L1"
-                      ? "bg-[#0f2744] text-white dark:bg-[#e0521c]"
-                      : "bg-slate-100 text-slate-700 dark:bg-[#182330] dark:text-[#AAB4C0]"
-                  }`}
-                >
-                  L1
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-serif text-lg font-bold text-slate-900 dark:text-[#F5F7FA]">
-                      Licence 1 (L1)
+                    <span className={`hidden sm:block text-[10px] truncate ${isActive ? "text-white/80" : "text-[#5a6a80] dark:text-[#AAB4C0]"}`}>
+                      {niv === "NB" ? "Nouveaux Bacheliers" : niv === "L1" ? "Première année" : "Deuxième année"}
                     </span>
-                    {selectedNiveau === "L1" && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#0f2744] text-white dark:bg-[#e0521c]">
-                        Active
-                      </span>
-                    )}
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-0.5">
-                    Première année universitaire — Promotions MPI, SML et MIASS
-                  </p>
-                </div>
-              </div>
-
-              <div className="text-right">
-                <span className="font-serif text-2xl font-black text-slate-900 dark:text-[#F5F7FA]">
-                  {stats.l1.total}
-                </span>
-                <span className="block text-[10px] text-slate-500 dark:text-[#AAB4C0] uppercase font-bold tracking-wider">
-                  Étudiants
-                </span>
-              </div>
-            </div>
-
-            {/* Répartition par filière L1 */}
-            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#263241] flex items-center justify-between text-xs">
-              <div className="flex items-center gap-3 text-slate-600 dark:text-[#AAB4C0]">
-                <span className="flex items-center gap-1 font-semibold text-blue-700 dark:text-cyan-400">
-                  <span className="w-2 h-2 rounded-full bg-blue-600"></span> MPI : {stats.l1.mpi}
-                </span>
-                <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600"></span> SML : {stats.l1.sml}
-                </span>
-                <span className="flex items-center gap-1 font-semibold text-purple-700 dark:text-purple-400">
-                  <span className="w-2 h-2 rounded-full bg-purple-600"></span> MIASS : {stats.l1.miass}
-                </span>
-              </div>
-              <span className="text-[11px] font-medium text-slate-400 group-hover:text-[#0f2744] dark:group-hover:text-[#e0521c] transition-colors flex items-center gap-1">
-                Afficher <ChevronRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-          </button>
-
-          {/* CARTE LICENCE 2 (L2) */}
-          <button
-            onClick={() => setSelectedNiveau("L2")}
-            className={`p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer relative overflow-hidden group ${
-              selectedNiveau === "L2"
-                ? "bg-white dark:bg-[#111821] border-[#0f2744] dark:border-[#e0521c] ring-2 ring-[#0f2744]/20 dark:ring-[#e0521c]/30 shadow-md"
-                : "bg-white/60 dark:bg-[#111821]/60 border-slate-200 dark:border-[#263241] hover:border-slate-300 dark:hover:border-slate-600 hover:bg-white dark:hover:bg-[#111821]"
-            }`}
-          >
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center font-serif text-lg font-bold transition-colors ${
-                    selectedNiveau === "L2"
-                      ? "bg-[#0f2744] text-white dark:bg-[#e0521c]"
-                      : "bg-slate-100 text-slate-700 dark:bg-[#182330] dark:text-[#AAB4C0]"
-                  }`}
-                >
-                  L2
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-serif text-lg font-bold text-slate-900 dark:text-[#F5F7FA]">
-                      Licence 2 (L2)
-                    </span>
-                    {selectedNiveau === "L2" && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#0f2744] text-white dark:bg-[#e0521c]">
-                        Active
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-0.5">
-                    Deuxième année universitaire — Spécialisation et approfondissement
-                  </p>
-                </div>
-              </div>
-
-              <div className="text-right">
-                <span className="font-serif text-2xl font-black text-slate-900 dark:text-[#F5F7FA]">
-                  {stats.l2.total}
-                </span>
-                <span className="block text-[10px] text-slate-500 dark:text-[#AAB4C0] uppercase font-bold tracking-wider">
-                  Étudiants
-                </span>
-              </div>
-            </div>
-
-            {/* Répartition par filière L2 */}
-            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#263241] flex items-center justify-between text-xs">
-              <div className="flex items-center gap-3 text-slate-600 dark:text-[#AAB4C0]">
-                <span className="flex items-center gap-1 font-semibold text-blue-700 dark:text-cyan-400">
-                  <span className="w-2 h-2 rounded-full bg-blue-600"></span> MPI : {stats.l2.mpi}
-                </span>
-                <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600"></span> SML : {stats.l2.sml}
-                </span>
-                <span className="flex items-center gap-1 font-semibold text-purple-700 dark:text-purple-400">
-                  <span className="w-2 h-2 rounded-full bg-purple-600"></span> MIASS : {stats.l2.miass}
-                </span>
-              </div>
-              <span className="text-[11px] font-medium text-slate-400 group-hover:text-[#0f2744] dark:group-hover:text-[#e0521c] transition-colors flex items-center gap-1">
-                Afficher <ChevronRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-          </button>
-        </div>
-
-        {/* ========================================================================= */}
-        {/* SOUS-NAVIGATION DES FILIÈRES POUR LA LICENCE SÉLECTIONNÉE                   */}
-        {/* Demandé expressément : Liste Complète, Liste MPI, Liste SML, Liste MIASS */}
-        {/* ========================================================================= */}
-        <div className="bg-white dark:bg-[#111821] rounded-2xl border border-slate-200 dark:border-[#263241] p-4 sm:p-5 shadow-xs space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs uppercase font-extrabold tracking-widest text-[#0f2744] dark:text-[#e0521c]">
-                  PROMOTION {selectedNiveau === "L1" ? "LICENCE 1 (L1)" : "LICENCE 2 (L2)"}
-                </span>
-                <span className="text-slate-300 dark:text-slate-600">•</span>
-                <span className="text-xs text-slate-500 dark:text-[#AAB4C0]">
-                  {filteredStudents.length} étudiant(s) affiché(s)
-                </span>
-              </div>
-              <h2 className="font-serif text-lg font-bold text-slate-900 dark:text-[#F5F7FA] mt-0.5">
-                {selectedFiliere === "ALL" && `Liste Complète — ${selectedNiveau}`}
-                {selectedFiliere === "MPI" && `Liste MPI (Mathématiques Physique et Informatique) — ${selectedNiveau}`}
-                {selectedFiliere === "SML" && `Liste SML (Science de la Mer et du Littoral) — ${selectedNiveau}`}
-                {selectedFiliere === "MIASS" && `Liste MIASS (Math. et Info. Appliquées aux Sc. Sociales) — ${selectedNiveau}`}
-              </h2>
-            </div>
-
-            {/* Onglets de filière */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#182330] rounded-xl border border-slate-200/80 dark:border-[#263241]">
-              {/* LISTE COMPLÈTE */}
-              <button
-                onClick={() => setSelectedFiliere("ALL")}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                  selectedFiliere === "ALL"
-                    ? "bg-[#0f2744] text-white shadow-xs dark:bg-[#e0521c]"
-                    : "text-slate-700 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span>Liste Complète</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-                    selectedFiliere === "ALL"
-                      ? "bg-white/20 text-white"
-                      : "bg-slate-200 text-slate-700 dark:bg-[#263241] dark:text-slate-300"
-                  }`}
-                >
-                  {selectedNiveau === "L1" ? stats.l1.total : stats.l2.total}
-                </span>
-              </button>
-
-              {/* LISTE MPI */}
-              <button
-                onClick={() => setSelectedFiliere("MPI")}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                  selectedFiliere === "MPI"
-                    ? "bg-blue-600 text-white shadow-xs"
-                    : "text-slate-700 dark:text-[#AAB4C0] hover:text-blue-600 dark:hover:text-cyan-400"
-                }`}
-              >
-                <Cpu className="w-3.5 h-3.5" />
-                <span>Liste MPI</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-                    selectedFiliere === "MPI"
-                      ? "bg-white/20 text-white"
-                      : "bg-blue-100 text-blue-700 dark:bg-cyan-950/50 dark:text-cyan-300"
-                  }`}
-                >
-                  {selectedNiveau === "L1" ? stats.l1.mpi : stats.l2.mpi}
-                </span>
-              </button>
-
-              {/* LISTE SML */}
-              <button
-                onClick={() => setSelectedFiliere("SML")}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                  selectedFiliere === "SML"
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "text-slate-700 dark:text-[#AAB4C0] hover:text-emerald-600 dark:hover:text-emerald-400"
-                }`}
-              >
-                <Building className="w-3.5 h-3.5" />
-                <span>Liste SML</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-                    selectedFiliere === "SML"
-                      ? "bg-white/20 text-white"
-                      : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
-                  }`}
-                >
-                  {selectedNiveau === "L1" ? stats.l1.sml : stats.l2.sml}
-                </span>
-              </button>
-
-              {/* LISTE MIASS */}
-              <button
-                onClick={() => setSelectedFiliere("MIASS")}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                  selectedFiliere === "MIASS"
-                    ? "bg-purple-600 text-white shadow-xs"
-                    : "text-slate-700 dark:text-[#AAB4C0] hover:text-purple-600 dark:hover:text-purple-400"
-                }`}
-              >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>Liste MIASS</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-                    selectedFiliere === "MIASS"
-                      ? "bg-white/20 text-white"
-                      : "bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300"
-                  }`}
-                >
-                  {selectedNiveau === "L1" ? stats.l1.miass : stats.l2.miass}
-                </span>
-              </button>
-            </div>
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                    isActive ? "bg-white/20 text-white" : "bg-[#eef2f7] dark:bg-[#151D27] text-[#42526a] dark:text-[#AAB4C0]"
+                  }`}>
+                    {nivStats.total}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Barre d'outils : Recherche, Tri & Bascule Vue */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-[#263241]">
-            <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <Input
-                type="text"
-                placeholder="Rechercher par nom complet ou ID..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 pr-8 text-xs py-2 bg-slate-50 dark:bg-[#151D27] border-slate-200 dark:border-[#263241]"
-              />
-              {search && (
+          {/* Pills de filière horizontales — Page 25 */}
+          {(() => {
+            const currentStats = selectedNiveau === "NB" ? stats.nb : selectedNiveau === "L1" ? stats.l1 : stats.l2;
+            return (
+              <div className="flex items-center gap-2 overflow-x-auto pb-1">
                 <button
-                  onClick={() => setSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white"
+                  type="button"
+                  onClick={() => setSelectedFiliere("ALL")}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                    selectedFiliere === "ALL"
+                      ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                      : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                  }`}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  Liste complète ({currentStats.total})
                 </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-              {/* Tri */}
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="px-2.5 py-1.5 bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] rounded-lg text-xs font-semibold text-slate-700 dark:text-[#F5F7FA] focus:outline-none focus:ring-1 focus:ring-[#0f2744]"
-                >
-                  <option value="name-asc">Nom complet (A → Z)</option>
-                  <option value="name-desc">Nom complet (Z → A)</option>
-                  <option value="matricule">Par Matricule</option>
-                  <option value="recent">Plus récents</option>
-                </select>
+                {(["MPI", "SML", "MIASS"] as const).map((fil) => {
+                  const count = fil === "MPI" ? currentStats.mpi : fil === "SML" ? currentStats.sml : currentStats.miass;
+                  return (
+                    <button
+                      key={fil}
+                      type="button"
+                      onClick={() => setSelectedFiliere(fil)}
+                      className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                        selectedFiliere === fil
+                          ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                          : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                      }`}
+                    >
+                      {fil} · {count}
+                    </button>
+                  );
+                })}
               </div>
+            );
+          })()}
 
-              {/* Mode Table vs Cartes */}
-              <div className="flex items-center bg-slate-100 dark:bg-[#182330] p-0.5 rounded-lg border border-slate-200 dark:border-[#263241]">
+          {/* Barre de recherche — Page 25 */}
+          <div className="relative w-full">
+            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#5a6a80]" strokeWidth={1.8} />
+            <input
+              type="text"
+              placeholder="Rechercher par nom ou ID..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full min-h-[46px] pl-11 pr-9 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] rounded-[14px] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5a6a80] hover:text-[#0d1b2f] dark:hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Compteur + actions utilitaires discrètes */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <span className="text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0]">
+              {filteredStudents.length} étudiant(s) affiché(s) · {selectedNiveau} {selectedFiliere === "ALL" ? "" : `(${selectedFiliere})`}
+            </span>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => loadAllStudents()}
+                disabled={isLoading}
+                className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[11px] font-semibold text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] cursor-pointer"
+                title="Actualiser"
+              >
+                <RefreshCw className={`w-3 h-3 ${isLoading ? "animate-spin" : ""}`} strokeWidth={1.8} />
+                <span className="hidden sm:inline">Actualiser</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCopyFullNames(true)}
+                disabled={filteredStudents.length === 0}
+                className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[11px] font-semibold text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] cursor-pointer disabled:opacity-50"
+              >
+                <Copy className="w-3 h-3" strokeWidth={1.8} />
+                <span>Copier</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrintModalOpen(true)}
+                disabled={filteredStudents.length === 0}
+                className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[11px] font-semibold text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] cursor-pointer disabled:opacity-50"
+              >
+                <Printer className="w-3 h-3" strokeWidth={1.8} />
+                <span>Émargement</span>
+              </button>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                className="min-h-[34px] px-2.5 py-1 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-full text-[11px] font-semibold text-[#42526a] dark:text-[#F5F7FA] focus:outline-none"
+              >
+                <option value="name-asc">A → Z</option>
+                <option value="name-desc">Z → A</option>
+                <option value="matricule">Matricule</option>
+                <option value="recent">Récents</option>
+              </select>
+              <div className="hidden md:flex items-center bg-white dark:bg-[#111821] p-0.5 rounded-full border border-[#e6ebf2] dark:border-[#263241]">
                 <button
+                  type="button"
                   onClick={() => setViewMode("table")}
-                  title="Vue Tableau (Émargement)"
-                  className={`p-1.5 rounded text-xs font-medium transition-colors ${
-                    viewMode === "table"
-                      ? "bg-white dark:bg-[#111821] text-slate-900 dark:text-white shadow-xs"
-                      : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+                    viewMode === "table" ? "bg-[#0e2643] text-white" : "text-[#5a6a80]"
                   }`}
                 >
-                  <span className="text-[11px] font-bold px-1">Tableau</span>
+                  Tableau
                 </button>
                 <button
+                  type="button"
                   onClick={() => setViewMode("grid")}
-                  title="Vue Cartes"
-                  className={`p-1.5 rounded text-xs font-medium transition-colors ${
-                    viewMode === "grid"
-                      ? "bg-white dark:bg-[#111821] text-slate-900 dark:text-white shadow-xs"
-                      : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+                    viewMode === "grid" ? "bg-[#0e2643] text-white" : "text-[#5a6a80]"
                   }`}
                 >
-                  <span className="text-[11px] font-bold px-1">Cartes</span>
+                  Cartes
                 </button>
               </div>
             </div>
@@ -1098,8 +844,8 @@ export default function AdminEtudiantsPage() {
           /* VUE TABLEAU (DESKTOP) + LISTE COMPACTE (MOBILE)                         */
           /* ======================================================================= */
           <div className="space-y-3">
-            {/* Liste compacte Mobile */}
-            <div className="md:hidden space-y-2.5">
+            {/* Liste unifiée Mobile — Page 25 */}
+            <div className="md:hidden bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] divide-y divide-[#e6ebf2] dark:divide-[#263241] overflow-hidden">
               {filteredStudents.map((st) => {
                 const initials = st.full_name
                   .split(" ")
@@ -1111,51 +857,42 @@ export default function AdminEtudiantsPage() {
                 return (
                   <div
                     key={`mobile-st-${st.id}`}
-                    className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex items-center justify-between gap-3"
+                    onClick={() => setStudentDetailsModal(st)}
+                    className="px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#f5f7fa]/60 dark:hover:bg-[#151D27]/60 transition-colors"
                   >
-                    <div
-                      className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
-                      onClick={() => setStudentDetailsModal(st)}
-                    >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-10 h-10 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0">
                         {initials}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold text-sm text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
+                        <p className="font-semibold text-[14px] text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
                           {st.full_name}
                         </p>
-                        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#eef2f7] dark:bg-[#182330] text-[#0e2643] dark:text-[#F5F7FA]">
-                            {st.niveau} · {st.filiere}
-                          </span>
-                          <span className="text-[11px] font-mono text-[#5a6a80] dark:text-[#AAB4C0]">
-                            {st.matricule}
-                          </span>
-                        </div>
+                        <p className="text-[11px] font-mono text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5 truncate">
+                          {st.matricule} · {st.filiere}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#182330] text-[#42526a] dark:text-[#AAB4C0]">
+                        {st.niveau}
+                      </span>
                       <button
-                        onClick={() => setStudentDetailsModal(st)}
-                        title="Voir détails"
-                        className="min-w-[38px] min-h-[38px] rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:bg-[#f5f7fa] dark:hover:bg-[#182330]"
-                      >
-                        <Eye className="w-4 h-4" strokeWidth={1.8} />
-                      </button>
-                      <button
+                        type="button"
                         onClick={() => handleOpenCreateModal(st)}
                         title="Modifier"
-                        className="min-w-[38px] min-h-[38px] rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-[#0e2643] hover:bg-[#f5f7fa] dark:hover:bg-[#182330]"
+                        className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#5a6a80] hover:text-[#0e2643] hover:bg-[#f5f7fa] dark:hover:bg-[#182330]"
                       >
-                        <Edit2 className="w-4 h-4" strokeWidth={1.8} />
+                        <Edit2 className="w-3.5 h-3.5" strokeWidth={1.8} />
                       </button>
                       <button
+                        type="button"
                         onClick={() => setDeleteConfirmId(st.id)}
                         title="Retirer"
-                        className="min-w-[38px] min-h-[38px] rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
+                        className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#5a6a80] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
                       >
-                        <Trash2 className="w-4 h-4" strokeWidth={1.8} />
+                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
                       </button>
                     </div>
                   </div>

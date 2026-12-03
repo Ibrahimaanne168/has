@@ -27,6 +27,7 @@ import { passwordRegex, passwordRequirementsMessage } from "@/lib/validators";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/imageCompression";
 import { getStudentPaymentStatus } from "@/lib/paymentValidation";
+import { saveBrowserCredential } from "@/lib/passwordManager";
 
 export default function EtudiantProfilPage() {
   const { user, updateProfile } = useCurrentUser();
@@ -150,6 +151,8 @@ export default function EtudiantProfilPage() {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
 
+      await saveBrowserCredential(user.email || user.username || "", newPassword, user.full_name);
+
       setPasswordSuccess("Votre mot de passe a été modifié avec succès.");
       setCurrentPassword("");
       setNewPassword("");
@@ -179,6 +182,8 @@ export default function EtudiantProfilPage() {
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
       userNiveau={userNiveau}
+      pageTitle="Mon profil étudiant"
+      pageSubtitle="Identité académique, promotion, photo et sécurité du compte."
     >
       <div className="space-y-6 max-w-4xl">
 
@@ -487,11 +492,24 @@ export default function EtudiantProfilPage() {
               {passwordError && (
                 <div className="mt-4 p-3.5 rounded-lg bg-red-50 dark:bg-rose-950/30 border border-red-200 dark:border-rose-800/40 text-xs text-red-800 dark:text-rose-300">{passwordError}</div>
               )}
-              <form onSubmit={handleUpdatePassword} className="mt-4 space-y-4 max-w-md">
+              <form method="post" autoComplete="on" onSubmit={handleUpdatePassword} className="mt-4 space-y-4 max-w-md">
+                <input
+                  type="text"
+                  name="username"
+                  autoComplete="username"
+                  value={user.email || user.username || ""}
+                  readOnly
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="sr-only"
+                />
                 <div className="relative">
                   <Input
+                    id="student-new-password"
+                    name="new-password"
                     label="Nouveau mot de passe"
                     type={showNewPwd ? "text" : "password"}
+                    autoComplete="new-password"
                     placeholder="••••••••••••"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
@@ -507,8 +525,11 @@ export default function EtudiantProfilPage() {
                 </div>
                 <div className="relative">
                   <Input
+                    id="student-confirm-password"
+                    name="confirm-password"
                     label="Confirmer le nouveau mot de passe"
                     type={showConfirmPwd ? "text" : "password"}
+                    autoComplete="new-password"
                     placeholder="••••••••••••"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}

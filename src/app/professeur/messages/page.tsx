@@ -119,53 +119,45 @@ export default function ProfesseurMessagesPage() {
       userName={prof.full_name}
       userEmail={prof.email}
       matriculeOrTitle={prof.matricule || "PROF001"}
+      pageTitle="Messagerie étudiants"
+      pageSubtitle="Questions et accompagnement des étudiants de vos promotions."
     >
-      <div className="space-y-6">
-        <div>
-          <p className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c] mb-1">
-            Messagerie Interne
-          </p>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-            Messagerie Académique Étudiants
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] mt-1">
-            Questions, demandes d&apos;éclaircissements et permanences des étudiants de vos classes
-          </p>
-        </div>
-
-        <div className="flex gap-2 border-b border-slate-200 dark:border-[#263241]">
+      <div className="space-y-5">
+        <div className="flex gap-2 overflow-x-auto pb-1">
           <button
+            type="button"
             onClick={() => {
               setTab("inbox");
               setSelectedMessage(null);
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
+            className={`min-h-[40px] flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer shrink-0 ${
               tab === "inbox"
-                ? "border-[#0f2744] dark:border-[#e0521c] text-[#0f2744] dark:text-[#F5F7FA]"
-                : "border-transparent text-slate-500 dark:text-[#AAB4C0] hover:text-slate-800 dark:hover:text-[#F5F7FA]"
+                ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
             }`}
           >
-            <Inbox className="w-4 h-4" />
-            <span>Boîte de Réception</span>
+            <Inbox className="w-4 h-4" strokeWidth={1.8} />
+            <span>Boîte de réception</span>
             {unreadCount > 0 && (
-              <span className="bg-[#e0521c] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+              <span className="bg-[#e0511b] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                 {unreadCount}
               </span>
             )}
           </button>
           <button
+            type="button"
             onClick={() => {
               setTab("sent");
               setSelectedMessage(null);
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
+            className={`min-h-[40px] flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer shrink-0 ${
               tab === "sent"
-                ? "border-[#0f2744] dark:border-[#e0521c] text-[#0f2744] dark:text-[#F5F7FA]"
-                : "border-transparent text-slate-500 dark:text-[#AAB4C0] hover:text-slate-800 dark:hover:text-[#F5F7FA]"
+                ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
             }`}
           >
-            <SendHorizontal className="w-4 h-4" />
-            <span>Messages envoyés ({sentMessages.length})</span>
+            <SendHorizontal className="w-4 h-4" strokeWidth={1.8} />
+            <span>Messages envoyés · {sentMessages.length}</span>
           </button>
         </div>
 
@@ -196,11 +188,11 @@ export default function ProfesseurMessagesPage() {
                   <div
                     key={msg.id}
                     onClick={() => handleSelectMessage(msg)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                    className={`p-4 rounded-[16px] border cursor-pointer transition-all ${
                       isSelected
-                        ? "border-[#0f2744] dark:border-[#e0521c] bg-[#0f2744]/5 dark:bg-[#151D27]"
-                        : "border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#111821] hover:border-slate-300 dark:hover:border-[#38495d]"
-                    } ${!msg.is_read && tab === "inbox" ? "border-l-4 border-l-[#e0521c] font-semibold" : ""}`}
+                        ? "border-[#0e2643] dark:border-[#e0511b] bg-white dark:bg-[#151D27] ring-2 ring-[#0e2643]/15"
+                        : "border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] hover:border-[#0e2643]/30 dark:hover:border-[#38495d]"
+                    } ${!msg.is_read && tab === "inbox" ? "border-l-4 border-l-[#e0511b]" : ""}`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA] truncate">

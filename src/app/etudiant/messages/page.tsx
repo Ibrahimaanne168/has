@@ -172,62 +172,54 @@ function EtudiantMessagesContent() {
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
       userNiveau={niveau}
+      pageTitle="Messagerie académique"
+      pageSubtitle={`Échangez avec vos enseignants et l'administration · ${classeCode}.`}
     >
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0f2744]/5 dark:bg-[#151D27] text-[#0f2744] dark:text-[#F5F7FA] text-[11px] font-semibold mb-1 border border-slate-200 dark:border-[#263241]">
-              <Sparkles className="w-3.5 h-3.5 text-[#e0521c]" />
-              <span>Messagerie interne • {classeCode}</span>
-            </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              Messagerie Académique
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] mt-1">
-              Échangez de manière confidentielle avec vos professeurs référents et l&apos;administration
-            </p>
-          </div>
-
+      <div className="space-y-4">
+        <div className="flex justify-end">
           <Button
             variant="accent"
             size="md"
             onClick={() => setModalOpen(true)}
-            leftIcon={<Plus className="w-4 h-4" />}
+            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+            className="w-full sm:w-auto min-h-[46px]"
           >
             Nouveau message
           </Button>
         </div>
 
         {/* Onglets Réception / Envoyés */}
-        <div className="flex gap-2 border-b border-slate-200 dark:border-[#263241]">
+        <div className="flex gap-2 overflow-x-auto pb-1">
           <button
+            type="button"
             onClick={() => {
               setTab("inbox");
               setSelectedMessage(null);
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
+            className={`min-h-[40px] flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer shrink-0 ${
               tab === "inbox"
-                ? "border-[#0f2744] dark:border-[#e0521c] text-[#0f2744] dark:text-[#F5F7FA]"
-                : "border-transparent text-slate-500 dark:text-[#AAB4C0] hover:text-slate-800 dark:hover:text-[#F5F7FA]"
+                ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
             }`}
           >
-            <Inbox className="w-4 h-4" />
-            <span>Boîte de réception ({inboxMessages.length})</span>
+            <Inbox className="w-4 h-4" strokeWidth={1.8} />
+            <span>Boîte de réception · {inboxMessages.length}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => {
               setTab("sent");
               setSelectedMessage(null);
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
+            className={`min-h-[40px] flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer shrink-0 ${
               tab === "sent"
-                ? "border-[#0f2744] dark:border-[#e0521c] text-[#0f2744] dark:text-[#F5F7FA]"
-                : "border-transparent text-slate-500 dark:text-[#AAB4C0] hover:text-slate-800 dark:hover:text-[#F5F7FA]"
+                ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
             }`}
           >
-            <SendHorizontal className="w-4 h-4" />
-            <span>Messages envoyés ({sentMessages.length})</span>
+            <SendHorizontal className="w-4 h-4" strokeWidth={1.8} />
+            <span>Messages envoyés · {sentMessages.length}</span>
           </button>
         </div>
 
@@ -259,10 +251,10 @@ function EtudiantMessagesContent() {
                   <div
                     key={msg.id}
                     onClick={() => handleSelectMessage(msg)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                    className={`p-4 rounded-[16px] border cursor-pointer transition-all ${
                       isSelected
-                        ? "border-[#0f2744] dark:border-[#e0521c] bg-[#0f2744]/5 dark:bg-[#151D27] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)]"
-                        : "border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#111821] hover:border-slate-300 dark:hover:border-[#38495d]"
+                        ? "border-[#0e2643] dark:border-[#e0511b] bg-white dark:bg-[#151D27] ring-2 ring-[#0e2643]/15"
+                        : "border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] hover:border-[#0e2643]/30 dark:hover:border-[#38495d]"
                     } ${!msg.is_read && tab === "inbox" ? "font-semibold bg-blue-50/30 dark:bg-cyan-950/20 border-l-4 border-l-[#e0521c]" : ""}`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">

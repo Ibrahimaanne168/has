@@ -61,45 +61,40 @@ export default function AdminDashboard() {
       userName="Administration HAS"
       userEmail="direction@halil-academie.com"
       matriculeOrTitle="ADM001"
-      pageTitle="Supervision Globale"
-      pageSubtitle="Pilotez les comptes, cours, emplois du temps et échanges académiques."
+      pageTitle="Supervision globale"
+      pageSubtitle="Comptes, cours, filières et échanges."
     >
       <div className="space-y-6">
-        {/* Grille des statistiques */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
+        {/* Grille des statistiques — Page 22 (sans icônes dans les tuiles KPI) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
           {stats.map((s) => (
-            <div key={s.label} className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 sm:p-5 space-y-2.5 transition-colors">
-              <div className={`w-10 h-10 rounded-[12px] ${s.bg} border border-transparent dark:border-[#263241] flex items-center justify-center ${s.color}`}>
-                {s.icon}
-              </div>
-              <div>
-                <div className="font-serif text-2xl sm:text-[26px] font-bold text-[#0d1b2f] dark:text-[#F5F7FA] leading-none">{s.value}</div>
-                <div className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mt-1.5">{s.label}</div>
-                <div className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-0.5 truncate">{s.trend}</div>
-              </div>
+            <div key={s.label} className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 sm:p-5 transition-colors">
+              <div className="font-serif text-[28px] sm:text-[30px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none">{s.value}</div>
+              <div className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mt-2">{s.label}</div>
+              <div className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1 truncate">{s.trend}</div>
             </div>
           ))}
         </div>
 
-        {/* Actions rapides Admin */}
-        <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6 space-y-4">
+        {/* Actions rapides Admin — Page 22 (grille directe sans conteneur blanc englobant) */}
+        <div className="space-y-3">
           <h2 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Actions rapides</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3">
             {[
-              { label: "Marketplace PDF", href: "/admin/marketplace", icon: <ShoppingBag className="w-[18px] h-[18px] text-[#c2410c] dark:text-[#f69562]" strokeWidth={1.8} /> },
-              { label: "Liste des Étudiants", href: "/admin/etudiants", icon: <GraduationCap className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
-              { label: "Valider Inscriptions", href: "/admin/inscriptions", icon: <UserCheck className="w-[18px] h-[18px] text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} /> },
-              { label: "Gérer les comptes", href: "/admin/comptes", icon: <Users className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
-              { label: "Cours et Chapitres", href: "/admin/cours", icon: <BookOpen className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
-              { label: "Publier EDT", href: "/admin/edt", icon: <Calendar className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
-              { label: "Communiqués", href: "/admin/communiques", icon: <Bell className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+              { label: "Marketplace", href: "/admin/marketplace", icon: <ShoppingBag className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} /> },
+              { label: "Étudiants", href: "/admin/etudiants", icon: <GraduationCap className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: "Valider", href: "/admin/inscriptions", icon: <UserCheck className="w-[18px] h-[18px] text-[#0e2643] dark:text-emerald-400" strokeWidth={1.8} /> },
+              { label: "Comptes", href: "/admin/comptes", icon: <Users className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: "Cours", href: "/admin/cours", icon: <BookOpen className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: "Emplois du temps", href: "/admin/edt", icon: <Calendar className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: "Communiqués", href: "/admin/communiques", icon: <Bell className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
             ].map((action) => (
               <Link key={action.href} href={action.href}>
-                <div className="min-h-[88px] p-3.5 rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/40 dark:hover:border-[#e0511b]/50 hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer group">
-                  <div className="w-10 h-10 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] text-[#0e2643] dark:text-[#f69562] border border-[#e6ebf2] dark:border-[#263241] flex items-center justify-center group-hover:bg-[#0e2643] dark:group-hover:bg-[#e0511b] group-hover:text-white transition-colors">
+                <div className="min-h-[82px] bg-white dark:bg-[#111821] p-3 rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 hover:bg-[#eef2f7]/50 dark:hover:bg-[#151D27] transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer group">
+                  <span className="shrink-0 group-hover:scale-105 transition-transform">
                     {action.icon}
-                  </div>
-                  <span className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] leading-tight">{action.label}</span>
+                  </span>
+                  <span className="text-[12px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] leading-tight">{action.label}</span>
                 </div>
               </Link>
             ))}

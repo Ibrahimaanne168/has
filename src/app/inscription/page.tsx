@@ -21,6 +21,7 @@ import { AuthShell } from "@/components/layout/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { createClient } from "@/lib/supabase/client";
+import { saveBrowserCredential } from "@/lib/passwordManager";
 
 type SignupStep = "auth" | "identity" | "otp" | "credentials" | "done";
 
@@ -483,27 +484,12 @@ function InscriptionContent() {
         fullName: fullName.trim(),
       });
 
-      // Inviter le gestionnaire de mots de passe du navigateur (Google / Apple) à enregistrer l'identifiant
-      try {
-        const PwdCred = (
-          window as unknown as {
-            PasswordCredential?: new (init: {
-              id: string;
-              password: string;
-              name?: string;
-            }) => Credential;
-          }
-        ).PasswordCredential;
-        if (PwdCred && navigator.credentials?.store) {
-          await navigator.credentials.store(
-            new PwdCred({
-              id: username.trim().toLowerCase(),
-              password,
-              name: fullName.trim(),
-            })
-          );
-        }
-      } catch { }
+      // Inviter le gestionnaire de mots de passe du navigateur (Google / Safari) à enregistrer l'identifiant
+      await saveBrowserCredential(
+        username.trim().toLowerCase() || email.trim().toLowerCase(),
+        password,
+        fullName.trim()
+      );
 
       setStep("done");
     } catch (err: unknown) {
@@ -635,13 +621,15 @@ function InscriptionContent() {
                 </div>
 
                 {/* Saisie E-mail */}
-                <form onSubmit={handleEmailEntrySubmit} className="space-y-3.5">
+                <form method="post" autoComplete="on" onSubmit={handleEmailEntrySubmit} className="space-y-3.5">
                   <Input
+                    id="signup-email"
+                    name="email"
                     label="Adresse e-mail"
                     type="email"
                     required
                     placeholder="Saisissez votre e-mail"
-                    autoComplete="email"
+                    autoComplete="username"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />

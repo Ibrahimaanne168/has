@@ -145,65 +145,31 @@ export default function EtudiantCoursPage() {
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
       userNiveau={userNiveau}
+      pageTitle="Cours et fiches académiques"
+      pageSubtitle="Supports officiels, syllabus et fiches de TD classés par niveau."
     >
-      <div className="space-y-6">
-        {/* En-tête de page */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c] mb-1">
-              Espace Pédagogique
-            </p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              Cours &amp; Fiches Académiques
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] mt-1">
-              Supports officiels, syllabus et fiches de TD classés par niveau
-            </p>
-          </div>
-
-          {/* Onglets Espaces : Matières NB / Matières L1 / Matières L2 */}
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#151D27] rounded-xl border border-slate-200/80 dark:border-[#263241] w-fit shrink-0">
+      <div className="space-y-4">
+        {/* Onglets Espaces : Matières NB / Matières L1 / Matières L2 */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {[
+            { id: "all" as const, label: "Tous" },
+            { id: "NB" as const, label: "Matières NB" },
+            { id: "L1" as const, label: "Matières L1" },
+            { id: "L2" as const, label: "Matières L2" },
+          ].map((t) => (
             <button
-              onClick={() => { setActiveNiveauTab("all"); setSelectedMatiere("all"); }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                activeNiveauTab === "all"
-                  ? "bg-[#0f2744] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
-                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
+              key={t.id}
+              type="button"
+              onClick={() => { setActiveNiveauTab(t.id); setSelectedMatiere("all"); }}
+              className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                activeNiveauTab === t.id
+                  ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
               }`}
             >
-              Tous
+              {t.label}
             </button>
-            <button
-              onClick={() => { setActiveNiveauTab("NB"); setSelectedMatiere("all"); }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeNiveauTab === "NB"
-                  ? "bg-[#0f2744] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
-                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
-              }`}
-            >
-              <span>Matières NB</span>
-            </button>
-            <button
-              onClick={() => { setActiveNiveauTab("L1"); setSelectedMatiere("all"); }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeNiveauTab === "L1"
-                  ? "bg-[#0f2744] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
-                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
-              }`}
-            >
-              <span>Matières L1</span>
-            </button>
-            <button
-              onClick={() => { setActiveNiveauTab("L2"); setSelectedMatiere("all"); }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeNiveauTab === "L2"
-                  ? "bg-[#0f2744] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
-                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
-              }`}
-            >
-              <span>Matières L2</span>
-            </button>
-          </div>
+          ))}
         </div>
 
         {/* Vidéothèque & Enregistrements des cours en ligne sur Google Drive (cloisonné à la promotion de l'étudiant, masqué pour NB) */}
@@ -222,7 +188,7 @@ export default function EtudiantCoursPage() {
               <div className="flex items-center gap-2">
                 <ShoppingBag className="w-4 h-4 text-[#e0521c]" />
                 <h3 className="font-serif font-bold text-sm text-[#0f2744] dark:text-[#F5F7FA]">
-                  Mes Fascicules &amp; Commandes Marketplace ({myOrders.length})
+                  Mes fascicules et commandes Marketplace ({myOrders.length})
                 </h3>
               </div>
               <a
@@ -297,24 +263,24 @@ export default function EtudiantCoursPage() {
           </div>
         )}
 
-        {/* Barre de Recherche & Filtres géométrique */}
-        <div className="bg-white dark:bg-[#111821] p-4 rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] flex flex-col md:flex-row gap-3 items-center justify-between">
-          <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 text-slate-400 dark:text-[#687585] absolute left-3 top-1/2 -translate-y-1/2" />
+        {/* Barre de Recherche & Filtres — Page 27 */}
+        <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
             <input
               type="text"
-              placeholder="Rechercher un cours ou mot-clé..."
+              placeholder="Rechercher un cours..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c] focus:border-[#0f2744] dark:focus:border-[#e0521c] transition-colors"
+              className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 transition-colors"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-2">
             <select
               value={selectedMatiere}
               onChange={(e) => setSelectedMatiere(e.target.value)}
-              className="text-xs border border-slate-200/90 dark:border-[#263241] rounded-lg px-3 py-2 bg-white dark:bg-[#151D27] text-slate-700 dark:text-[#F5F7FA] focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+              className="min-h-[46px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 flex-1 sm:flex-initial"
             >
               <option value="all">
                 {activeNiveauTab === "all" ? "Toutes les matières" : `Matières ${activeNiveauTab}`} ({availableMatieres.length})
@@ -327,19 +293,20 @@ export default function EtudiantCoursPage() {
             </select>
 
             <button
+              type="button"
               onClick={() => setOnlyFavorites(!onlyFavorites)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+              className={`min-h-[46px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[14px] text-xs font-semibold border transition-colors cursor-pointer ${
                 onlyFavorites
                   ? "bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800/60 text-amber-900 dark:text-amber-300"
-                  : "bg-white dark:bg-[#151D27] border-slate-200/90 dark:border-[#263241] text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-50 dark:hover:bg-[#1C2633]"
+                  : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0]"
               }`}
             >
               <Star
-                className={`w-3.5 h-3.5 ${
-                  onlyFavorites ? "fill-amber-400 text-amber-500" : "text-slate-400 dark:text-[#687585]"
+                className={`w-4 h-4 ${
+                  onlyFavorites ? "fill-amber-400 text-amber-500" : "text-[#5a6a80] dark:text-[#687585]"
                 }`}
               />
-              <span>Favoris uniquement</span>
+              <span>Favoris</span>
             </button>
           </div>
         </div>
@@ -360,16 +327,14 @@ export default function EtudiantCoursPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredCourses.map((c) => (
               <Card
                 key={c.id}
-                hoverEffect
-                className="flex flex-col justify-between overflow-hidden"
+                className="flex flex-col justify-between overflow-hidden rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821]"
               >
                 <div className="p-5 flex-1 flex flex-col">
-                  {/* 1. En-tête de carte avec badges compacts alignés + bouton favori */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <Badge variant="primary" size="sm" uppercase>
                         {c.classe?.code || "Licence"}
@@ -380,9 +345,10 @@ export default function EtudiantCoursPage() {
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => toggleFavorite(c.id)}
                       title={c.is_favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
-                      className="text-slate-300 dark:text-[#687585] hover:text-amber-500 dark:hover:text-amber-400 transition-colors p-1"
+                      className="text-slate-300 dark:text-[#687585] hover:text-amber-500 dark:hover:text-amber-400 transition-colors p-1 cursor-pointer"
                     >
                       <Star
                         className={`w-4 h-4 ${
@@ -392,69 +358,52 @@ export default function EtudiantCoursPage() {
                     </button>
                   </div>
 
-                  {/* 2. Catégorie/Matière en petit surtitre */}
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#e0521c] mb-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#e0511b] mb-1">
                     {c.matiere?.name}
                   </p>
 
-                  {/* 3. Titre principal affirmé sur 2 lignes max */}
-                  <h3 className="font-serif text-base sm:text-lg font-bold text-slate-900 dark:text-[#F5F7FA] leading-snug line-clamp-2 mb-2">
+                  <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug line-clamp-2 mb-2">
                     {c.title}
                   </h3>
 
-                  {/* Description succincte */}
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0] line-clamp-2 leading-relaxed mb-4 flex-1">
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] line-clamp-2 leading-relaxed mb-4 flex-1">
                     {c.description}
                   </p>
 
-                  {/* 4. Métadonnées alignées avec icônes filaires fines (14-16px) */}
-                  <div className="pt-3 border-t border-slate-100/90 dark:border-[#263241] flex flex-col gap-1.5 text-xs text-slate-500 dark:text-[#AAB4C0]">
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="w-3.5 h-3.5 text-[#0f2744] dark:text-[#e0521c] shrink-0" />
-                      <span className="font-medium text-slate-700 dark:text-[#F5F7FA] truncate">{c.professeur?.full_name}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-[#687585]">
-                      <span className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-[#687585] shrink-0" />
-                        {new Date(c.created_at).toLocaleDateString("fr-FR")}
-                      </span>
-                      {c.file_size_bytes && (
-                        <span>{(c.file_size_bytes / 1000000).toFixed(1)} Mo</span>
-                      )}
-                    </div>
+                  <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-2 mt-auto">
+                    <span className="text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0] truncate">
+                      {c.professeur?.full_name || "Direction HAS"}
+                    </span>
+
+                    {c.file_url && (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setViewingCourse(c)}
+                          className="min-h-[38px] inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 bg-[#0e2643] hover:bg-[#16355c] text-white rounded-[10px] transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          <span>Consulter</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            const name = c.file_name || `${(c.title || "cours").replace(/[/\\?%*:|"<>]/g, "_")}.pdf`;
+                            const proxyUrl = c.id
+                              ? `/api/academic/courses/download?id=${encodeURIComponent(c.id)}&name=${encodeURIComponent(name)}`
+                              : `/api/academic/courses/download?url=${encodeURIComponent(c.file_url!)}&name=${encodeURIComponent(name)}`;
+                            downloadOrOpenDocument(proxyUrl, name, e);
+                          }}
+                          title="Télécharger une copie PDF"
+                          className="w-9 h-9 inline-flex items-center justify-center bg-[#f5f7fa] dark:bg-[#1E293B] hover:bg-[#eef2f7] text-[#42526a] dark:text-[#AAB4C0] rounded-[10px] transition-colors cursor-pointer border border-[#e6ebf2] dark:border-[#263241]"
+                        >
+                          <Download className="w-4 h-4" strokeWidth={1.8} />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
-
-                {/* 5. Pied de carte séparé visuellement avec boutons d'actions nets */}
-                <CardFooter className="flex items-center justify-between gap-2 p-3 bg-slate-50/70 dark:bg-[#151D27] border-t border-slate-100/90 dark:border-[#263241]">
-                  {c.file_url ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setViewingCourse(c)}
-                        className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 bg-[#0f2744] hover:bg-[#1a385c] text-white rounded-xl transition-all flex-1 cursor-pointer active:scale-95 shadow-xs"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Consulter</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          const name = c.file_name || `${(c.title || "cours").replace(/[/\\?%*:|"<>]/g, "_")}.pdf`;
-                          const proxyUrl = c.id
-                            ? `/api/academic/courses/download?id=${encodeURIComponent(c.id)}&name=${encodeURIComponent(name)}`
-                            : `/api/academic/courses/download?url=${encodeURIComponent(c.file_url!)}&name=${encodeURIComponent(name)}`;
-                          downloadOrOpenDocument(proxyUrl, name, e);
-                        }}
-                        title="Télécharger une copie PDF"
-                        className="inline-flex items-center justify-center p-2 bg-slate-100 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-[#263241] text-slate-700 dark:text-[#AAB4C0] hover:text-[#0f2744] dark:hover:text-white rounded-xl transition-all cursor-pointer active:scale-95 border border-slate-200/80 dark:border-[#263241]"
-                      >
-                        <Download className="w-4 h-4" />
-                      </button>
-                    </>
-                  ) : null}
-                </CardFooter>
               </Card>
             ))}
           </div>

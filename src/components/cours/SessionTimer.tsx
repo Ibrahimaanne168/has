@@ -245,29 +245,25 @@ export function SessionTimer({
   if (variant === "compact") {
     return (
       <div
-        className={`px-3 py-2.5 rounded-[12px] border flex items-center justify-between gap-2.5 transition-all ${
+        className={`px-3.5 py-2.5 rounded-[12px] border flex items-center justify-between gap-2.5 transition-all ${
           isAlertRed
             ? "bg-red-500/10 border-red-500/50 text-red-900 dark:text-red-200"
             : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA]"
         } ${className}`}
+        title={config.shortLabel}
       >
-        <div className="min-w-0">
-          <div className="text-[11px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
-            {isAlertRed ? "Fin imminente" : "Session académique"}
-          </div>
-          <div className="text-[10px] text-[#5a6a80] dark:text-[#AAB4C0] truncate">
-            {config.shortLabel}
-          </div>
-        </div>
-        <div
-          className={`shrink-0 font-mono font-bold text-[12px] tabular-nums ${
+        <span className="text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0] truncate">
+          {isAlertRed ? "Fin imminente" : "Session académique"}
+        </span>
+        <span
+          className={`shrink-0 font-bold text-xs tabular-nums ${
             isAlertRed ? "text-red-600 dark:text-red-400" : "text-[#0e2643] dark:text-[#F5F7FA]"
           }`}
         >
           {String(timeLeft.days).padStart(2, "0")}j{" "}
           {String(timeLeft.hours).padStart(2, "0")}h{" "}
           {String(timeLeft.minutes).padStart(2, "0")}m
-        </div>
+        </span>
       </div>
     );
   }

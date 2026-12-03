@@ -169,13 +169,13 @@ export default function AdminChatPage() {
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="w-11 h-11 rounded-[12px] bg-[#0e2643] dark:bg-[#1a385c] text-white flex items-center justify-center">
+                    <div className="w-11 h-11 rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] flex items-center justify-center">
                       {s.type === "general" ? (
                         <MessagesSquare className="w-5 h-5 text-[#e0511b]" strokeWidth={1.8} />
                       ) : s.type === "niveau" ? (
-                        <Users className="w-5 h-5 text-blue-300" strokeWidth={1.8} />
+                        <Users className="w-5 h-5 text-[#0e2643] dark:text-blue-300" strokeWidth={1.8} />
                       ) : (
-                        <BookOpen className="w-5 h-5 text-emerald-300" strokeWidth={1.8} />
+                        <BookOpen className="w-5 h-5 text-emerald-700 dark:text-emerald-300" strokeWidth={1.8} />
                       )}
                     </div>
 
@@ -200,21 +200,18 @@ export default function AdminChatPage() {
                     </div>
                   </div>
 
-                  <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] group-hover:text-[#c2410c] dark:group-hover:text-[#f69562] transition-colors mb-1 truncate">
+                  <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] group-hover:text-[#c2410c] dark:group-hover:text-[#f69562] transition-colors mb-1 truncate">
                     {s.titre}
                   </h3>
-                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed line-clamp-2 mb-3">
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed line-clamp-2 mb-4">
                     {s.description}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-[#5a6a80] dark:text-[#687585]">
-                    ID: {s.id}
-                  </span>
-                  <div className="flex items-center gap-1 text-xs font-bold text-[#0e2643] dark:text-[#F5F7FA] group-hover:text-[#c2410c] dark:group-hover:text-[#f69562] transition-colors">
+                <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
+                  <div className="min-h-[42px] w-full rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#151D27] flex items-center justify-center gap-1.5 text-xs font-semibold text-[#0e2643] dark:text-[#F5F7FA] group-hover:bg-[#0e2643] group-hover:text-white group-hover:border-[#0e2643] transition-colors">
                     <span>Ouvrir le chat</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.8} />
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />
                   </div>
                 </div>
               </div>

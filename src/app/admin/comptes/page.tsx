@@ -446,7 +446,8 @@ export default function AdminComptesPage() {
       pageTitle="Gestion des comptes"
       pageSubtitle="Créez les comptes et affectez les matières aux enseignants."
     >
-      <div className="space-y-5">
+      <div className="space-y-4">
+        {/* Bouton Ajouter un compte — Page 26 */}
         <div className="flex justify-end">
           <Button
             variant="accent"
@@ -545,27 +546,27 @@ export default function AdminComptesPage() {
           </div>
         )}
 
-        {/* Filtres */}
-        <div className="bg-white dark:bg-[#111821] p-3.5 rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] flex flex-col sm:flex-row gap-3 items-center">
-          <div className="relative flex-1 w-full">
-            <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
+        {/* Filtres — Page 26 (recherche + pills séparées) */}
+        <div className="space-y-3">
+          <div className="relative w-full">
+            <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
             <input
               type="text"
               placeholder="Rechercher par nom, email ou matricule..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full min-h-[44px] pl-10 pr-3 py-2 text-sm bg-[#eef2f7] dark:bg-[#151D27] border border-transparent focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] dark:placeholder-[#687585] rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+              className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] dark:placeholder-[#687585] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
           </div>
-          <div className="flex gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+          <div className="flex gap-2 w-full overflow-x-auto pb-1">
             {(["all", "professeur", "etudiant", "admin"] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => setRoleFilter(r)}
-                className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer shrink-0 ${
+                className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer shrink-0 ${
                   roleFilter === r
                     ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
-                    : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:text-[#0d1b2f]"
+                    : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:text-[#0d1b2f]"
                 }`}
               >
                 {r === "all" ? "Tous" : r === "professeur" ? "Enseignants" : r === "etudiant" ? "Étudiant" : "Admin"}
@@ -574,26 +575,30 @@ export default function AdminComptesPage() {
           </div>
         </div>
 
-        {/* Vue Cartes Mobile */}
-        <div className="md:hidden space-y-3">
+        {/* Liste unifiée Mobile — Page 26 */}
+        <div className="md:hidden bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] divide-y divide-[#e6ebf2] dark:divide-[#263241] overflow-hidden">
           {filtered.map((u) => {
             const profDetails = profs.find((p) => p.id === u.id);
+            const initials = (u.full_name || "U")
+              .split(" ")
+              .map((p) => p[0])
+              .slice(0, 2)
+              .join("");
+            const roleLabel = u.role === "professeur" ? "Prof" : u.role === "etudiant" ? "Étudiant" : "Admin";
             return (
               <div
                 key={`mobile-acc-${u.id}`}
-                className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex items-center justify-between gap-3"
+                onClick={() => openEdit(u)}
+                className="px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#f5f7fa]/60 dark:hover:bg-[#151D27]/60 transition-colors"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-[#eef2f7] dark:bg-[#151D27] flex items-center justify-center text-[#0e2643] dark:text-[#F5F7FA] shrink-0">
-                    {roleInfo[u.role].icon}
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-10 h-10 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                    {initials}
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-sm text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
-                        {u.full_name}
-                      </span>
-                      {roleInfo[u.role].badge}
-                    </div>
+                    <span className="font-semibold text-[14px] text-[#0d1b2f] dark:text-[#F5F7FA] truncate block">
+                      {u.full_name}
+                    </span>
                     <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] truncate font-mono mt-0.5">
                       {u.email}
                     </p>
@@ -604,30 +609,33 @@ export default function AdminComptesPage() {
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                   {u.role === "etudiant" && !u.is_active && (
                     <button
                       type="button"
                       onClick={() => handleValidateStudent(u.id, "accept")}
                       title="Activer"
-                      className="min-w-[38px] min-h-[38px] bg-emerald-600 text-white rounded-[10px] flex items-center justify-center cursor-pointer"
+                      className="w-8 h-8 bg-emerald-600 text-white rounded-[8px] flex items-center justify-center cursor-pointer"
                     >
-                      <Check className="w-4 h-4" strokeWidth={1.8} />
+                      <Check className="w-3.5 h-3.5" strokeWidth={1.8} />
                     </button>
                   )}
-                  <button
-                    onClick={() => openEdit(u)}
-                    title="Modifier"
-                    className="min-w-[38px] min-h-[38px] text-[#5a6a80] hover:text-[#0e2643] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] rounded-[10px] flex items-center justify-center cursor-pointer"
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                      u.role === "admin"
+                        ? "bg-orange-50 text-[#c2410c] dark:bg-orange-950/40 dark:text-orange-300"
+                        : "bg-[#eef2f7] text-[#42526a] dark:bg-[#151D27] dark:text-[#AAB4C0]"
+                    }`}
                   >
-                    <Edit2 className="w-4 h-4" strokeWidth={1.8} />
-                  </button>
+                    {roleLabel}
+                  </span>
                   <button
+                    type="button"
                     onClick={() => setDeleteConfirm(u.id)}
                     title="Supprimer"
-                    className="min-w-[38px] min-h-[38px] text-[#5a6a80] hover:text-red-600 hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-[10px] flex items-center justify-center cursor-pointer"
+                    className="w-8 h-8 text-[#5a6a80] hover:text-red-600 hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-[8px] flex items-center justify-center cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4" strokeWidth={1.8} />
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
                   </button>
                 </div>
               </div>

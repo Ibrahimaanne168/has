@@ -61,15 +61,14 @@ export default function AdminMessagesPage() {
       pageSubtitle={`Demandes reçues via le formulaire public — ${messages.filter((m) => m.status === "nouveau").length} nouveau(x) message(s)`}
     >
       <div className="space-y-5">
-        {/* Filtres par statut */}
+        {/* Filtres par statut — Page 30 */}
         <div className="flex flex-wrap gap-2">
-          {[{ key: "all", label: `Tous (${messages.length})` }, { key: "nouveau", label: `Nouveaux (${messages.filter((m) => m.status === "nouveau").length})` }, { key: "en_cours", label: "En traitement" }, { key: "traite", label: "Traités" }].map((f) => (
+          {[{ key: "all", label: `Tous · ${messages.length}` }, { key: "nouveau", label: `Nouveaux · ${messages.filter((m) => m.status === "nouveau").length}` }, { key: "en_cours", label: "En traitement" }, { key: "traite", label: "Traités" }].map((f) => (
             <button key={f.key} onClick={() => setStatusFilter(f.key)}
-              className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer ${
-                statusFilter === f.key
-                  ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
-                  : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:text-[#0d1b2f]"
-              }`}>
+              className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer ${statusFilter === f.key
+                ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:text-[#0d1b2f]"
+                }`}>
               {f.label}
             </button>
           ))}
@@ -83,11 +82,10 @@ export default function AdminMessagesPage() {
               const statusInfo = statusLabel[msg.status];
               return (
                 <div key={msg.id} onClick={() => { setSelectedMsg(msg); setReplyOpen(false); setReplySent(false); }}
-                  className={`p-4 rounded-[16px] border cursor-pointer transition-all ${
-                    selectedMsg?.id === msg.id
-                      ? "border-[#0e2643] dark:border-[#e0511b] bg-white dark:bg-[#151D27] ring-2 ring-[#0e2643]/15"
-                      : "border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] hover:border-[#0e2643]/30 dark:hover:border-[#38495d]"
-                  } ${msg.status === "nouveau" ? "border-l-4 border-l-[#e0511b]" : ""}`}>
+                  className={`p-4 rounded-[16px] border cursor-pointer transition-all ${selectedMsg?.id === msg.id
+                    ? "border-[#0e2643] dark:border-[#e0511b] bg-white dark:bg-[#151D27] ring-2 ring-[#0e2643]/15"
+                    : "border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] hover:border-[#0e2643]/30 dark:hover:border-[#38495d]"
+                    } ${msg.status === "nouveau" ? "border-l-4 border-l-[#e0511b]" : ""}`}>
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">{msg.full_name}</span>
                     <Badge variant={statusInfo.variant} size="sm">{statusInfo.label}</Badge>

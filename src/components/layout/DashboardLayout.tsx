@@ -292,15 +292,15 @@ export function DashboardLayout({
 
   const renderSidebarBody = (isMobile: boolean) => (
     <div className="flex flex-col gap-3">
-      <div className="p-3.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+      <div className="px-3.5 py-3 rounded-[14px] bg-white dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
         <div className="text-[11px] font-medium text-[#5a6a80] dark:text-[#AAB4C0]">
           Connecté en tant que
         </div>
-        <div className="text-sm font-bold text-[#0d1b2f] dark:text-[#F5F7FA] truncate mt-0.5">
+        <div className="font-serif text-[15px] font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate mt-0.5">
           {displayUserName}
         </div>
         {displayMatricule && (
-          <div className="text-[11px] font-mono font-semibold text-[#c2410c] dark:text-[#f69562] truncate mt-0.5">
+          <div className="text-[11px] font-mono font-semibold text-[#e0511b] dark:text-[#f69562] truncate mt-0.5">
             {displayMatricule}
           </div>
         )}
@@ -314,26 +314,26 @@ export function DashboardLayout({
               key={item.href}
               href={item.href}
               onClick={isMobile ? () => setMobileSidebarOpen(false) : undefined}
-              className={`min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-[12px] text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
+              className={`min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-[12px] text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
                 isActive
                   ? "bg-[#0e2643] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
                   : "text-[#42526a] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className={isActive ? "text-[#f2713a] shrink-0" : "text-[#7a899e] dark:text-[#687585] shrink-0"}>
+                <span className={isActive ? "text-white shrink-0" : "text-[#6b7b92] dark:text-[#687585] shrink-0"}>
                   {item.icon}
                 </span>
                 <span className="truncate">{item.label}</span>
               </div>
               {item.badge && (
                 <span
-                  className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  className={`shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                     isActive
-                      ? "bg-white/15 text-white"
+                      ? "bg-white/20 text-white"
                       : item.badge === "En direct"
-                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                        : "bg-[#e0511b]/10 text-[#c2410c] dark:bg-[#e0511b]/20 dark:text-[#f69562]"
+                        ? "bg-emerald-100/80 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                        : "bg-[#eef2f7] text-[#42526a] dark:bg-[#151D27] dark:text-[#AAB4C0]"
                   }`}
                 >
                   {item.badge}
@@ -352,7 +352,7 @@ export function DashboardLayout({
 
       {/* Widget Enregistrements Drive — Masqué pour les Nouveaux Bacheliers */}
       {!isNB && (
-        <div className="p-3.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+        <div className="p-3.5 rounded-[14px] bg-white dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <div className="flex items-center gap-2 min-w-0">
               <GoogleDriveIcon className="w-4 h-4 shrink-0" />
@@ -360,7 +360,7 @@ export function DashboardLayout({
                 Drive Replays
               </span>
             </div>
-            <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100/80 dark:bg-blue-950/60 text-[#1d4ed8] dark:text-blue-300">
+            <span className="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#1d4ed8] dark:text-blue-300">
               {role === "etudiant" ? `Promo ${studentNiveau}` : "L1 et L2"}
             </span>
           </div>
@@ -374,7 +374,7 @@ export function DashboardLayout({
               href={studentDrive.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[40px] w-full py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[42px] w-full py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <GoogleDriveIcon className="w-3.5 h-3.5" />
               <span>Ouvrir le Drive {studentNiveau}</span>
@@ -387,7 +387,7 @@ export function DashboardLayout({
                 if (isMobile) setMobileSidebarOpen(false);
                 setDriveModalOpen(true);
               }}
-              className="min-h-[40px] w-full py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[42px] w-full py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <Film className="w-3.5 h-3.5" strokeWidth={1.8} />
               <span>Déposer sur le Drive (L1 / L2)</span>
@@ -455,7 +455,7 @@ export function DashboardLayout({
                   <span className="font-serif text-[15px] sm:text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] block leading-tight">
                     HAS
                   </span>
-                  <span className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] block truncate leading-tight">
+                  <span className="hidden sm:block text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] truncate leading-tight">
                     Halil Académie Scientifique
                   </span>
                 </div>
@@ -505,12 +505,12 @@ export function DashboardLayout({
           >
             <div className="w-[300px] max-w-[85vw] bg-white dark:bg-[#111821] h-full overflow-y-auto p-4 shadow-2xl border-r border-[#e6ebf2] dark:border-[#263241]">
               <div className="flex items-center justify-between pb-3.5 border-b border-[#e6ebf2] dark:border-[#263241] mb-3.5">
-                <span className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Menu</span>
+                <span className="font-serif text-[19px] font-bold text-[#0e2643] dark:text-[#F5F7FA]">Menu</span>
                 <button
                   type="button"
                   aria-label="Fermer le menu"
                   onClick={() => setMobileSidebarOpen(false)}
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[12px] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[11px] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] cursor-pointer"
                 >
                   <X className="w-5 h-5" strokeWidth={1.8} />
                 </button>

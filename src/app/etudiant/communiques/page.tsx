@@ -43,42 +43,33 @@ export default function EtudiantCommuniquesPage() {
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
       userNiveau={userNiveau}
+      pageTitle="Communiqués officiels"
+      pageSubtitle="Annonces de la Direction Générale et du Secrétariat Académique HAS."
     >
-      <div className="space-y-6">
-        <div>
-          <p className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c] mb-1">
-            Communication Officielle
-          </p>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-            Communiqués &amp; Notes de Service
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] mt-1">
-            Annonces de la Direction Générale et du Secrétariat Académique de Halil Académie Scientifique
-          </p>
-        </div>
-
+      <div className="space-y-4">
         {/* Barre de recherche et filtre */}
-        <div className="bg-white dark:bg-[#111821] p-4 rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] flex flex-col sm:flex-row gap-3 items-center justify-between">
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 text-slate-400 dark:text-[#687585] absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
             <input
               type="text"
-              placeholder="Rechercher une annonce ou mot-clé..."
+              placeholder="Rechercher une annonce..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c] focus:border-[#0f2744] dark:focus:border-[#e0521c] transition-colors"
+              className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 transition-colors"
             />
           </div>
 
           <button
+            type="button"
             onClick={() => setFilterImportant(!filterImportant)}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+            className={`min-h-[46px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[14px] text-xs font-semibold border transition-colors cursor-pointer ${
               filterImportant
-                ? "bg-[#e0521c]/10 dark:bg-[#e0521c]/20 border-[#e0521c]/30 text-[#e0521c] dark:text-[#f69562]"
-                : "bg-white dark:bg-[#151D27] border-slate-200/90 dark:border-[#263241] text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-50 dark:hover:bg-[#1C2633]"
+                ? "bg-[#e0511b] border-[#e0511b] text-white"
+                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0]"
             }`}
           >
-            <AlertCircle className="w-3.5 h-3.5" />
+            <AlertCircle className="w-4 h-4" strokeWidth={1.8} />
             <span>Important uniquement</span>
           </button>
         </div>

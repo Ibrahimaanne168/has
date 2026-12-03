@@ -222,33 +222,31 @@ export default function AdminCoursPage() {
           </div>
         )}
 
-        {/* Barre de recherche et filtres */}
-        <div className="bg-white dark:bg-[#111821] p-4 rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
+        {/* Barre de recherche et filtre — Page 27 */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
             <input
               type="text"
               placeholder="Rechercher un cours..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-[44px] pl-10 pr-3 py-2 text-sm bg-[#eef2f7] dark:bg-[#151D27] border border-transparent focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+              className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <select
-              value={selectedClasse}
-              onChange={(e) => setSelectedClasse(e.target.value)}
-              className="min-h-[44px] text-xs font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 py-2 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full sm:w-auto"
-            >
-              <option value="all">Toutes les classes</option>
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.code} — {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <select
+            value={selectedClasse}
+            onChange={(e) => setSelectedClasse(e.target.value)}
+            className="min-h-[46px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full sm:w-auto"
+          >
+            <option value="all">Toutes les classes</option>
+            {classes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.code} — {c.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Liste des cours ou état vide */}
@@ -305,64 +303,63 @@ export default function AdminCoursPage() {
                     </span>
                   </div>
 
-                  <p className="text-xs font-bold text-[#c2410c] dark:text-[#f69562] mb-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#e0511b] dark:text-[#f69562] mb-1">
                     {c.matiere?.name || "Matière"}
                   </p>
 
-                  <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug line-clamp-2 mb-2">
+                  <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug line-clamp-2 mb-2">
                     {c.title}
                   </h3>
 
-                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] line-clamp-3 leading-relaxed mb-4 flex-1">
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] line-clamp-2 leading-relaxed mb-4 flex-1">
                     {c.description || "Aucune description renseignée."}
                   </p>
 
-                  <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
-                    <div className="flex items-center gap-1.5 truncate mr-2">
-                      <GraduationCap className="w-3.5 h-3.5 text-[#0e2643] dark:text-cyan-400 shrink-0" strokeWidth={1.8} />
-                      <span className="truncate font-medium">{c.professeur?.full_name || "Direction HAS"}</span>
+                  <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0] truncate">
+                      {c.professeur?.full_name || "Direction HAS"}
+                    </span>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {c.file_url && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setViewingCourse(c)}
+                            className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 bg-[#0e2643] hover:bg-[#16355c] text-white rounded-[10px] cursor-pointer transition-colors"
+                          >
+                            <Eye className="w-3.5 h-3.5" strokeWidth={1.8} /> Consulter
+                          </button>
+                          <a
+                            href={c.file_url}
+                            download={c.file_name || `${c.title}.pdf`}
+                            title="Télécharger une copie PDF"
+                            className="w-9 h-9 inline-flex items-center justify-center bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] rounded-[10px] text-[#0d1b2f] dark:text-[#F5F7FA] hover:bg-[#eef2f7] cursor-pointer"
+                          >
+                            <Download className="w-4 h-4" strokeWidth={1.8} />
+                          </a>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(c)}
+                        className="w-9 h-9 flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] rounded-[10px] transition-colors cursor-pointer"
+                        title="Modifier"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteConfirm(c.id)}
+                        className="w-9 h-9 flex items-center justify-center text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 rounded-[10px] transition-colors cursor-pointer"
+                        title="Supprimer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                      </button>
                     </div>
                   </div>
                 </div>
 
-                <CardFooter className="flex items-center justify-between px-4 py-3 bg-[#f5f7fa] dark:bg-[#151D27] border-t border-[#e6ebf2] dark:border-[#263241]">
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => openEditModal(c)}
-                      className="min-w-[38px] min-h-[38px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-white dark:hover:bg-[#111821] rounded-[10px] transition-colors cursor-pointer"
-                      title="Modifier"
-                    >
-                      <Edit2 className="w-4 h-4" strokeWidth={1.8} />
-                    </button>
-                    <button
-                      onClick={() => setDeleteConfirm(c.id)}
-                      className="min-w-[38px] min-h-[38px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-[10px] transition-colors cursor-pointer"
-                      title="Supprimer"
-                    >
-                      <Trash2 className="w-4 h-4" strokeWidth={1.8} />
-                    </button>
-                  </div>
-
-                  {c.file_url && (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setViewingCourse(c)}
-                        className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 bg-[#0e2643] hover:bg-[#16355c] text-white rounded-[10px] cursor-pointer transition-colors"
-                      >
-                        <Eye className="w-3.5 h-3.5" strokeWidth={1.8} /> Consulter
-                      </button>
-                      <a
-                        href={c.file_url}
-                        download={c.file_name || `${c.title}.pdf`}
-                        title="Télécharger une copie PDF"
-                        className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center text-xs font-semibold bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[10px] text-[#0d1b2f] dark:text-[#F5F7FA] hover:bg-[#eef2f7] dark:hover:bg-[#151D27] cursor-pointer"
-                      >
-                        <Download className="w-4 h-4" strokeWidth={1.8} />
-                      </a>
-                    </div>
-                  )}
-                </CardFooter>
               </Card>
             ))}
           </div>

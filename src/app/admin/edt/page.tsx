@@ -23,7 +23,7 @@ const JOURS: JourSemaine[] = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi",
 const DEFAULT_SLOTS = ["21:00–23:00"];
 
 const PRESET_HORAIRES = [
-  { label: "★ 21h00 - 23h00 (Horaire officiel HAS)", debut: "21:00", fin: "23:00" },
+  { label: "21h00 - 23h00 (Horaire officiel HAS)", debut: "21:00", fin: "23:00" },
   { label: "19h00 - 21h00", debut: "19:00", fin: "21:00" },
   { label: "18h00 - 20h00", debut: "18:00", fin: "20:00" },
   { label: "16h15 - 18h15", debut: "16:15", fin: "18:15" },
@@ -334,6 +334,7 @@ export default function AdminEDTPage() {
   const [activeNiveau, setActiveNiveau] = useState<"L1" | "L2" | "NB">("NB");
   // Filtre filière interne
   const [filiereFilter, setFiliereFilter] = useState<string>("ALL");
+  const [mobilePage, setMobilePage] = useState<number>(0);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
@@ -831,113 +832,119 @@ export default function AdminEDTPage() {
       pageTitle="Emplois du temps"
       pageSubtitle="Un emploi du temps par promotion avec filières MPI, SML et MIASS."
     >
-      <div className="space-y-5">
+      <div className="space-y-4">
 
-        {/* ── BANDEAU AUTOMATISATION 40MIN ─────────────────────────────── */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[16px]">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 shrink-0" />
-            <p className="text-xs text-[#0d1b2f] dark:text-blue-200 leading-relaxed">
-              <strong className="font-bold text-[#0e2643] dark:text-blue-100">Automatisme 40 min actif :</strong> Des rappels par email sont envoyés 40 minutes avant chaque séance aux étudiants concernés.
-            </p>
+        {/* ── ACTIONS PRINCIPALES — Pages 28 & 31 ──────────────────────── */}
+        <div className="space-y-2.5">
+          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2">
+            <Button
+              onClick={handleSendDayReminders}
+              variant="outline"
+              size="sm"
+              disabled={isSendingReminder}
+              className="w-full sm:w-auto min-h-[44px] bg-white dark:bg-[#111821]"
+              leftIcon={
+                isSendingReminder ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-[#e0511b]" />
+                ) : (
+                  <Mail className="w-4 h-4 text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} />
+                )
+              }
+              title="Envoyer un rappel par email aux étudiants pour les cours du jour"
+            >
+              {isSendingReminder ? "Envoi..." : "Rappel email cours"}
+            </Button>
+            <Button
+              onClick={() => setAddLineModalOpen(true)}
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto min-h-[44px] bg-white dark:bg-[#111821]"
+              leftIcon={<Plus className="w-4 h-4 text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} />}
+            >
+              Ajouter une ligne
+            </Button>
+            <Button
+              onClick={() => openAddModal("Lundi")}
+              variant="accent"
+              size="sm"
+              className="hidden sm:inline-flex min-h-[44px]"
+              leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+            >
+              Nouveau cours
+            </Button>
           </div>
-          <button
-            type="button"
-            onClick={handleTestAuto40min}
-            disabled={isSendingReminder}
-            className="text-xs font-bold text-[#c2410c] dark:text-[#f69562] hover:underline whitespace-nowrap cursor-pointer transition-colors"
-          >
-            Tester l&apos;automatisme 40 min
-          </button>
-        </div>
 
-        {/* ── ACTIONS PRINCIPALES ────────────────────────────────────── */}
-        <div className="flex items-center justify-end gap-2 flex-wrap">
-          <Button
-            onClick={handleSendDayReminders}
-            variant="outline"
-            size="sm"
-            disabled={isSendingReminder}
-            className="min-h-[42px]"
-            leftIcon={
-              isSendingReminder ? (
-                <Loader2 className="w-4 h-4 animate-spin text-[#e0511b]" />
-              ) : (
-                <Mail className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
-              )
-            }
-            title="Envoyer un rappel par email aux étudiants pour les cours du jour"
-          >
-            {isSendingReminder ? "Envoi du rappel..." : "Rappel email cours"}
-          </Button>
-          <Button
-            onClick={() => setAddLineModalOpen(true)}
-            variant="outline"
-            size="sm"
-            className="min-h-[42px]"
-            leftIcon={<Plus className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />}
-          >
-            Ajouter une ligne
-          </Button>
           <Button
             onClick={() => openAddModal("Lundi")}
             variant="accent"
-            size="sm"
-            className="min-h-[42px]"
+            size="md"
+            className="sm:hidden w-full min-h-[46px]"
             leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
           >
             Nouveau cours
           </Button>
-          <Button
-            onClick={handleClearAllMeets}
-            variant="outline"
-            size="sm"
-            disabled={isClearingMeets}
-            leftIcon={
-              isClearingMeets ? (
-                <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
-              ) : (
-                <VideoOff className="w-4 h-4 text-rose-500" strokeWidth={1.8} />
-              )
-            }
-            className="min-h-[42px] border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-700 dark:text-rose-300"
-            title="Supprimer tous les liens Google Meet existants."
-          >
-            {isClearingMeets ? "Suppression..." : "Supprimer tous les Meet"}
-          </Button>
+
+          {/* Barre utilitaire discrète automatisme + suppression Meet */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] text-[11px]">
+            <div className="flex items-center gap-2 text-[#5a6a80] dark:text-[#AAB4C0]">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+              <span>Automatisme 40 min actif</span>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={handleTestAuto40min}
+                disabled={isSendingReminder}
+                className="font-semibold text-[#c2410c] dark:text-[#f69562] hover:underline cursor-pointer"
+              >
+                Tester
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={handleClearAllMeets}
+              disabled={isClearingMeets}
+              className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+            >
+              {isClearingMeets ? <Loader2 className="w-3 h-3 animate-spin" /> : <VideoOff className="w-3 h-3" strokeWidth={1.8} />}
+              <span>{isClearingMeets ? "Suppression..." : "Supprimer tous les Meet"}</span>
+            </button>
+          </div>
         </div>
 
         {/* Message Flash */}
         {successMsg && (
-          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2 shadow-xs">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="p-3.5 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" strokeWidth={1.8} />
             <span className="font-medium">{successMsg}</span>
           </div>
         )}
 
         {/* ── SÉLECTION DES PROMOTIONS (NB vs L1 vs L2) et FILTRES ─────────── */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241]">
-          <div className="flex gap-2 flex-wrap">
+        <div className="space-y-2.5">
+          <div className="flex gap-2 overflow-x-auto pb-1">
             {[
-              { id: "NB" as const, label: "Nouveaux Bacheliers (NB)", count: countNB },
-              { id: "L1" as const, label: "Licence 1 (L1)", count: countL1 },
-              { id: "L2" as const, label: "Licence 2 (L2)", count: countL2 },
+              { id: "NB" as const, label: "Nouveaux Bacheliers", count: countNB },
+              { id: "L1" as const, label: "Licence 1", count: countL1 },
+              { id: "L2" as const, label: "Licence 2", count: countL2 },
             ].map(({ id: niv, label, count }) => {
               const isActive = activeNiveau === niv;
               return (
                 <button
                   key={niv}
                   type="button"
-                  onClick={() => setActiveNiveau(niv)}
-                  className={`min-h-[42px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                  onClick={() => {
+                    setActiveNiveau(niv);
+                    setMobilePage(0);
+                  }}
+                  className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
                     isActive
                       ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
-                      : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] border border-[#e6ebf2] dark:border-[#263241]"
+                      : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border border-[#e6ebf2] dark:border-[#263241]"
                   }`}
                 >
                   <span>{label}</span>
                   <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                    isActive ? "bg-white/20 text-white" : "bg-white dark:bg-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0]"
+                    isActive ? "bg-white/20 text-white" : "bg-[#eef2f7] dark:bg-[#263241] text-[#0e2643] dark:text-[#AAB4C0]"
                   }`}>
                     {count} cours
                   </span>
@@ -946,25 +953,25 @@ export default function AdminEDTPage() {
             })}
           </div>
 
-          {/* Filtres filières */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <Filter className="w-3.5 h-3.5 text-[#5a6a80] shrink-0 ml-1" strokeWidth={1.8} />
-            <span className="text-[11px] font-bold text-[#5a6a80] dark:text-[#AAB4C0] mr-1">Filière :</span>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {[
               { id: "ALL", label: "Toutes" },
               { id: "MIASS", label: "MIASS" },
               { id: "MPI", label: "MPI" },
               { id: "SML", label: "SML" },
-              { id: "TRONC_COMMUN", label: "Tronc Commun" },
+              { id: "TRONC_COMMUN", label: "Tronc commun" },
             ].map((f) => (
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setFiliereFilter(f.id)}
-                className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                onClick={() => {
+                  setFiliereFilter(f.id);
+                  setMobilePage(0);
+                }}
+                className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                   filiereFilter === f.id
                     ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
-                    : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] border border-[#e6ebf2] dark:border-[#263241]"
+                    : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border border-[#e6ebf2] dark:border-[#263241]"
                 }`}
               >
                 {f.label}
@@ -979,18 +986,18 @@ export default function AdminEDTPage() {
                   reloadData();
                   flash("Cours de référence réinitialisés avec succès");
                 }}
-                className="ml-2 text-[11px] text-[#c2410c] dark:text-[#f69562] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                className="ml-2 text-[11px] text-[#c2410c] dark:text-[#f69562] hover:underline font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
                 title="Recharger les cours officiels HAS"
               >
                 <RotateCcw className="w-3 h-3" strokeWidth={1.8} />
-                Charger les cours par défaut
+                Charger par défaut
               </button>
             )}
           </div>
         </div>
 
-        {/* ── 1. GRILLE TABLEAU HEBDOMADAIRE (LUNDI AU DIMANCHE) ──────── */}
-        <div className="bg-white dark:bg-[#111821] rounded-2xl border border-slate-200/90 dark:border-[#263241] shadow-xs overflow-hidden">
+        {/* ── 1. GRILLE TABLEAU HEBDOMADAIRE DESKTOP (LUNDI AU DIMANCHE) ──────── */}
+        <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
           <div className="p-4 border-b border-slate-100 dark:border-[#263241] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-[#151D27]/50">
             <div>
               <h2 className="font-serif text-base font-bold text-[#0f2744] dark:text-[#F5F7FA] flex items-center gap-2">
@@ -1260,128 +1267,158 @@ export default function AdminEDTPage() {
             </span>
           </div>
 
-          {/* ── VERSION MOBILE : CARTES LISIBLES ── */}
-          <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-[#f5f7fa]/60 dark:bg-[#111821]">
-            {filteredSeances.map((s) => {
-              const fBadge = getFiliereBadgeInfo(s.filieres);
-              return (
-                <div
-                  key={`admin-mobile-${s.id}`}
-                  onClick={() => openEditModal(s)}
-                  className="bg-white dark:bg-[#151D27] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex flex-col justify-between transition-all cursor-pointer hover:border-[#0e2643]/40 dark:hover:border-[#e0511b]/40"
-                >
-                  {/* En-tête : Jour & Horaires */}
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#e6ebf2] dark:border-[#263241]">
-                    <span className="px-3 py-1 rounded-full bg-[#0e2643] text-white dark:bg-[#1e293b] font-bold text-xs">
-                      {s.jour}
+          {/* ── VERSION MOBILE : CARTES LISIBLES & PAGINÉES — Pages 28 & 31 ── */}
+          {(() => {
+            const pageSize = 4;
+            const totalPages = Math.max(1, Math.ceil(filteredSeances.length / pageSize));
+            const safePage = Math.min(mobilePage, totalPages - 1);
+            const mobileSlice = filteredSeances.slice(safePage * pageSize, safePage * pageSize + pageSize);
+
+            return (
+              <div className="md:hidden space-y-3 p-3.5 bg-[#f5f7fa]/60 dark:bg-[#111821]">
+                {mobileSlice.map((s) => {
+                  const fBadge = getFiliereBadgeInfo(s.filieres);
+                  return (
+                    <div
+                      key={`admin-mobile-${s.id}`}
+                      onClick={() => openEditModal(s)}
+                      className="bg-white dark:bg-[#151D27] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-4 space-y-3 transition-colors cursor-pointer hover:border-[#0e2643]/35"
+                    >
+                      {/* En-tête : Jour & Horaires */}
+                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e6ebf2] dark:border-[#263241]">
+                        <span className="px-3 py-1 rounded-[8px] bg-[#0e2643] text-white dark:bg-[#1a385c] font-bold text-[11px] uppercase tracking-wider">
+                          {s.jour}
+                        </span>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] dark:text-orange-300 font-bold text-[11px]">
+                          <Clock className="w-3 h-3" strokeWidth={1.8} />
+                          <span>{formatHeureDisplay(s.heure_debut)} – {formatHeureDisplay(s.heure_fin)}</span>
+                        </div>
+                      </div>
+
+                      {/* Corps : Matière, Filière et Professeur */}
+                      <div className="space-y-2">
+                        <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
+                          {s.matiere_nom}
+                        </h3>
+
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="text-[#5a6a80] dark:text-[#687585]">Filière</span>
+                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${fBadge.color}`}>
+                            {fBadge.label}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-0.5 text-xs text-[#42526a] dark:text-slate-300">
+                          <div className="w-6 h-6 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                            {(s.professeur_nom || "H")[0]}
+                          </div>
+                          <span className="font-semibold">{s.professeur_nom || "Mister Halil"}</span>
+                        </div>
+                      </div>
+
+                      {/* Pied : Accès Meet & Actions Admin */}
+                      <div className="pt-2.5 border-t border-[#e6ebf2] dark:border-[#263241] space-y-2" onClick={(e) => e.stopPropagation()}>
+                        {s.meet_url ? (
+                          <div className="flex items-center gap-2">
+                            <a
+                              href={s.meet_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white text-xs font-bold transition-colors"
+                            >
+                              <Video className="w-3.5 h-3.5" strokeWidth={1.8} />
+                              <span>Rejoindre Meet</span>
+                              <ExternalLink className="w-3 h-3 opacity-80" />
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyMeet(s.meet_url!)}
+                              title="Copier le lien Meet"
+                              className="min-w-[40px] min-h-[40px] rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#111821] text-[#42526a] dark:text-slate-300 flex items-center justify-center cursor-pointer"
+                            >
+                              {copiedLink === s.meet_url ? (
+                                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                              ) : (
+                                <Copy className="w-4 h-4" />
+                              )}
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-2 gap-2">
+                            <a
+                              href="https://meet.google.com/new"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="min-h-[40px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] border border-dashed border-[#cdd7e5] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#111821] text-[#0e2643] dark:text-[#AAB4C0] text-xs font-semibold hover:bg-[#eef2f7] transition-colors"
+                            >
+                              <Video className="w-3.5 h-3.5 text-[#e0511b]" strokeWidth={1.8} />
+                              <span>Créer Meet</span>
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(s)}
+                              className="min-h-[40px] px-3 py-2 rounded-[10px] bg-[#eef2f7] dark:bg-blue-950/40 text-[#0e2643] dark:text-blue-300 font-semibold text-xs cursor-pointer"
+                            >
+                              Coller
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-end gap-1.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(s)}
+                            className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-[8px] bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] text-xs font-semibold cursor-pointer"
+                          >
+                            <Edit2 className="w-3 h-3" strokeWidth={1.8} /> Modifier
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => handleDuplicate(s, e)}
+                            className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-[8px] bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-emerald-700 text-xs font-semibold cursor-pointer"
+                          >
+                            <Copy className="w-3 h-3" strokeWidth={1.8} /> Dupliquer
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => handleDelete(s.id, s.matiere_nom, e)}
+                            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-[8px] bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 cursor-pointer"
+                            title="Supprimer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-between pt-2">
+                    <button
+                      type="button"
+                      disabled={safePage === 0}
+                      onClick={() => setMobilePage((p) => Math.max(0, p - 1))}
+                      className="min-h-[42px] px-4 py-2 rounded-[12px] bg-white dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-xs font-semibold text-[#0e2643] dark:text-[#F5F7FA] disabled:opacity-40 cursor-pointer"
+                    >
+                      Retour
+                    </button>
+                    <span className="text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0]">
+                      Page {safePage + 1} / {totalPages}
                     </span>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] dark:text-orange-300 font-bold text-xs border border-orange-200/70 dark:border-orange-800/40">
-                      <Clock className="w-3.5 h-3.5" strokeWidth={1.8} />
-                      <span>{formatHeureDisplay(s.heure_debut)} – {formatHeureDisplay(s.heure_fin)}</span>
-                    </div>
+                    <button
+                      type="button"
+                      disabled={safePage >= totalPages - 1}
+                      onClick={() => setMobilePage((p) => Math.min(totalPages - 1, p + 1))}
+                      className="min-h-[42px] px-4 py-2 rounded-[12px] bg-[#0e2643] dark:bg-[#e0511b] text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
+                    >
+                      Voir la suite
+                    </button>
                   </div>
-
-                  {/* Corps central du carré : Matière, Filière et Professeur */}
-                  <div className="py-3.5 space-y-2">
-                    <div className="flex items-start gap-2">
-                      <BookOpen className="w-4 h-4 text-[#0f2744] dark:text-[#e0521c] shrink-0 mt-0.5" />
-                      <h3 className="font-serif text-base font-extrabold text-slate-900 dark:text-[#F5F7FA] leading-tight">
-                        {s.matiere_nom}
-                      </h3>
-                    </div>
-
-                    <div className="flex items-center gap-2 pt-0.5">
-                      <span className="text-[11px] font-bold text-slate-400 dark:text-[#687585]">Filière :</span>
-                      <span className={`inline-block px-2.5 py-0.5 rounded-lg text-xs font-black border ${fBadge.color}`}>
-                        {fBadge.label}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 pt-1 text-xs text-slate-700 dark:text-slate-300">
-                      <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-[#0f2744] dark:text-[#F5F7FA] flex items-center justify-center font-black text-[10px] shrink-0 border border-slate-200 dark:border-slate-700">
-                        {(s.professeur_nom || "H")[0]}
-                      </div>
-                      <span className="font-bold">{s.professeur_nom || "Mister Halil"}</span>
-                    </div>
-                  </div>
-
-                  {/* Pied du carré : Accès Meet & Actions Admin */}
-                  <div className="pt-3 border-t border-slate-100 dark:border-[#263241] space-y-2.5" onClick={(e) => e.stopPropagation()}>
-                    {s.meet_url ? (
-                      <div className="flex items-center gap-2">
-                        <a
-                          href={s.meet_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors"
-                        >
-                          <Video className="w-3.5 h-3.5" />
-                          <span>Rejoindre Meet</span>
-                          <ExternalLink className="w-3 h-3 ml-0.5" />
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyMeet(s.meet_url!)}
-                          title="Copier le lien Meet"
-                          className="p-2 rounded-xl border border-slate-200 dark:border-[#263241] bg-slate-50 dark:bg-[#111821] hover:bg-slate-100 dark:hover:bg-[#151D27] text-slate-600 dark:text-slate-300 cursor-pointer"
-                        >
-                          {copiedLink === s.meet_url ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                          ) : (
-                            <Copy className="w-4 h-4" />
-                          )}
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <a
-                          href="https://meet.google.com/new"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-dashed border-slate-300 dark:border-[#263241] bg-slate-50 dark:bg-[#111821] text-slate-600 dark:text-[#AAB4C0] text-xs font-bold hover:bg-slate-100 transition-colors"
-                        >
-                          <Video className="w-3.5 h-3.5 text-[#e0521c]" />
-                          <span>Créer Meet</span>
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(s)}
-                          className="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-bold text-xs border border-blue-200 dark:border-blue-800"
-                        >
-                          Coller
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Actions administrateur sur mobile */}
-                    <div className="flex items-center justify-end gap-1.5 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(s)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#111821] hover:bg-blue-50 text-slate-600 hover:text-blue-600 text-xs font-bold transition-colors"
-                      >
-                        <Edit2 className="w-3 h-3" /> Modifier
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => handleDuplicate(s, e)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#111821] hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 text-xs font-bold transition-colors"
-                      >
-                        <Copy className="w-3 h-3" /> Dupliquer
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => handleDelete(s.id, s.matiere_nom, e)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#111821] hover:bg-red-50 text-slate-400 hover:text-red-600 text-xs font-bold transition-colors"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* ── VERSION TABLEAU POUR ÉCRANS MOYENS ET GRANDS (DESKTOP) ── */}
           <div className="hidden md:block overflow-x-auto">
@@ -1819,7 +1856,7 @@ export default function AdminEDTPage() {
                       Créneau horaire * :
                     </label>
                     <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
-                      ★ Horaire standard HAS : 21h00 – 23h00
+                      Horaire standard HAS : 21h00 – 23h00
                     </span>
                   </div>
 
@@ -1841,7 +1878,7 @@ export default function AdminEDTPage() {
                               : "bg-slate-50 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] border-slate-200 dark:border-[#263241] hover:bg-slate-100"
                           }`}
                         >
-                          {p.debut === "21:00" ? "★ 21h00 – 23h00 (Principal)" : p.label}
+                          {p.debut === "21:00" ? "21h00 – 23h00 (Principal)" : p.label}
                         </button>
                       );
                     })}

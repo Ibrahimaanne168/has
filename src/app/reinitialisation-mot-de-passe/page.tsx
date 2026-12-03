@@ -14,10 +14,13 @@ import { AuthShell } from "@/components/layout/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { createClient } from "@/lib/supabase/client";
+import { saveBrowserCredential } from "@/lib/passwordManager";
 
 function ResetPasswordContent() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [accountIdentifier, setAccountIdentifier] = useState("");
+  const [accountName, setAccountName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -25,7 +28,13 @@ function ResetPasswordContent() {
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getSession().then(() => {});
+    supabase.auth.getUser().then(({ data }) => {
+      if (data?.user) {
+        const meta = data.user.user_metadata || {};
+        setAccountIdentifier(meta.username || data.user.email || "");
+        setAccountName(meta.full_name || data.user.email || "");
+      }
+    });
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -52,6 +61,10 @@ function ResetPasswordContent() {
 
       if (error) {
         throw new Error(error.message || "Impossible de mettre à jour le mot de passe.");
+      }
+
+      if (accountIdentifier) {
+        await saveBrowserCredential(accountIdentifier, newPassword, accountName);
       }
 
       setSuccess(true);
@@ -101,12 +114,25 @@ function ResetPasswordContent() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form method="post" autoComplete="on" onSubmit={handleSubmit} className="space-y-4">
+            <input
+              type="text"
+              name="username"
+              autoComplete="username"
+              value={accountIdentifier}
+              readOnly
+              tabIndex={-1}
+              aria-hidden="true"
+              className="sr-only"
+            />
             <Input
+              id="reset-new-password"
+              name="password"
               label="Nouveau mot de passe"
               type={showPassword ? "text" : "password"}
               required
               minLength={8}
+              autoComplete="new-password"
               placeholder="Au moins 8 caractères"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
@@ -127,10 +153,13 @@ function ResetPasswordContent() {
             />
 
             <Input
+              id="reset-confirm-password"
+              name="confirm-password"
               label="Confirmer le mot de passe"
               type={showPassword ? "text" : "password"}
               required
               minLength={8}
+              autoComplete="new-password"
               placeholder="Répétez le nouveau mot de passe"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}

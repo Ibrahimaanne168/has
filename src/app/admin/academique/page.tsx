@@ -304,25 +304,25 @@ export default function AdminAcademiquePage() {
                 Ajouter une filière
               </Button>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filieres.map((f) => (
                 <div key={f.id} className="bg-white dark:bg-[#111821] p-5 rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/30 dark:hover:border-[#38495d] transition-colors">
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] flex items-center justify-center border border-[#e6ebf2] dark:border-[#263241]">
-                        {FILIERE_ICONS[f.code] || <BookOpen className="w-5 h-5" strokeWidth={1.8} />}
-                      </div>
-                      <div>
-                        <span className="inline-block px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950/40 font-mono text-[11px] font-bold text-[#c2410c] dark:text-[#f69562]">
-                          {f.code}
-                        </span>
-                        <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] mt-1">{f.name}</h3>
-                      </div>
-                    </div>
-                    <button onClick={() => setDeleteConfirm({ id: f.id, type: "filiere", name: f.name })} className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-[10px] cursor-pointer"><Trash2 className="w-4 h-4" strokeWidth={1.8} /></button>
+                  <div className="flex items-center justify-between gap-3 mb-2.5">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950/40 font-mono text-[11px] font-bold text-[#c2410c] dark:text-[#f69562]">
+                      {f.code}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteConfirm({ id: f.id, type: "filiere", name: f.name })}
+                      className="w-9 h-9 flex items-center justify-center text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 rounded-[10px] cursor-pointer transition-colors"
+                      title="Supprimer"
+                    >
+                      <Trash2 className="w-4 h-4" strokeWidth={1.8} />
+                    </button>
                   </div>
-                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">{f.description}</p>
-                  <div className="mt-3 pt-3 border-t border-[#e6ebf2] dark:border-[#263241] text-xs text-[#5a6a80] dark:text-[#687585]">{f.cycle}</div>
+                  <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA]">{f.name}</h3>
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed mt-1.5">{f.description}</p>
+                  <div className="mt-3 pt-3 border-t border-[#e6ebf2] dark:border-[#263241] text-[11px] font-medium text-[#5a6a80] dark:text-[#687585]">{f.cycle}</div>
                 </div>
               ))}
             </div>
@@ -333,11 +333,11 @@ export default function AdminAcademiquePage() {
         {tab === "classes" && (
           <div className="space-y-4">
             <div className="flex justify-end">
-              <Button variant="accent" size="sm" onClick={() => setClasseModal(true)} leftIcon={<Plus className="w-4 h-4" />}>
+              <Button variant="accent" size="md" onClick={() => setClasseModal(true)} leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />} className="w-full sm:w-auto min-h-[46px]">
                 Ajouter une classe
               </Button>
             </div>
-            <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] overflow-hidden">
+            <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-[#151D27] border-b border-slate-200 dark:border-[#263241]">

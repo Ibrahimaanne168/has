@@ -16,6 +16,7 @@ import {
   GraduationCap,
   FileText,
   Eye,
+  Star,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/Button";
@@ -143,8 +144,8 @@ export default function ProfesseurCoursPage() {
       (targetClasses.some((tc) => tc.toUpperCase().includes("NB"))
         ? "NB"
         : matiere?.code?.includes("2")
-        ? "L2"
-        : "L1");
+          ? "L2"
+          : "L1");
     const completeMatiere = matiere ? { ...matiere, niveau: matiereLevel, classes: targetClasses } : undefined;
 
     const defaultSupportUrl =
@@ -220,7 +221,7 @@ export default function ProfesseurCoursPage() {
     const profMatriculeMatch = Boolean(
       prof.matricule &&
       (c.professeur?.matricule?.toLowerCase() === prof.matricule.toLowerCase() ||
-       c.professeur_id?.toLowerCase() === prof.matricule.toLowerCase())
+        c.professeur_id?.toLowerCase() === prof.matricule.toLowerCase())
     );
     const profEmailMatch = Boolean(
       prof.email &&
@@ -284,39 +285,26 @@ export default function ProfesseurCoursPage() {
       userName={prof.full_name}
       userEmail={prof.email}
       matriculeOrTitle={prof.matricule || "PROF001"}
+      pageTitle="Cours et chapitres"
+      pageSubtitle="Consultez le catalogue officiel et gérez vos propres supports pédagogiques."
     >
-      <div className="space-y-6">
-        {/* En-tête avec bascule de vue Tous / Mes cours */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c] mb-1">
-              Espace Pédagogique Enseignant
-            </p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              Catalogue &amp; Gestion des Cours
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] mt-1">
-              Consultez l&apos;ensemble des supports officiels et gérez vos propres cours (mis en valeur distincte).
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <Button
-              variant="accent"
-              size="md"
-              onClick={openCreateModal}
-              className="rounded-lg text-xs sm:text-sm font-semibold shrink-0"
-              leftIcon={<PlusCircle className="w-4 h-4" />}
-            >
-              Publier un nouveau cours
-            </Button>
-          </div>
+      <div className="space-y-4">
+        <div className="flex justify-end">
+          <Button
+            variant="accent"
+            size="md"
+            onClick={openCreateModal}
+            className="w-full sm:w-auto min-h-[46px]"
+            leftIcon={<PlusCircle className="w-4 h-4" strokeWidth={1.8} />}
+          >
+            Publier un nouveau cours
+          </Button>
         </div>
 
         {/* Message de succès */}
         {successMsg && (
-          <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/90 dark:border-emerald-800/40 flex items-center gap-3 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)]">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="p-4 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/90 dark:border-emerald-800/40 flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
             <p className="text-xs sm:text-sm font-medium text-emerald-800 dark:text-emerald-300">{successMsg}</p>
           </div>
         )}
@@ -324,49 +312,46 @@ export default function ProfesseurCoursPage() {
         {/* Espace Dépôt des Enregistrements Vidéo des cours en direct (Google Drive L1 & L2) */}
         <DriveRecordingsBanner role="professeur" variant="card" />
 
-        {/* Barre de filtres : Vue Tous vs Mes cours, Recherche et Matières */}
-        <div className="bg-white dark:bg-[#111821] p-4 rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] flex flex-col md:flex-row gap-3 items-center justify-between">
-          {/* Onglets sélecteurs */}
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#151D27] rounded-xl border border-slate-200/80 dark:border-[#263241] w-full md:w-auto shrink-0">
+        {/* Barre de filtres — Page 27 */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
             <button
+              type="button"
               onClick={() => setFilterMode("all")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 flex-1 md:flex-initial justify-center ${
-                filterMode === "all"
-                  ? "bg-[#0f2744] dark:bg-[#1a385c] text-white shadow-xs"
-                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
-              }`}
+              className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${filterMode === "all"
+                ? "bg-[#0e2643] dark:bg-[#1a385c] text-white"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Tous les cours ({courses.length})</span>
+              <BookOpen className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>Tous les cours · {courses.length}</span>
             </button>
             <button
+              type="button"
               onClick={() => setFilterMode("mine")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 flex-1 md:flex-initial justify-center ${
-                filterMode === "mine"
-                  ? "bg-[#e0521c] text-white shadow-xs"
-                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-[#e0521c]"
-              }`}
+              className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${filterMode === "mine"
+                ? "bg-[#e0511b] text-white"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                }`}
             >
-              <span>★ Mes cours ({myCourses.length})</span>
+              <Star className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>Mes cours · {myCourses.length}</span>
             </button>
           </div>
 
-          {/* Recherche & Filtre matière */}
-          <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full md:w-auto">
-            <div className="relative w-full sm:w-64">
-              <input
-                type="text"
-                placeholder="Rechercher par titre, matière..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
-              />
-            </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <input
+              type="text"
+              placeholder="Rechercher par titre, matière..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="flex-1 min-h-[46px] px-4 py-2 text-sm border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+            />
 
             <select
               value={selectedMatiereFilter}
               onChange={(e) => setSelectedMatiereFilter(e.target.value)}
-              className="text-xs border border-slate-200/90 dark:border-[#263241] rounded-lg px-3 py-2 bg-white dark:bg-[#151D27] text-slate-700 dark:text-[#F5F7FA] focus:outline-none focus:ring-1 focus:ring-[#0f2744] w-full sm:w-auto"
+              className="min-h-[46px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full sm:w-auto"
             >
               <option value="all">Toutes les matières</option>
               {matieres.map((m) => (
@@ -399,21 +384,19 @@ export default function ProfesseurCoursPage() {
                 c.classes && c.classes.length > 0
                   ? c.classes
                   : c.matiere?.classes && c.matiere.classes.length > 0
-                  ? c.matiere.classes
-                  : [c.classe?.code || "Toutes promotions"];
+                    ? c.matiere.classes
+                    : [c.classe?.code || "Toutes promotions"];
 
               return (
                 <Card
                   key={c.id}
-                  hoverEffect
-                  className={`flex flex-col overflow-hidden transition-all duration-200 ${
-                    isMine
-                      ? "border-2 border-[#e0521c] dark:border-[#e0521c] bg-gradient-to-b from-[#e0521c]/[0.04] via-white to-amber-500/[0.03] dark:from-[#24130d] dark:via-[#111821] dark:to-[#18120b] shadow-[0_4px_20px_-4px_rgba(224,82,28,0.22)] ring-1 ring-[#e0521c]/25"
-                      : "border border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#111821] opacity-95"
-                  }`}
+                  className={`flex flex-col overflow-hidden rounded-[18px] transition-colors bg-white dark:bg-[#111821] ${isMine
+                    ? "border-[1.5px] border-[#e0511b] dark:border-[#e0511b]"
+                    : "border border-[#e6ebf2] dark:border-[#263241]"
+                    }`}
                 >
                   <div className="p-5 flex-1 flex flex-col">
-                    {/* 1. En-tête badges avec mise en valeur distincte pour VOS cours */}
+                    {/* 1. En-tête badges */}
                     <div className="flex items-center justify-between gap-1.5 flex-wrap mb-2.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <Badge variant="primary" size="sm" uppercase>{c.matiere?.code || "MATIÈRE"}</Badge>
@@ -422,112 +405,88 @@ export default function ProfesseurCoursPage() {
                         ))}
                       </div>
 
-                      {/* Badge distinctif majeur */}
                       {isMine ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#e0521c] text-white shadow-xs">
-                          ★ Votre cours
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#e0511b] text-white">
+                          <Star className="w-2.5 h-2.5 fill-current" />
+                          Votre cours
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-[#1E293B] text-slate-600 dark:text-[#AAB4C0] border border-slate-200/60 dark:border-[#263241]">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#eef2f7] dark:bg-[#1E293B] text-[#42526a] dark:text-[#AAB4C0]">
                           {c.professeur?.full_name || "Administration"}
                         </span>
                       )}
                     </div>
 
                     {/* 2. Catégorie matière */}
-                    <p className={`text-[10px] font-bold uppercase tracking-wider mb-1 ${isMine ? "text-[#e0521c]" : "text-slate-500 dark:text-[#AAB4C0]"}`}>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#e0511b] dark:text-[#f69562] mb-1">
                       {c.matiere?.name}
                     </p>
 
                     {/* 3. Titre principal */}
-                    <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA] line-clamp-2 leading-snug mb-1.5">
+                    <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] line-clamp-2 leading-snug mb-1.5">
                       {c.title}
                     </h3>
 
                     {c.description && (
-                      <p className="text-xs text-slate-500 dark:text-[#AAB4C0] line-clamp-2 leading-relaxed flex-1 mb-3">
+                      <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] line-clamp-2 leading-relaxed flex-1 mb-3">
                         {c.description}
                       </p>
                     )}
 
-                    {/* 4. Métadonnées filaires */}
-                    <div className="pt-3 border-t border-slate-100/90 dark:border-[#263241] space-y-1.5 text-xs text-slate-400 dark:text-[#687585]">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5 truncate">
-                          <GraduationCap className={`w-3.5 h-3.5 shrink-0 ${isMine ? "text-[#e0521c]" : "text-[#0f2744] dark:text-[#687585]"}`} />
-                          <span className={`font-medium truncate ${isMine ? "text-[#e0521c] font-bold" : "text-slate-600 dark:text-[#AAB4C0]"}`}>
-                            {isMine ? "Publié par vous" : (c.professeur?.full_name || "Direction HAS")}
-                          </span>
-                        </span>
+                    {/* 4. Pied de carte intégré */}
+                    <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-2 mt-auto">
+                      <span className={`text-xs truncate ${isMine ? "text-[#e0511b] font-semibold" : "text-[#5a6a80] dark:text-[#AAB4C0] font-medium"}`}>
+                        {isMine ? "Publié par vous" : (c.professeur?.full_name || "Direction HAS")}
+                      </span>
 
-                        <span className="flex items-center gap-1 text-[11px] shrink-0">
-                          <Calendar className="w-3 h-3 shrink-0" />
-                          {new Date(c.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
-                        </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {c.file_url && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setViewingCourse(c)}
+                              className={`min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-[10px] cursor-pointer transition-colors ${isMine
+                                ? "bg-[#e0511b] hover:bg-[#c84418] text-white"
+                                : "bg-[#0e2643] hover:bg-[#16355c] text-white"
+                                }`}
+                            >
+                              <Eye className="w-3.5 h-3.5" strokeWidth={1.8} />
+                              Consulter
+                            </button>
+                            <a
+                              href={c.file_url}
+                              download={c.file_name || `${c.title}.pdf`}
+                              title="Télécharger le support PDF"
+                              className="w-9 h-9 inline-flex items-center justify-center rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643]"
+                            >
+                              <Download className="w-4 h-4" strokeWidth={1.8} />
+                            </a>
+                          </>
+                        )}
+
+                        {isMine && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(c)}
+                              className="w-9 h-9 flex items-center justify-center text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] bg-[#f5f7fa] dark:bg-[#151D27] rounded-[10px] transition-colors border border-[#e6ebf2] dark:border-[#263241] cursor-pointer"
+                              title="Modifier ce cours"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteConfirm(c.id)}
+                              className="w-9 h-9 flex items-center justify-center text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 rounded-[10px] transition-colors cursor-pointer"
+                              title="Supprimer ce cours"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
-
-                  {/* 5. Pied de carte : actions professeur */}
-                  <CardFooter className={`flex items-center justify-between p-3 border-t ${
-                    isMine
-                      ? "bg-amber-50/50 dark:bg-[#1a1410] border-[#e0521c]/20 dark:border-[#e0521c]/30"
-                      : "bg-slate-50/70 dark:bg-[#151D27] border-slate-100/90 dark:border-[#263241]"
-                  }`}>
-                    {/* Boutons de consultation */}
-                    <div className="flex items-center gap-1.5 flex-1 mr-2">
-                      {c.file_url && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => setViewingCourse(c)}
-                            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg cursor-pointer transition-colors shadow-xs ${
-                              isMine
-                                ? "bg-[#e0521c] hover:bg-[#c84418] text-white"
-                                : "bg-[#0f2744] hover:bg-[#1a385c] text-white"
-                            }`}
-                          >
-                            <Eye className="w-3 h-3" />
-                            Consulter
-                          </button>
-                          <a
-                            href={c.file_url}
-                            download={c.file_name || `${c.title}.pdf`}
-                            title="Télécharger le support PDF"
-                            className="inline-flex items-center p-1 text-slate-500 dark:text-[#AAB4C0] hover:text-[#0f2744] dark:hover:text-[#e0521c] transition-colors"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                          </a>
-                        </>
-                      )}
-                    </div>
-
-                    {/* Actions de gestion : activées pour les cours du professeur */}
-                    <div className="flex items-center gap-1 shrink-0">
-                      {isMine ? (
-                        <>
-                          <button
-                            onClick={() => openEditModal(c)}
-                            className="p-1.5 text-slate-600 dark:text-[#AAB4C0] hover:text-[#e0521c] hover:bg-white dark:hover:bg-[#111821] rounded-lg transition-colors border border-slate-200/60 dark:border-[#263241]"
-                            title="Modifier ce cours"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => setDeleteConfirm(c.id)}
-                            className="p-1.5 text-slate-500 dark:text-[#AAB4C0] hover:text-red-600 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors border border-transparent hover:border-red-200"
-                            title="Supprimer ce cours"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </>
-                      ) : (
-                        <span className="text-[10px] text-slate-400 dark:text-[#687585] italic px-1">
-                          Lecture seule
-                        </span>
-                      )}
-                    </div>
-                  </CardFooter>
                 </Card>
               );
             })}
@@ -562,7 +521,7 @@ export default function ProfesseurCoursPage() {
                   <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0]">
                     Le document est sauvegardé sur le serveur et rendu accessible à tous vos étudiants sur n'importe quel appareil.
                   </p>
-                  
+
                   {isUploading ? (
                     <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 text-xs font-semibold text-blue-800 dark:text-blue-300 mt-1 animate-pulse">
                       <Upload className="w-4 h-4 animate-spin" />

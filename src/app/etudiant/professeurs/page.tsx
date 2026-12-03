@@ -61,8 +61,10 @@ export default function EtudiantProfesseursPage() {
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
       userNiveau={userNiveau}
+      pageTitle="Corps professoral"
+      pageSubtitle={`${displayed.length} enseignant(s) — Halil Académie Scientifique.`}
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Timer compte à rebours Nouveaux Bacheliers si concerné */}
         {userNiveau === "NB" && (
           <NouveauxBacheliersTimer />
@@ -70,95 +72,58 @@ export default function EtudiantProfesseursPage() {
 
         {/* Bannière de présentation spéciale Nouveaux Bacheliers */}
         {userNiveau === "NB" && (
-          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#0f2744] via-[#1a385c] to-[#0f2744] text-white shadow-md border border-white/10">
+          <div className="p-4 sm:p-5 rounded-[18px] bg-[#0e2643] text-white border border-white/10">
             <div className="flex items-start gap-3 sm:gap-4">
-              <div className="w-10 h-10 rounded-xl bg-[#e0521c] flex items-center justify-center shrink-0 shadow-sm">
-                <Users className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-[12px] bg-[#e0511b] flex items-center justify-center shrink-0">
+                <Users className="w-5 h-5 text-white" strokeWidth={1.8} />
               </div>
               <div>
                 <h2 className="text-base sm:text-lg font-bold font-serif">
                   Équipe Pédagogique — Nouveaux Bacheliers (Session 2026)
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed">
-                  Voici vos enseignants référents pour la session intensive préparatoire jusqu&apos;au 27 décembre : Prof <strong>Ibrahima Anne</strong> (Algorithme & Programmation), Prof <strong>Pape Ibrahima Samb</strong> (Analyse 1), Prof <strong>Ndiogou Ndiaye</strong> (Électricité), et Prof <strong>Jean Pierre Ndong</strong> (Économie MIASS).
+                <p className="text-xs sm:text-sm text-white/80 mt-1 leading-relaxed">
+                  Voici vos enseignants référents pour la session intensive préparatoire jusqu&apos;au 27 décembre : Prof <strong>Ibrahima Anne</strong> (Algorithme et Programmation), Prof <strong>Pape Ibrahima Samb</strong> (Analyse 1), Prof <strong>Ndiogou Ndiaye</strong> (Électricité), et Prof <strong>Jean Pierre Ndong</strong> (Économie MIASS).
                 </p>
               </div>
             </div>
           </div>
         )}
 
-        {/* En-tête */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              Corps Professoral
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] mt-1 flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-[#e0521c]" />
-              {displayed.length} enseignant{displayed.length !== 1 ? "s" : ""} — HAS Académie Scientifique
-            </p>
+        {/* Barre filtres + recherche */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+            {[
+              { id: "ALL" as const, label: "Tous" },
+              { id: "NB" as const, label: "Profs NB" },
+              { id: "L1" as const, label: "Licence 1" },
+              { id: "L2" as const, label: "Licence 2" },
+            ].map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setFilterPromo(p.id)}
+                className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                  filterPromo === p.id
+                    ? p.id === "NB"
+                      ? "bg-[#e0511b] text-white"
+                      : "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                    : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            {/* Onglets rapides de niveau */}
-            <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-[#151D27] p-1 border border-slate-200/80 dark:border-[#263241]">
-              <button
-                type="button"
-                onClick={() => setFilterPromo("ALL")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  filterPromo === "ALL"
-                    ? "bg-[#0f2744] text-white shadow-xs"
-                    : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
-                }`}
-              >
-                Tous
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterPromo("NB")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
-                  filterPromo === "NB"
-                    ? "bg-[#e0521c] text-white shadow-xs"
-                    : "text-slate-600 dark:text-[#AAB4C0] hover:text-[#e0521c]"
-                }`}
-              >
-                <span>Profs NB</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterPromo("L1")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  filterPromo === "L1"
-                    ? "bg-[#0f2744] text-white shadow-xs"
-                    : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
-                }`}
-              >
-                Licence 1
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterPromo("L2")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  filterPromo === "L2"
-                    ? "bg-[#0f2744] text-white shadow-xs"
-                    : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
-                }`}
-              >
-                Licence 2
-              </button>
-            </div>
-
-            {/* Barre de recherche */}
-            <div className="relative w-full sm:w-56 shrink-0">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-[#687585]" />
-              <input
-                type="text"
-                placeholder="Rechercher…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-xs sm:text-sm text-slate-800 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585] focus:outline-none focus:ring-2 focus:ring-[#0f2744]/30 dark:focus:ring-[#e0521c]/40"
-              />
-            </div>
+          <div className="relative w-full sm:w-64 shrink-0">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5a6a80] dark:text-[#687585]" strokeWidth={1.8} />
+            <input
+              type="text"
+              placeholder="Rechercher…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full min-h-[44px] pl-10 pr-3 py-1.5 rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+            />
           </div>
         </div>
 
@@ -173,7 +138,7 @@ export default function EtudiantProfesseursPage() {
             {displayed.map((prof) => (
               <div
                 key={prof.id}
-                className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:shadow-md transition-all duration-200"
+                className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 flex flex-col justify-between transition-colors hover:border-[#0e2643]/30"
               >
                 <div>
                   {/* Avatar + identité */}

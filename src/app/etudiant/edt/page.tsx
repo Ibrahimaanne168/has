@@ -230,31 +230,35 @@ export default function EtudiantEDTPage() {
       userEmail={user.email}
       matriculeOrTitle={user.matricule || "ETU001"}
       userNiveau={userNiveau}
+      pageTitle={userNiveau === "NB" ? "Planning Nouveaux Bacheliers" : "Emploi du temps"}
+      pageSubtitle={`Promotion ${promotionLabel} · Filière ${userFiliere}.`}
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Timer compte à rebours Nouveaux Bacheliers */}
         {userNiveau === "NB" && (
           <NouveauxBacheliersTimer />
         )}
 
-        {/* En-tête officiel */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Calendar className="w-4 h-4 text-[#e0521c]" />
-              <span className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c]">
-                Emploi du Temps — Promotion {promotionLabel}
-              </span>
+        {/* Barre de filtres — Pages 28 & 31 */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {(["NB", "L1", "L2"] as const).map((niv) => (
+                <button
+                  key={niv}
+                  type="button"
+                  onClick={() => setManualNiveau(niv)}
+                  className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                    selectedNiveau === niv
+                      ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                      : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                  }`}
+                >
+                  {niv === "NB" ? "Nouveaux Bacheliers" : niv === "L1" ? "Licence 1" : "Licence 2"}
+                </button>
+              ))}
             </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              {userNiveau === "NB" ? "Planning Fixe des Cours Nouveaux Bacheliers" : "Tableau des Cours Hebdomadaires"}
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-1">
-              Promotion <strong className="text-[#0f2744] dark:text-[#F5F7FA]">{promotionLabel}</strong> — Votre filière : <strong className="text-[#e0521c] font-black">{userFiliere}</strong>
-            </p>
-          </div>
 
-          <div className="flex items-center gap-2.5">
             {currentEDT && (
               <button
                 type="button"
@@ -265,82 +269,47 @@ export default function EtudiantEDTPage() {
                     e
                   )
                 }
-                className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0f2744] dark:bg-[#e0521c] hover:bg-[#183a62] dark:hover:bg-[#c84418] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors shrink-0 cursor-pointer active:scale-95"
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0e2643] dark:bg-[#e0511b] text-white text-xs font-semibold rounded-full shrink-0 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-[#e0521c] dark:text-white" />
+                <Download className="w-3.5 h-3.5" strokeWidth={1.8} />
                 EDT officiel (PDF)
               </button>
             )}
           </div>
-        </div>
 
-        {/* Barre de filtre par filière pour l'étudiant */}
-        <div className="flex items-center justify-between gap-3 p-3 bg-white dark:bg-[#111821] rounded-2xl border border-slate-200/90 dark:border-[#263241] shadow-xs flex-wrap">
-          {/* Sélecteur de promotion / niveau */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-bold text-slate-500 dark:text-[#AAB4C0]">Promotion :</span>
-            <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-[#151D27] p-1 border border-slate-200/80 dark:border-[#263241]">
-              <button
-                type="button"
-                onClick={() => setManualNiveau("NB")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${selectedNiveau === "NB"
-                  ? "bg-[#e0521c] text-white shadow-xs"
-                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-[#e0521c]"
-                  }`}
-              >
-                Nouveaux Bacheliers (NB)
-              </button>
-              <button
-                type="button"
-                onClick={() => setManualNiveau("L1")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${selectedNiveau === "L1"
-                  ? "bg-[#0f2744] text-white shadow-xs"
-                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
-                  }`}
-              >
-                Licence 1
-              </button>
-              <button
-                type="button"
-                onClick={() => setManualNiveau("L2")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${selectedNiveau === "L2"
-                  ? "bg-[#0f2744] text-white shadow-xs"
-                  : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900"
-                  }`}
-              >
-                Licence 2
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <Filter className="w-4 h-4 text-slate-400" />
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
+              type="button"
               onClick={() => setFilterMode("MINE")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${filterMode === "MINE"
-                ? "bg-[#e0521c] text-white shadow-xs"
-                : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
-                }`}
+              className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                filterMode === "MINE"
+                  ? "bg-[#e0511b] text-white"
+                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+              }`}
             >
               Mes cours ({userFiliere})
             </button>
             <button
+              type="button"
               onClick={() => setFilterMode("ALL")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${filterMode === "ALL"
-                ? "bg-[#0f2744] text-white dark:bg-slate-700 shadow-xs"
-                : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
-                }`}
+              className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                filterMode === "ALL"
+                  ? "bg-[#0e2643] text-white dark:bg-[#1a385c]"
+                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+              }`}
             >
-              Tous les cours {userNiveau === "NB" ? "NB" : `L${userNiveau === "L2" ? "2" : "1"}`} ({promoSeances.length})
+              Tous · {promoSeances.length}
             </button>
             {(["MIASS", "MPI", "SML"] as const).map((fil) => (
               <button
                 key={fil}
+                type="button"
                 onClick={() => setFilterMode(fil)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${filterMode === fil
-                  ? "bg-[#0f2744] text-white dark:bg-[#e0521c] shadow-xs"
-                  : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
-                  }`}
+                className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                  filterMode === fil
+                    ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                    : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                }`}
               >
                 {fil}
               </button>
@@ -388,36 +357,34 @@ export default function EtudiantEDTPage() {
                     return (
                       <div
                         key={`mobile-${s.id}`}
-                        className="bg-white dark:bg-[#151D27] rounded-2xl border-2 border-slate-200/90 dark:border-[#263241] p-4 shadow-sm flex flex-col justify-between transition-all"
+                        className="bg-white dark:bg-[#151D27] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex flex-col justify-between transition-colors"
                       >
-                        {/* En-tête plein : Jour & Horaires */}
-                        <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-[#263241]">
-                          <span className="px-3 py-1 rounded-xl bg-[#0f2744] text-white dark:bg-[#1e293b] font-black text-xs uppercase tracking-wider">
+                        {/* En-tête : Jour & Horaires */}
+                        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e6ebf2] dark:border-[#263241]">
+                          <span className="px-3 py-1 rounded-[8px] bg-[#0e2643] text-white dark:bg-[#1a385c] font-bold text-[11px] uppercase tracking-wider">
                             {s.jour}
                           </span>
-                          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200/60 dark:border-orange-800/40 text-[#e0521c] font-black text-xs">
-                            <Clock className="w-3 h-3 text-[#e0521c]" />
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] dark:text-orange-300 font-bold text-[11px]">
+                            <Clock className="w-3 h-3" strokeWidth={1.8} />
                             <span>{formatHeureDisplay(s.heure_debut)} – {formatHeureDisplay(s.heure_fin)}</span>
                           </div>
                         </div>
 
                         {/* Contenu principal */}
                         <div className="py-3 space-y-2">
-                          <h3 className="font-bold text-sm text-[#0f2744] dark:text-[#F5F7FA] leading-tight">
+                          <h3 className="font-serif text-[17px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
                             {s.matiere_nom}
                           </h3>
 
-                          {/* Filière badge */}
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`inline-block px-2.5 py-1 rounded-lg text-[11px] font-black border ${fBadge.color} ${isMyFiliere ? "ring-2 ring-[#e0521c]/40" : ""
-                              }`}>
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="text-[#5a6a80] dark:text-[#687585]">Filière</span>
+                            <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${fBadge.color} ${isMyFiliere ? "ring-1 ring-[#e0511b]/40" : ""}`}>
                               {fBadge.label}
                             </span>
                           </div>
 
-                          {/* Enseignant */}
-                          <div className="flex items-center gap-2 pt-1 text-xs text-slate-600 dark:text-slate-300">
-                            <div className="w-5 h-5 rounded-full bg-slate-100 dark:bg-[#111821] text-[#0f2744] dark:text-white flex items-center justify-center font-bold text-[10px] shrink-0 border border-slate-200 dark:border-slate-700">
+                          <div className="flex items-center gap-2 pt-0.5 text-xs text-[#42526a] dark:text-slate-300">
+                            <div className="w-6 h-6 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-[10px] shrink-0">
                               {(s.professeur_nom || "H")[0]}
                             </div>
                             <span className="font-semibold truncate">{s.professeur_nom || "Mister Halil"}</span>
@@ -425,35 +392,36 @@ export default function EtudiantEDTPage() {
                         </div>
 
                         {/* Bouton d'accès Google Meet */}
-                        <div className="pt-3 border-t border-slate-100 dark:border-[#263241]">
+                        <div className="pt-2.5 border-t border-[#e6ebf2] dark:border-[#263241]">
                           {s.meet_url ? (
                             <div className="flex items-center gap-2">
                               <a
                                 href={s.meet_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs shadow-xs transition-all"
+                                className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white font-bold text-xs transition-colors"
                               >
-                                <Video className="w-4 h-4" />
+                                <Video className="w-4 h-4" strokeWidth={1.8} />
                                 <span>Rejoindre Google Meet</span>
-                                <ExternalLink className="w-3 h-3 opacity-70" />
+                                <ExternalLink className="w-3 h-3 opacity-80" />
                               </a>
                               <button
                                 type="button"
                                 onClick={() => handleCopyMeet(s.meet_url!)}
                                 title="Copier le lien Meet"
-                                className="p-2 rounded-xl border border-slate-200 dark:border-[#263241] bg-slate-50 dark:bg-[#111821] hover:bg-slate-100 dark:hover:bg-[#151D27] text-slate-600 dark:text-slate-300 cursor-pointer"
+                                className="w-10 h-10 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#111821] text-[#42526a] dark:text-slate-300 flex items-center justify-center cursor-pointer"
                               >
                                 {copiedLink === s.meet_url ? (
-                                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                  <CheckCircle2 className="w-4 h-4 text-[#0d8a53]" />
                                 ) : (
                                   <Copy className="w-4 h-4" />
                                 )}
                               </button>
                             </div>
                           ) : (
-                            <div className="text-center py-2 px-3 rounded-xl bg-slate-50 dark:bg-[#111821] border border-slate-100 dark:border-[#263241]">
-                              <span className="text-xs text-slate-400 italic">🎥 Lien bientôt disponible</span>
+                            <div className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-xs text-[#5a6a80]">
+                              <Video className="w-3.5 h-3.5" strokeWidth={1.8} />
+                              <span>Lien bientôt disponible</span>
                             </div>
                           )}
                         </div>
@@ -550,7 +518,7 @@ export default function EtudiantEDTPage() {
                                   </button>
                                 </div>
                               ) : (
-                                <span className="text-[11px] text-slate-400 italic">🎥 Bientôt disponible</span>
+                                <span className="text-[11px] text-[#5a6a80]">Bientôt disponible</span>
                               )}
                             </td>
                           </tr>
