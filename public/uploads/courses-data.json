@@ -6762,10 +6762,7 @@
     "classes": [
       "L1-MPI",
       "L1-SML",
-      "L1-MIASS",
-      "NB-MPI",
-      "NB-SML",
-      "NB-MIASS"
+      "L1-MIASS"
     ],
     "professeur_id": "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
     "file_url": "https://dcjfjhwdfnyiwfagfcwx.supabase.co/storage/v1/object/public/cours-supports/default-cours.pdf",
@@ -6788,10 +6785,7 @@
       "classes": [
         "L1-MPI",
         "L1-SML",
-        "L1-MIASS",
-        "NB-MPI",
-        "NB-SML",
-        "NB-MIASS"
+        "L1-MIASS"
       ],
       "professeur_id": "4ca84133-856c-4e87-8ca5-31eabe0fcc23",
       "professeur": {

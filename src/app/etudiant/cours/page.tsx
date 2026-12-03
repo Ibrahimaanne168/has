@@ -21,7 +21,6 @@ import { getStoredCourses, syncCoursesWithServer, getStoredMatieres, isCourseCon
 import { Cours, Matiere } from "@/lib/types";
 import { downloadOrOpenDocument } from "@/lib/fileDownload";
 import { PdfViewerModal } from "@/components/ui/PdfViewerModal";
-import { DriveRecordingsBanner } from "@/components/cours/DriveRecordingsBanner";
 import { getStoredMarketplaceOrders } from "@/lib/marketplaceStorage";
 import { MarketplaceOrder } from "@/lib/types";
 import { ShoppingBag, CheckCircle2, Clock, ShieldCheck } from "lucide-react";
@@ -112,18 +111,22 @@ export default function EtudiantCoursPage() {
   const allMatieresList = matieres.length > 0 ? matieres : MOCK_MATIERES;
   const targetCodeNorm = normalizeClasseCode(userClasseCode);
   const availableMatieres = allMatieresList.filter((m) => {
+    const mNiv = (m.niveau || "").toUpperCase();
+    const targetNiv = userNiveau.toUpperCase();
+    if (mNiv && mNiv !== targetNiv) return false;
+
     const classes = (m.classes || []).map(normalizeClasseCode);
     if (classes.length > 0) {
-      const levelClasses = classes.filter((c) => c.startsWith(userNiveau.toUpperCase()));
+      const levelClasses = classes.filter((c) => c.startsWith(targetNiv));
       if (levelClasses.length === 0) return false;
       const hasFil = ["MPI", "SML", "MIASS"].some((f) => targetCodeNorm.includes(f));
       const hasCourseFil = levelClasses.some((c) => ["MPI", "SML", "MIASS"].some((f) => c.includes(f)));
       if (hasFil && hasCourseFil) {
-        return levelClasses.some((c) => c === targetCodeNorm || c === userNiveau.toUpperCase());
+        return levelClasses.some((c) => c === targetCodeNorm || c === targetNiv);
       }
       return true;
     }
-    return m.niveau?.toUpperCase() === userNiveau.toUpperCase();
+    return mNiv === targetNiv;
   });
 
   return (
@@ -149,15 +152,6 @@ export default function EtudiantCoursPage() {
             </span>
           </span>
         </div>
-
-        {/* Vidéothèque & Enregistrements des cours en ligne sur Google Drive (cloisonné à la promotion de l'étudiant, masqué pour NB) */}
-        {userNiveau !== "NB" && (
-          <DriveRecordingsBanner
-            role="etudiant"
-            userNiveau={userNiveau}
-            variant="card"
-          />
-        )}
 
         {/* Section Fascicules & Documents commandés sur le Marketplace */}
         {myOrders.length > 0 && (

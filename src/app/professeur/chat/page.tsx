@@ -78,7 +78,7 @@ export default function ProfesseurChatPage() {
               <div
                 key={salon.id}
                 onClick={() => handleOpenRoom(salon.id)}
-                className={`group cursor-pointer rounded-[18px] p-5 transition-colors border bg-white dark:bg-[#111821] flex flex-col justify-between ${
+                className={`group cursor-pointer rounded-[18px] p-5 transition-all duration-200 hover:-translate-y-0.5 border bg-white dark:bg-[#111821] flex flex-col justify-between ${
                   isSelected
                     ? "border-[#0e2643] dark:border-[#e0511b] ring-2 ring-[#0e2643]/15 dark:ring-[#e0511b]/20"
                     : "border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/40 dark:hover:border-[#e0511b]/50"

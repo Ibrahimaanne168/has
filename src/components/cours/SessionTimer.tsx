@@ -200,8 +200,8 @@ export function SessionTimer({
       <aside
         aria-label={`Alerte session ${niveau}`}
         className={`w-full py-2 px-3 sm:px-4 text-xs font-semibold flex items-center justify-between gap-3 transition-colors ${isAlertRed
-            ? "bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white shadow-md animate-pulse"
-            : `bg-gradient-to-r ${bgGradient} text-white border-b border-orange-500/30`
+          ? "bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white shadow-md animate-pulse"
+          : `bg-gradient-to-r ${bgGradient} text-white border-b border-orange-500/30`
           } ${className}`}
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -245,20 +245,18 @@ export function SessionTimer({
   if (variant === "compact") {
     return (
       <div
-        className={`px-3.5 py-2.5 rounded-[12px] border flex items-center justify-between gap-2.5 transition-all ${
-          isAlertRed
-            ? "bg-red-500/10 border-red-500/50 text-red-900 dark:text-red-200"
-            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA]"
-        } ${className}`}
+        className={`px-3.5 py-2.5 rounded-[12px] border flex items-center justify-between gap-2.5 transition-all ${isAlertRed
+          ? "bg-red-500/10 border-red-500/50 text-red-900 dark:text-red-200"
+          : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA]"
+          } ${className}`}
         title={config.shortLabel}
       >
         <span className="text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0] truncate">
           {isAlertRed ? "Fin imminente" : "Session académique"}
         </span>
         <span
-          className={`shrink-0 font-bold text-xs tabular-nums ${
-            isAlertRed ? "text-red-600 dark:text-red-400" : "text-[#0e2643] dark:text-[#F5F7FA]"
-          }`}
+          className={`shrink-0 font-bold text-xs tabular-nums ${isAlertRed ? "text-red-600 dark:text-red-400" : "text-[#0e2643] dark:text-[#F5F7FA]"
+            }`}
         >
           {String(timeLeft.days).padStart(2, "0")}j{" "}
           {String(timeLeft.hours).padStart(2, "0")}h{" "}
@@ -272,8 +270,8 @@ export function SessionTimer({
   return (
     <div
       className={`relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white border transition-all duration-300 shadow-md ${isAlertRed
-          ? "bg-gradient-to-br from-red-900 via-rose-900 to-red-950 border-red-500/80 shadow-red-900/30"
-          : `bg-gradient-to-br ${bgGradient} ${accentBorderClass} shadow-slate-900/10`
+        ? "bg-gradient-to-br from-red-900 via-rose-900 to-red-950 border-red-500/80 shadow-red-900/30"
+        : `bg-gradient-to-br ${bgGradient} ${accentBorderClass} shadow-slate-900/10`
         } ${className}`}
     >
       {/* Halos décoratifs */}

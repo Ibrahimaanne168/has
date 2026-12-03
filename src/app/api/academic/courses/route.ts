@@ -84,6 +84,14 @@ async function readCoursesFromSupabaseTable(): Promise<Cours[]> {
     if (error || !dbRows || !Array.isArray(dbRows)) return [];
 
     return dbRows.map((row) => {
+      const rowNivUpper = (row.niveau || "").toUpperCase();
+      const fallbackNiv = rowNivUpper.includes("NB") ? "NB" : rowNivUpper.includes("2") ? "L2" : "L1";
+      const fallbackClasses =
+        fallbackNiv === "NB"
+          ? ["NB-MPI", "NB-SML", "NB-MIASS"]
+          : fallbackNiv === "L2"
+            ? ["L2-MPI", "L2-SML", "L2-MIASS"]
+            : ["L1-MPI", "L1-SML", "L1-MIASS"];
       const mat = MOCK_MATIERES.find((m) => String(m.id) === String(row.matiere_id)) || {
         id: String(row.matiere_id || "1"),
         filiere_id: "11111111-1111-1111-1111-111111111111",
@@ -92,13 +100,18 @@ async function readCoursesFromSupabaseTable(): Promise<Cours[]> {
         coefficient: 3,
         credits_ects: 5,
         description: row.description || "",
-        niveau: row.niveau?.includes("2") ? "L2" : "L1",
+        niveau: fallbackNiv,
         semestre: "S1",
-        classes: row.niveau?.includes("2") ? ["L2-MPI", "L2-SML", "L2-MIASS"] : ["L1-MPI", "L1-SML", "L1-MIASS"],
+        classes: fallbackClasses,
       };
 
-      const niveauCode = mat.niveau || (row.niveau?.includes("2") ? "L2" : "L1");
-      const defaultClasses = niveauCode === "L2" ? ["L2-MPI", "L2-SML", "L2-MIASS"] : ["L1-MPI", "L1-SML", "L1-MIASS"];
+      const niveauCode = mat.niveau || fallbackNiv;
+      const defaultClasses =
+        niveauCode === "NB"
+          ? ["NB-MPI", "NB-SML", "NB-MIASS"]
+          : niveauCode === "L2"
+            ? ["L2-MPI", "L2-SML", "L2-MIASS"]
+            : ["L1-MPI", "L1-SML", "L1-MIASS"];
       const targetClasses = mat.classes && mat.classes.length > 0 ? mat.classes : defaultClasses;
       const primaryClasse = MOCK_CLASSES.find((c) => targetClasses.includes(c.code)) || MOCK_CLASSES[0];
       const prof = MOCK_PROFESSEURS.find((p) => p.user_id === row.enseignant_id) || MOCK_PROFESSEURS[0];

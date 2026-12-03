@@ -478,14 +478,13 @@ export default function AdminMarketplacePage() {
                       key={item.id}
                       className="bg-white dark:bg-[#111821] rounded-[16px] sm:rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden flex flex-col justify-between transition-colors hover:border-[#0e2643]/30"
                     >
-                      {/* Vignette carrée 1:1 — grille 2x2 mobile */}
-                      <div className="relative aspect-square bg-[#0e2643] overflow-hidden">
+                      {/* Vignette 1:1 non coupée — grille 2x2 mobile */}
+                      <div className="relative aspect-square bg-[#eef2f7] dark:bg-[#151D27] p-2.5 sm:p-3 flex items-center justify-center overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={item.cover_image_url} alt={item.title} className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#081729]/90 via-[#0e2643]/25 to-[#081729]/20" />
+                        <img src={item.cover_image_url} alt={item.title} className="w-full h-full object-contain" />
 
                         {discountPercent && (
-                          <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5">
+                          <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10">
                             <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#e0511b] text-white text-[9px] sm:text-[10px] font-bold">
                               -{discountPercent}%
                             </span>
@@ -493,7 +492,7 @@ export default function AdminMarketplacePage() {
                         )}
 
                         {/* Statut actif / inactif */}
-                        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5">
+                        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10">
                           <button
                             type="button"
                             onClick={() => handleToggleActive(item)}
@@ -503,13 +502,6 @@ export default function AdminMarketplacePage() {
                           >
                             {item.is_active !== false ? "En vente" : "Désactivé"}
                           </button>
-                        </div>
-
-                        {/* Titre sur vignette */}
-                        <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3.5 sm:right-3.5 text-white">
-                          <p className="font-serif font-bold text-[13px] sm:text-[15px] leading-snug line-clamp-2">
-                            {item.title}
-                          </p>
                         </div>
                       </div>
 
@@ -819,9 +811,9 @@ export default function AdminMarketplacePage() {
 
                   {formCoverUrl ? (
                     <div className="flex items-center gap-3">
-                      <div className="w-16 h-16 rounded-[10px] overflow-hidden border border-[#e6ebf2] dark:border-slate-700 shrink-0 bg-[#f5f7fa]">
+                      <div className="w-16 h-16 rounded-[10px] overflow-hidden border border-[#e6ebf2] dark:border-slate-700 shrink-0 bg-[#eef2f7] dark:bg-[#151D27] p-1 flex items-center justify-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={formCoverUrl} alt="Aperçu" className="w-full h-full object-cover" />
+                        <img src={formCoverUrl} alt="Aperçu" className="w-full h-full object-contain" />
                       </div>
                       <div className="flex-1 space-y-1.5">
                         <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">

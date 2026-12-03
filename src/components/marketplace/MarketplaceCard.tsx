@@ -33,7 +33,7 @@ export function MarketplaceCard({ item }: MarketplaceCardProps) {
       : null;
 
   return (
-    <div className="group bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_1px_2px_rgba(13,27,47,0.04)] transition-all duration-200 flex flex-col overflow-hidden hover:border-[#cdd7e5] dark:hover:border-[#354559]">
+    <div className="animate-fade-up group bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_1px_2px_rgba(13,27,47,0.04)] transition-all duration-200 hover:-translate-y-0.5 flex flex-col overflow-hidden hover:border-[#cdd7e5] dark:hover:border-[#354559]">
       {/* Vignette 1:1 sur fond gris-bleu doux fidèle à la maquette */}
       <Link
         href={`/marketplace/${item.id}`}

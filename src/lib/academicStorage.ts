@@ -962,6 +962,15 @@ export function getAccessibleSalons(
       (targetCodeNorm.startsWith("NB") ? "NB" : targetCodeNorm.startsWith("L2") ? "L2" : "L1")
     ).toUpperCase();
 
+    const matNiveau = (course.matiere?.niveau || "").toUpperCase();
+    const clsNiveau = (course.classe?.niveau || "").toUpperCase();
+    const explicitNiveau = matNiveau || clsNiveau;
+
+    // 0. Cloisonnement strict du niveau explicite (un cours L1/L2 ne doit jamais fuiter dans NB et inversement)
+    if (explicitNiveau && explicitNiveau !== targetNiveau) {
+      return false;
+    }
+
     // 1. Classes spécifiées sur le cours ou sur sa matière
     const rawClasses = [
       ...(course.classes || []),
@@ -972,6 +981,14 @@ export function getAccessibleSalons(
 
     // 2. Si des classes cibles existent, cloisonnement strict par niveau (NB / L1 / L2) puis par filière
     if (normalizedClasses.length > 0) {
+      if (
+        targetNiveau === "NB" &&
+        matNiveau !== "NB" &&
+        normalizedClasses.some((c) => c.startsWith("L1") || c.startsWith("L2"))
+      ) {
+        return false;
+      }
+
       const levelClasses = normalizedClasses.filter((c) => c.startsWith(targetNiveau));
       if (levelClasses.length === 0) return false;
 
@@ -984,12 +1001,6 @@ export function getAccessibleSalons(
         return levelClasses.some((c) => c === targetCodeNorm || c === targetNiveau);
       }
       return true;
-    }
-
-    // 3. Sans classes explicites : vérification stricte du niveau de la matière / classe
-    const matNiveau = (course.matiere?.niveau || course.classe?.niveau || "").toUpperCase();
-    if (matNiveau) {
-      return matNiveau === targetNiveau;
     }
 
     return true;

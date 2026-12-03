@@ -35,7 +35,6 @@ import {
   fileToDataUrl,
 } from "@/lib/academicStorage";
 import { PdfViewerModal } from "@/components/ui/PdfViewerModal";
-import { DriveRecordingsBanner } from "@/components/cours/DriveRecordingsBanner";
 import { downloadOrOpenDocument } from "@/lib/fileDownload";
 
 export default function ProfesseurCoursPage() {
@@ -323,9 +322,6 @@ export default function ProfesseurCoursPage() {
             <p className="text-xs sm:text-sm font-medium text-emerald-800 dark:text-emerald-300">{successMsg}</p>
           </div>
         )}
-
-        {/* Espace Dépôt des Enregistrements Vidéo des cours en direct (Google Drive L1 & L2) */}
-        <DriveRecordingsBanner role="professeur" variant="card" />
 
         {/* Barre de filtres — Page 27 */}
         <div className="space-y-3">

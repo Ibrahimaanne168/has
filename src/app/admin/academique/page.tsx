@@ -31,7 +31,8 @@ const FILIERE_ICONS: Record<string, React.ReactNode> = {
 };
 
 export default function AdminAcademiquePage() {
-  const [tab, setTab] = useState<"filieres" | "classes" | "matieres_nb" | "matieres_l1" | "matieres_l2">("filieres");
+  const [tab, setTab] = useState<"filieres" | "classes" | "matieres">("filieres");
+  const [matiereLevelFilter, setMatiereLevelFilter] = useState<"ALL" | "NB" | "L1" | "L2">("ALL");
   const [filieres, setFilieres] = useState<Filiere[]>([]);
   const [classes, setClasses] = useState<Classe[]>([]);
   const [matieres, setMatieres] = useState<Matiere[]>([]);
@@ -279,15 +280,13 @@ export default function AdminAcademiquePage() {
         )}
 
         {/* Onglets pilules */}
-        <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex flex-wrap gap-2">
           {([
             ["filieres", `Filières · ${filieres.length}`],
             ["classes", `Classes · ${classes.length}`],
-            ["matieres_nb", `Matières NB · ${matieres.filter((m) => m.niveau === "NB" || (m.classes || []).some((c) => c.startsWith("NB"))).length}`],
-            ["matieres_l1", `Matières L1 · ${matieres.filter((m) => !(m.niveau === "NB" || (m.classes || []).some((c) => c.startsWith("NB"))) && !(m.niveau === "L2" || (m.classes || []).some((c) => c.startsWith("L2")))).length}`],
-            ["matieres_l2", `Matières L2 · ${matieres.filter((m) => m.niveau === "L2" || (m.classes || []).some((c) => c.startsWith("L2"))).length}`],
+            ["matieres", `Matières · ${matieres.length}`],
           ] as const).map(([key, label]) => (
-            <button key={key} onClick={() => setTab(key as any)}
+            <button key={key} onClick={() => setTab(key)}
               className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 tab === key
                   ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
@@ -377,45 +376,64 @@ export default function AdminAcademiquePage() {
         )}
 
         {/* === MATIÈRES NB / L1 / L2 === */}
-        {(tab === "matieres_nb" || tab === "matieres_l1" || tab === "matieres_l2") && (() => {
-          const tabLevel: "NB" | "L1" | "L2" =
-            tab === "matieres_nb" ? "NB" : tab === "matieres_l2" ? "L2" : "L1";
-          const tabTitle =
-            tabLevel === "NB" ? "Nouveaux Bacheliers (NB)" : tabLevel === "L2" ? "Licence 2" : "Licence 1";
-          const tabDesc =
-            tabLevel === "NB"
-              ? "Matières et enseignants officiels de l'emploi du temps Nouveaux Bacheliers."
-              : `Matières associées aux classes de niveau ${tabTitle}.`;
+        {tab === "matieres" && (() => {
+          const getMatiereLevel = (m: Matiere): "NB" | "L1" | "L2" => {
+            if (m.niveau === "NB" || (m.classes || []).some((c) => c.startsWith("NB"))) return "NB";
+            if (m.niveau === "L2" || (m.classes || []).some((c) => c.startsWith("L2"))) return "L2";
+            return "L1";
+          };
+          const countNB = matieres.filter((m) => getMatiereLevel(m) === "NB").length;
+          const countL1 = matieres.filter((m) => getMatiereLevel(m) === "L1").length;
+          const countL2 = matieres.filter((m) => getMatiereLevel(m) === "L2").length;
+
           const filteredMatieres = matieres.filter((m) => {
-            const isNB = m.niveau === "NB" || (m.classes || []).some((c) => c.startsWith("NB"));
-            const isL2 = m.niveau === "L2" || (m.classes || []).some((c) => c.startsWith("L2"));
-            if (tabLevel === "NB") return isNB;
-            if (tabLevel === "L2") return isL2;
-            return !isNB && !isL2;
+            if (matiereLevelFilter === "ALL") return true;
+            return getMatiereLevel(m) === matiereLevelFilter;
           });
+
+          const addTargetLevel: "NB" | "L1" | "L2" =
+            matiereLevelFilter === "ALL" ? "NB" : matiereLevelFilter;
 
           return (
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div>
-                  <p className="text-xs font-bold text-[#e0521c] uppercase tracking-wider mb-0.5">{tabTitle}</p>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0]">{tabDesc}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {([
+                    { id: "ALL" as const, label: `Tous (${matieres.length})` },
+                    { id: "NB" as const, label: `NB (${countNB})` },
+                    { id: "L1" as const, label: `L1 (${countL1})` },
+                    { id: "L2" as const, label: `L2 (${countL2})` },
+                  ]).map((lv) => (
+                    <button
+                      key={lv.id}
+                      type="button"
+                      onClick={() => setMatiereLevelFilter(lv.id)}
+                      className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                        matiereLevelFilter === lv.id
+                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                          : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                      }`}
+                    >
+                      {lv.label}
+                    </button>
+                  ))}
                 </div>
                 <Button
                   variant="accent"
                   size="sm"
-                  onClick={() => openAddMatiereModal(tabLevel)}
+                  onClick={() => openAddMatiereModal(addTargetLevel)}
                   leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
                   className="w-full sm:w-auto min-h-[42px]"
                 >
-                  Ajouter une matière {tabLevel}
+                  Ajouter une matière
                 </Button>
               </div>
 
               {/* Cartes Mobile */}
               <div className="md:hidden space-y-2.5">
                 {filteredMatieres.map((m) => {
-                  const displayClasses = m.classes && m.classes.length > 0 ? m.classes : [`${tabLevel}-MPI`];
+                  const mLevel = getMatiereLevel(m);
+                  const displayClasses = m.classes && m.classes.length > 0 ? m.classes : [`${mLevel}-MPI`];
                   const profItem = m.professeur || profs.find((p) => p.id === m.professeur_id);
                   return (
                     <div
@@ -424,8 +442,13 @@ export default function AdminAcademiquePage() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <span className="font-mono text-[11px] font-bold text-[#e0521c]">{m.code}</span>
-                          <h3 className="font-serif text-[16px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[11px] font-bold text-[#e0521c]">{m.code}</span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] text-[10px] font-semibold">
+                              {mLevel}
+                            </span>
+                          </div>
+                          <h3 className="font-serif text-[16px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug mt-0.5">
                             {m.name}
                           </h3>
                         </div>
@@ -489,11 +512,17 @@ export default function AdminAcademiquePage() {
                   </thead>
                   <tbody className="divide-y divide-[#e6ebf2] dark:divide-[#263241]">
                     {filteredMatieres.map((m) => {
-                      const displayClasses = m.classes && m.classes.length > 0 ? m.classes : [`${tabLevel}-MPI`];
+                      const mLevel = getMatiereLevel(m);
+                      const displayClasses = m.classes && m.classes.length > 0 ? m.classes : [`${mLevel}-MPI`];
                       const profItem = m.professeur || profs.find((p) => p.id === m.professeur_id);
                       return (
                         <tr key={m.id} className="hover:bg-slate-50/50 dark:hover:bg-[#151D27]/50">
-                          <td className="px-4 py-3 font-mono text-xs font-bold text-[#e0521c]">{m.code}</td>
+                          <td className="px-4 py-3 font-mono text-xs font-bold text-[#e0521c]">
+                            <span>{m.code}</span>
+                            <span className="ml-2 px-1.5 py-0.5 rounded bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] font-sans text-[10px] font-semibold">
+                              {mLevel}
+                            </span>
+                          </td>
                           <td className="px-4 py-3 text-sm font-medium text-slate-900 dark:text-[#F5F7FA] max-w-xs">{m.name}</td>
                           <td className="px-4 py-3">
                             {profItem ? (
@@ -513,7 +542,7 @@ export default function AdminAcademiquePage() {
                                   className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold text-white ${
                                     cCode.startsWith("NB")
                                       ? "bg-emerald-600 dark:bg-emerald-700"
-                                      : tabLevel === "L2"
+                                      : mLevel === "L2"
                                       ? "bg-[#e0521c]"
                                       : "bg-[#0f2744] dark:bg-[#1E4976]"
                                   }`}

@@ -74,7 +74,7 @@ export function NouveauxBacheliersTimer({
 
     return (
       <aside
-        aria-label="Alerte session Nouveaux Bacheliers"
+        aria-label="Date d'arrêt des cours"
         className={`w-full py-2 px-3 sm:px-4 text-xs font-semibold flex items-center justify-between gap-3 transition-colors ${isAlertRed
             ? "bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white shadow-md animate-pulse"
             : "bg-gradient-to-r from-[#0f2744] via-[#16365c] to-[#0f2744] text-white border-b border-orange-500/30"
@@ -92,7 +92,7 @@ export function NouveauxBacheliersTimer({
                 Dernière ligne droite ! Moins de 5 jours restants
               </strong>
             ) : (
-              <span>Session Nouveaux Bacheliers — Date d&apos;arrêt</span>
+              <span>Date d&apos;arrêt des cours</span>
             )}
             {" : "}
             Dimanche 27 Décembre 2026
@@ -139,7 +139,7 @@ export function NouveauxBacheliersTimer({
           )}
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider">
-              {isAlertRed ? "Fin imminente (≤ 5 jours)" : "Session Nouveaux Bacheliers"}
+              {isAlertRed ? "Fin imminente (≤ 5 jours)" : "Calendrier académique"}
             </div>
             <div className="text-[10px] text-slate-500 dark:text-[#AAB4C0]">
               Jusqu&apos;au 27 Décembre 2026
@@ -169,13 +169,13 @@ export function NouveauxBacheliersTimer({
   }
 
   // -------------------------------------------------------------
-  // VARIANT FULL (CARTE SOBRE & ÉPURÉE POUR LES PREMIÈRES PAGES)
+  // VARIANT FULL (CARTE BLEU MARINE & ORANGE POUR LES PREMIÈRES PAGES)
   // -------------------------------------------------------------
   return (
     <div
-      className={`rounded-[18px] p-4 sm:p-5 bg-white dark:bg-[#111821] border transition-colors ${isAlertRed
-          ? "border-rose-300 dark:border-rose-800/60"
-          : "border-[#e6ebf2] dark:border-[#263241]"
+      className={`animate-fade-up rounded-[18px] p-4 sm:p-5 text-white border transition-all duration-200 ${isAlertRed
+          ? "bg-[#7f1d1d] border-rose-400/50"
+          : "bg-[#0e2643] border-[#e0511b]/45"
         } ${className}`}
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -184,8 +184,8 @@ export function NouveauxBacheliersTimer({
           <div className="flex items-center gap-2 flex-wrap">
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isAlertRed
-                  ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
-                  : "bg-[#fdf1eb] dark:bg-[#151D27] text-[#c2410c] dark:text-[#f69562]"
+                  ? "bg-rose-600 text-white"
+                  : "bg-[#e0511b] text-white"
                 }`}
             >
               {isAlertRed ? (
@@ -196,16 +196,16 @@ export function NouveauxBacheliersTimer({
               ) : (
                 <>
                   <Sparkles className="w-3 h-3" strokeWidth={1.8} />
-                  Nouveaux Bacheliers
+                  Calendrier académique
                 </>
               )}
             </span>
-            <span className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] font-medium">
+            <span className="text-[11px] text-[#e6ebf2]/75 font-medium">
               28 Nov. – 27 Déc. 2026
             </span>
           </div>
 
-          <h3 className="font-serif text-[17px] sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
+          <h3 className="font-serif text-[17px] sm:text-lg font-bold text-white leading-snug">
             {phase === "before_start"
               ? "Démarrage imminent des cours"
               : "Date d'arrêt des cours : Dimanche 27 Décembre 2026"}
@@ -223,27 +223,27 @@ export function NouveauxBacheliersTimer({
             ].map((item, idx) => (
               <React.Fragment key={item.label}>
                 {idx > 0 && (
-                  <span className="text-base font-bold text-[#8a98ab] dark:text-[#687585]">:</span>
+                  <span className={`text-base font-bold ${isAlertRed ? "text-amber-300" : "text-[#e0511b]"}`}>:</span>
                 )}
                 <div
                   className={`flex flex-col items-center justify-center min-w-[52px] sm:min-w-[58px] py-2 px-2 rounded-[12px] border ${item.accent
                       ? isAlertRed
-                        ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50"
-                        : "bg-[#fdf1eb] dark:bg-[#151D27] border-[#f5d5c6] dark:border-[#263241]"
-                      : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241]"
+                        ? "bg-rose-500/25 border-rose-300/40"
+                        : "bg-[#e0511b]/20 border-[#e0511b]/60"
+                      : "bg-[#16355c] border-white/15"
                     }`}
                 >
                   <span
                     className={`font-mono text-lg sm:text-xl font-bold leading-none ${item.accent
                         ? isAlertRed
-                          ? "text-rose-700 dark:text-rose-300"
-                          : "text-[#e0511b] dark:text-[#f69562]"
-                        : "text-[#0e2643] dark:text-[#F5F7FA]"
+                          ? "text-amber-200"
+                          : "text-[#ff9c73]"
+                        : "text-white"
                       }`}
                   >
                     {String(item.val).padStart(2, "0")}
                   </span>
-                  <span className="text-[9px] uppercase tracking-wider text-[#5a6a80] dark:text-[#AAB4C0] font-semibold mt-1">
+                  <span className="text-[9px] uppercase tracking-wider text-[#e6ebf2]/75 font-semibold mt-1">
                     {item.label}
                   </span>
                 </div>
@@ -251,8 +251,8 @@ export function NouveauxBacheliersTimer({
             ))}
           </div>
         ) : (
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0e2643] dark:text-[#F5F7FA] text-xs font-semibold">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[12px] bg-[#16355c] border border-white/15 text-white text-xs font-semibold">
+            <CheckCircle2 className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
             <span>Session terminée</span>
           </div>
         )}

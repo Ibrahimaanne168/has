@@ -159,7 +159,7 @@ export function MatieresSection() {
           {groupedList.map((group) => (
             <div
               key={group.key}
-              className="bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] p-5 sm:p-6 shadow-[0_1px_2px_rgba(13,27,47,0.04)] transition-colors"
+              className="animate-fade-up bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] p-5 sm:p-6 shadow-[0_1px_2px_rgba(13,27,47,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0e2643]/25 dark:hover:border-[#38495d]"
             >
               <div className="flex items-center justify-between gap-3 mb-4">
                 <h3 className="font-serif text-[20px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">

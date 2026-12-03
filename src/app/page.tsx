@@ -56,19 +56,19 @@ export default function HomePage() {
 
           <div className="max-w-[1120px] w-full mx-auto px-5 sm:px-8 relative z-10">
             <div className="max-w-2xl">
-              <h1 className="font-serif text-[34px] sm:text-[50px] lg:text-[56px] font-bold text-white tracking-tight leading-[1.08]">
+              <h1 className="animate-fade-up font-serif text-[34px] sm:text-[50px] lg:text-[56px] font-bold text-white tracking-tight leading-[1.08]">
                 {t("hero_title_prefix")}{" "}
                 <span className="block text-[#e0511b] mt-1">
                   {t("hero_title_highlight")}
                 </span>
               </h1>
 
-              <p className="mt-5 sm:mt-6 text-[#e6ebf2]/85 text-[15px] sm:text-lg leading-relaxed max-w-xl font-normal">
+              <p className="animate-fade-up delay-75 mt-5 sm:mt-6 text-[#e6ebf2]/85 text-[15px] sm:text-lg leading-relaxed max-w-xl font-normal">
                 {t("hero_desc")}
               </p>
 
               {/* Actions du Hero */}
-              <div className="mt-8 sm:mt-10 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+              <div className="animate-fade-up delay-150 mt-8 sm:mt-10 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
                 <Link href="/#matieres" className="sm:w-auto">
                   <Button
                     variant="accent"
@@ -146,7 +146,7 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
               {pillars.map((pillar) => (
-                <div key={pillar.num} className="flex items-start gap-4 sm:gap-5">
+                <div key={pillar.num} className="flex items-start gap-4 sm:gap-5 transition-transform duration-200 hover:-translate-y-0.5">
                   <span className="font-serif text-xl sm:text-2xl font-bold text-[#c2410c] dark:text-[#e0511b] tabular-nums shrink-0 leading-snug pt-0.5">
                     {pillar.num}
                   </span>

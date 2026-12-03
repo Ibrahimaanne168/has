@@ -9,10 +9,10 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Card({ children, className = "", hoverEffect = false, ...props }: CardProps) {
   return (
     <div
-      className={`bg-white dark:bg-[#111821] text-slate-900 dark:text-[#F5F7FA] rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_10px_-2px_rgba(0,0,0,0.4)] ${
+      className={`bg-white dark:bg-[#111821] text-slate-900 dark:text-[#F5F7FA] rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_10px_-2px_rgba(0,0,0,0.4)] transition-all duration-200 ${
         hoverEffect
-          ? "transition-all duration-200 hover:shadow-md hover:border-slate-300/90 hover:-translate-y-0.5 dark:hover:border-[#38495d] dark:hover:shadow-[0_8px_20px_rgba(0,0,0,0.5)]"
-          : ""
+          ? "hover:shadow-md hover:border-slate-300/90 hover:-translate-y-0.5 dark:hover:border-[#38495d] dark:hover:shadow-[0_8px_20px_rgba(0,0,0,0.5)]"
+          : "hover:border-[#0e2643]/25 dark:hover:border-[#38495d]"
       } ${className}`}
       {...props}
     >

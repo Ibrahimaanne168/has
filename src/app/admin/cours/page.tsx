@@ -37,6 +37,7 @@ export default function AdminCoursPage() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClasse, setSelectedClasse] = useState("all");
+  const [selectedMatiere, setSelectedMatiere] = useState("all");
   const [isUploading, setIsUploading] = useState(false);
 
   // Formulaire
@@ -210,7 +211,14 @@ export default function AdminCoursPage() {
         (c.classe?.code && c.classe.code.toUpperCase() === targetCode) ||
         courseClasses.includes(targetCode);
     }
-    return matchSearch && matchClasse;
+
+    const matchMatiere =
+      selectedMatiere === "all" ||
+      String(c.matiere_id) === String(selectedMatiere) ||
+      String(c.matiere?.id) === String(selectedMatiere) ||
+      c.matiere?.code === selectedMatiere;
+
+    return matchSearch && matchClasse && matchMatiere;
   });
 
   return (
@@ -254,6 +262,19 @@ export default function AdminCoursPage() {
               className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
           </div>
+
+          <select
+            value={selectedMatiere}
+            onChange={(e) => setSelectedMatiere(e.target.value)}
+            className="min-h-[46px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full sm:w-auto"
+          >
+            <option value="all">Toutes les matières ({matieres.length})</option>
+            {matieres.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.code} — {m.name} ({m.niveau || "L1"})
+              </option>
+            ))}
+          </select>
 
           <select
             value={selectedClasse}

@@ -31,7 +31,6 @@ import {
 import { Cours, Message, SeanceEDT } from "@/lib/types";
 import { ProfEmailVerificationBanner } from "@/components/professeur/ProfEmailVerificationBanner";
 import { ProfMeetModal } from "@/components/professeur/ProfMeetModal";
-import { DriveRecordingsBanner } from "@/components/cours/DriveRecordingsBanner";
 import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
 
 export default function ProfesseurDashboard() {
@@ -182,7 +181,7 @@ export default function ProfesseurDashboard() {
         {/* Grille des statistiques — Style unifié Page 22 (sans icônes dans les tuiles KPI) */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
           {stats.map((stat) => (
-            <div key={stat.label} className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 sm:p-5 transition-colors">
+            <div key={stat.label} className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0e2643]/25">
               <div className="font-serif text-[28px] sm:text-[30px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none">{stat.value}</div>
               <div className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mt-2">{stat.label}</div>
               <div className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1 truncate">{stat.sub}</div>
@@ -214,11 +213,6 @@ export default function ProfesseurDashboard() {
           </div>
         </div>
 
-        {/* ============================================================================== */}
-        {/* ENREGISTREMENTS VIDÉO DES COURS EN LIGNE (GOOGLE DRIVE L1 & L2) */}
-        {/* ============================================================================== */}
-        <DriveRecordingsBanner role="professeur" variant="card" />
-
         {/* Mes derniers cours publiés */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -239,14 +233,14 @@ export default function ProfesseurDashboard() {
               <p className="font-serif text-sm font-bold text-slate-800 dark:text-[#F5F7FA]">
                 Aucun cours publié pour le moment
               </p>
-              <p className="text-xs text-slate-500 dark:text-[#AAB4C0] max-w-sm mx-auto">
-                Cliquez sur &quot;Déposer un nouveau cours&quot; ci-dessus pour déposer votre premier support de cours ou TD.
+              <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] max-w-sm mx-auto">
+                Publiez votre premier support depuis Gestion des Cours.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {myCourses.slice(0, 3).map((c) => (
-                <div key={c.id} className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 flex flex-col justify-between hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 transition-colors">
+                <div key={c.id} className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 flex flex-col justify-between hover:-translate-y-0.5 hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 transition-all duration-200">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#e0511b]">
@@ -312,14 +306,14 @@ export default function ProfesseurDashboard() {
               {mySeances.map((s) => (
                 <div
                   key={s.id}
-                  className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 flex flex-col justify-between hover:border-[#0e2643]/35 transition-colors"
+                  className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 flex flex-col justify-between hover:-translate-y-0.5 hover:border-[#0e2643]/35 transition-all duration-200"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e6ebf2] dark:border-[#263241]">
-                      <span className="px-3 py-1 rounded-[8px] bg-[#0e2643] text-white dark:bg-[#1a385c] font-bold text-[11px] uppercase tracking-wider">
+                      <span className="px-3 py-1 rounded-full bg-[#0e2643] text-white dark:bg-[#1a385c] font-bold text-[11px] uppercase tracking-wider">
                         {s.jour}
                       </span>
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] dark:text-orange-300 font-bold text-[11px]">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fdf1eb] dark:bg-[#151D27] text-[#c2410c] dark:text-[#f69562] font-bold text-[11px]">
                         <Clock className="w-3 h-3" strokeWidth={1.8} />
                         <span>{s.heure_debut} – {s.heure_fin}</span>
                       </div>
@@ -330,12 +324,12 @@ export default function ProfesseurDashboard() {
                         {s.matiere_nom}
                       </h3>
                       <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-blue-300">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA]">
                           {s.niveau || "HAS"}
                         </span>
                         {s.filieres && s.filieres.length > 0 && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300">
-                            {s.filieres.join(" / ")}
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]">
+                            {s.filieres.join(" · ")}
                           </span>
                         )}
                       </div>
@@ -343,22 +337,22 @@ export default function ProfesseurDashboard() {
 
                     <div className="pt-2">
                       {s.meet_url ? (
-                        <div className="p-3 rounded-[14px] bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 space-y-2">
-                          <div className="flex items-center justify-between text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                        <div className="p-3 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] space-y-2">
+                          <div className="flex items-center justify-between text-xs font-semibold text-[#0e2643] dark:text-[#F5F7FA]">
                             <span className="flex items-center gap-1.5">
                               <CheckCircle2 className="w-3.5 h-3.5 text-[#0d8a53]" strokeWidth={1.8} />
                               Lien Meet actif
                             </span>
-                            <span className="text-[11px] font-mono text-[#0d8a53]">Prêt</span>
+                            <span className="text-[11px] font-semibold text-[#0d8a53]">Prêt</span>
                           </div>
                           <div className="flex items-center gap-1.5">
                             <a
                               href={s.meet_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex-1 min-h-[40px] py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                              className="flex-1 min-h-[40px] py-2 px-3 rounded-[10px] bg-[#0e2643] hover:bg-[#16355c] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all duration-200 hover:-translate-y-0.5"
                             >
-                              <Video className="w-3.5 h-3.5" strokeWidth={1.8} />
+                              <Video className="w-3.5 h-3.5 text-[#f69562]" strokeWidth={1.8} />
                               Lancer Meet
                               <ExternalLink className="w-3 h-3 opacity-80" />
                             </a>
@@ -370,7 +364,7 @@ export default function ProfesseurDashboard() {
                                 setTimeout(() => setCopiedLink(null), 2500);
                               }}
                               title="Copier le lien"
-                              className="w-10 h-10 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#42526a] dark:text-slate-300 flex items-center justify-center cursor-pointer"
+                              className="w-10 h-10 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#42526a] dark:text-slate-300 flex items-center justify-center cursor-pointer transition-colors hover:bg-[#eef2f7]"
                             >
                               {copiedLink === s.meet_url ? (
                                 <CheckCircle2 className="w-4 h-4 text-[#0d8a53]" />
@@ -382,7 +376,7 @@ export default function ProfesseurDashboard() {
                               type="button"
                               onClick={() => setEditingMeetSeance(s)}
                               title="Modifier le lien"
-                              className="w-10 h-10 rounded-[10px] bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] flex items-center justify-center cursor-pointer"
+                              className="w-10 h-10 rounded-[10px] bg-[#fdf1eb] dark:bg-[#111821] border border-[#f5d5c6] dark:border-[#263241] text-[#c2410c] dark:text-[#f69562] flex items-center justify-center cursor-pointer transition-colors"
                             >
                               <Edit2 className="w-4 h-4" strokeWidth={1.8} />
                             </button>
@@ -390,13 +384,13 @@ export default function ProfesseurDashboard() {
                         </div>
                       ) : (
                         <div className="space-y-2">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-[#b45309] dark:text-amber-300 text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#fdf1eb] dark:bg-[#151D27] text-[#c2410c] dark:text-[#f69562] text-[11px] font-semibold">
                             Lien Meet requis
                           </span>
                           <button
                             type="button"
                             onClick={() => setEditingMeetSeance(s)}
-                            className="w-full min-h-[42px] py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                            className="w-full min-h-[42px] py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                           >
                             <Video className="w-4 h-4" strokeWidth={1.8} />
                             Créer ou ajouter mon Meet

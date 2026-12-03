@@ -513,11 +513,11 @@ export function DashboardLayout({
                 </div>
               </div>
               <div className="relative z-10 -mt-5 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] px-4 sm:px-6 lg:px-8 pt-6 pb-12 flex-1 transition-colors">
-                <div className="max-w-7xl mx-auto">{children}</div>
+                <div className="max-w-7xl mx-auto animate-fade-up">{children}</div>
               </div>
             </>
           ) : (
-            <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 animate-fade-up">
               {children}
             </div>
           )}

@@ -731,18 +731,18 @@ export default function AdminComptesPage() {
                   </div>
                 </div>
 
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Rôle <span className="text-[#e0511b]">*</span></label>
-                    <select
-                      value={formRole}
-                      onChange={(e) => setFormRole(e.target.value as UserRole)}
-                      className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
-                    >
-                      <option value="professeur">Professeur / Enseignant</option>
-                      <option value="etudiant">Étudiant</option>
-                      <option value="admin">Administrateur</option>
-                    </select>
-                  </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Rôle <span className="text-[#e0511b]">*</span></label>
+                  <select
+                    value={formRole}
+                    onChange={(e) => setFormRole(e.target.value as UserRole)}
+                    className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
+                  >
+                    <option value="professeur">Professeur / Enseignant</option>
+                    <option value="etudiant">Étudiant</option>
+                    <option value="admin">Administrateur</option>
+                  </select>
+                </div>
 
                 {/* Configuration spécifique Enseignant */}
                 {formRole === "professeur" && (

@@ -35,7 +35,6 @@ import {
 import { Cours, Communique, Message, Professeur, SeanceEDT } from "@/lib/types";
 import { downloadOrOpenDocument } from "@/lib/fileDownload";
 import { PdfViewerModal } from "@/components/ui/PdfViewerModal";
-import { DriveRecordingsBanner } from "@/components/cours/DriveRecordingsBanner";
 import { PaymentReminderBanner } from "@/components/ui/PaymentReminderBanner";
 import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
 
@@ -251,13 +250,6 @@ export default function EtudiantDashboard() {
             </Button>
           </Link>
         </div>
-
-        {/* ============================================================================== */}
-        {/* ENREGISTREMENTS & REPLAYS GOOGLE DRIVE (L1 & L2 SEULEMENT — MASQUÉ POUR NB) */}
-        {/* ============================================================================== */}
-        {userNiveau !== "NB" && (
-          <DriveRecordingsBanner role="etudiant" userNiveau={userNiveau} variant="card" />
-        )}
 
         {/* ============================================================================== */}
         {/* DERNIERS COURS PUBLIÉS (Cartes géométriques strictes) */}

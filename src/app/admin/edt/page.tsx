@@ -5,7 +5,7 @@ import {
   Clock, Video, VideoOff, Plus, Trash2, Edit2, CheckCircle2, Copy,
   ExternalLink, X, Save, BookOpen,
   Calendar, Layers, Table as TableIcon, Filter, RotateCcw,
-  Mail, Loader2, User,
+  Loader2, User,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/Button";
@@ -356,7 +356,6 @@ export default function AdminEDTPage() {
   // Modal d'ajout / modification de cours
   const [modalOpen, setModalOpen] = useState(false);
   const [editingSeance, setEditingSeance] = useState<SeanceEDT | null>(null);
-  const [isSendingReminder, setIsSendingReminder] = useState(false);
 
   // Formulaire modal cours (le niveau est verrouillé à activeNiveau !)
   const [formFilieres, setFormFilieres] = useState<("MPI" | "SML" | "MIASS")[]>(["MIASS"]);
@@ -465,59 +464,9 @@ export default function AdminEDTPage() {
   const countL1 = useMemo(() => seances.filter((s) => (s.niveau || "L1") === "L1").length, [seances]);
   const countL2 = useMemo(() => seances.filter((s) => s.niveau === "L2").length, [seances]);
 
-  // Sélection intelligente de la matière : pré-remplit automatiquement filières & prof par défaut
+  // Sélection libre de la matière (sans modification automatique de l'enseignant ni des filières)
   const handleSelectMatiere = (matiereNom: string) => {
     setFormMatiere(matiereNom);
-    const cat = CATALOGUE_MATIERES[matiereNom];
-
-    if (cat) {
-      // 1. Déduction automatique des filières
-      setFormFilieres(cat.filieres);
-      // 2. Déduction automatique de l'enseignant par défaut
-      setFormEnseignant(cat.professeurDefaut);
-    } else {
-      // Recherche dans la base des matières
-      const found = matieresList.find(
-        (m) => m.name.toLowerCase() === matiereNom.toLowerCase() || m.code?.toLowerCase() === matiereNom.toLowerCase()
-      );
-      if (found) {
-        if (found.classes && found.classes.length > 0) {
-          const text = found.classes.join(" ").toUpperCase();
-          const fils: ("MPI" | "SML" | "MIASS")[] = [];
-          if (text.includes("MPI")) fils.push("MPI");
-          if (text.includes("SML")) fils.push("SML");
-          if (text.includes("MIASS")) fils.push("MIASS");
-          setFormFilieres(fils.length > 0 ? fils : ["MPI", "SML", "MIASS"]);
-        }
-        if (found.professeur?.full_name) {
-          setFormEnseignant(found.professeur.full_name);
-        } else if (found.professeur?.nom) {
-          setFormEnseignant(found.professeur.nom);
-        }
-      } else {
-        // Heuristiques intelligentes avec les professeurs officiels HAS
-        const lower = matiereNom.toLowerCase();
-        if (lower.includes("analyse") || lower.includes("algèbre") || lower.includes("math") || lower.includes("proba")) {
-          setFormFilieres(["MPI", "SML", "MIASS"]);
-          setFormEnseignant((activeNiveau as string) === "NB" ? "Papa Kady Ba" : "Pape Ibrahima Samb");
-        } else if (lower.includes("élec")) {
-          setFormFilieres(["MPI", "SML"]);
-          setFormEnseignant("Kalidou Ba");
-        } else if (lower.includes("mécanique générale")) {
-          setFormFilieres(["MPI", "SML"]);
-          setFormEnseignant("El Hadji Ibrahima Diop Sow");
-        } else if (lower.includes("mécanique") || lower.includes("thermo") || lower.includes("optique") || lower.includes("magnéto")) {
-          setFormFilieres(["MPI", "SML"]);
-          setFormEnseignant("Ndiogou Ndiaye");
-        } else if (lower.includes("finance") || lower.includes("écono")) {
-          setFormFilieres(["MIASS"]);
-          setFormEnseignant("El Hadji Mamour Seynabou Diop");
-        } else if (lower.includes("python") || lower.includes("base de données") || lower.includes("langage c") || lower.includes("info")) {
-          setFormFilieres(lower.includes("langage c") ? ["MPI"] : ["MPI", "MIASS"]);
-          setFormEnseignant(activeNiveau === "L1" ? "Pape Thiam" : "Ibrahima Anne");
-        }
-      }
-    }
   };
 
   // Ouvrir modal pour modifier un cours existant
@@ -544,10 +493,9 @@ export default function AdminEDTPage() {
     setFormDebut(debut);
     setFormFin(fin);
     setFormMeetUrl("");
-
-    // Choix d'une première matière par défaut selon le niveau
-    const defaultMatiere = activeNiveau === "NB" ? "Algorithme et programmation" : activeNiveau === "L2" ? "Analyse 4" : "Analyse 2";
-    handleSelectMatiere(defaultMatiere);
+    setFormMatiere("");
+    setFormEnseignant("");
+    setFormFilieres(["MPI", "SML", "MIASS"]);
     setModalOpen(true);
   };
 
@@ -708,101 +656,6 @@ export default function AdminEDTPage() {
     setModalOpen(false);
   };
 
-  // Envoi de rappel email pour les cours du jour
-  const handleSendDayReminders = async () => {
-    const JOURS_FR = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-    const todayFr = JOURS_FR[new Date().getDay()] as JourSemaine;
-    const defaultDay = JOURS.includes(todayFr) ? todayFr : "Lundi";
-
-    const choice = prompt(
-      `Pour quel jour souhaitez-vous envoyer le rappel email aux étudiants de Licence ${activeNiveau === "L2" ? "2" : "1"} ? (Lundi, Mardi, Mercredi, Jeudi, Vendredi, Samedi, Dimanche)`,
-      defaultDay
-    );
-    if (!choice) return;
-    const cleanDay = choice.trim();
-    if (!JOURS.includes(cleanDay as JourSemaine)) {
-      alert(`Jour non valide. Choisissez parmi : ${JOURS.join(", ")}`);
-      return;
-    }
-
-    setIsSendingReminder(true);
-    try {
-      const currentSeances = getStoredSeancesEDT();
-      const res = await fetch("/api/notifications/course-reminders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          jour: cleanDay,
-          niveau: activeNiveau,
-          seances: currentSeances,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur lors de l'envoi");
-      flash(data.message || `Rappels envoyés (${data.sentCount || 0} emails).`);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur inconnue";
-      alert(`Erreur d'envoi des rappels : ${msg}`);
-    } finally {
-      setIsSendingReminder(false);
-    }
-  };
-
-  // Envoi de rappel email pour un cours précis
-  const handleSendSingleCourseReminder = async (seance: SeanceEDT) => {
-    const ok = confirm(
-      `Envoyer un email de rappel à tous les étudiants inscrits au cours de « ${seance.matiere_nom} » (${seance.jour} ${formatHeureDisplay(seance.heure_debut)}–${formatHeureDisplay(seance.heure_fin)}) ?`
-    );
-    if (!ok) return;
-
-    setIsSendingReminder(true);
-    try {
-      const currentSeances = getStoredSeancesEDT();
-      const res = await fetch("/api/notifications/course-reminders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          seanceId: seance.id,
-          seances: currentSeances,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur lors de l'envoi");
-      flash(data.message || `Rappel envoyé pour ${seance.matiere_nom} (${data.sentCount || 0} emails).`);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur inconnue";
-      alert(`Erreur d'envoi du rappel : ${msg}`);
-    } finally {
-      setIsSendingReminder(false);
-    }
-  };
-
-  // Test de l'automatisme 40 minutes (déclencheur identique au cron Vercel)
-  const handleTestAuto40min = async () => {
-    setIsSendingReminder(true);
-    try {
-      const currentSeances = getStoredSeancesEDT();
-      const res = await fetch("/api/notifications/course-reminders?mode=auto_40min", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "auto_40min",
-          seances: currentSeances,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur");
-      alert(
-        `[Automatisme 40 min — HAS]\nHeure de référence : ${data.dakarTime || "GMT"}\nJour actuel : ${data.day || ""}\n\nRésultat : ${data.message}\nNombre d'emails envoyés : ${data.sentCount || 0}`
-      );
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur inconnue";
-      alert(`Erreur test 40 min : ${msg}`);
-    } finally {
-      setIsSendingReminder(false);
-    }
-  };
-
   // Suppression totale de tous les liens Meet (les profs les créeront au moment voulu)
   const handleClearAllMeets = async () => {
     const ok = confirm(
@@ -834,51 +687,22 @@ export default function AdminEDTPage() {
     >
       <div className="space-y-4">
 
-        {/* ── ACTIONS PRINCIPALES — Pages 28 & 31 ──────────────────────── */}
-        <div className="space-y-2.5">
-          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2">
-            <Button
-              onClick={handleSendDayReminders}
-              variant="outline"
-              size="sm"
-              disabled={isSendingReminder}
-              className="w-full sm:w-auto min-h-[44px] bg-white dark:bg-[#111821]"
-              leftIcon={
-                isSendingReminder ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#e0511b]" />
-                ) : (
-                  <Mail className="w-4 h-4 text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} />
-                )
-              }
-              title="Envoyer un rappel par email aux étudiants pour les cours du jour"
-            >
-              {isSendingReminder ? "Envoi..." : "Rappel email cours"}
-            </Button>
-            <Button
-              onClick={() => setAddLineModalOpen(true)}
-              variant="outline"
-              size="sm"
-              className="w-full sm:w-auto min-h-[44px] bg-white dark:bg-[#111821]"
-              leftIcon={<Plus className="w-4 h-4 text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} />}
-            >
-              Ajouter une ligne
-            </Button>
-            <Button
-              onClick={() => openAddModal("Lundi")}
-              variant="accent"
-              size="sm"
-              className="hidden sm:inline-flex min-h-[44px]"
-              leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
-            >
-              Nouveau cours
-            </Button>
-          </div>
-
+        {/* ── ACTIONS PRINCIPALES ──────────────────────── */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
+          <Button
+            onClick={() => setAddLineModalOpen(true)}
+            variant="outline"
+            size="sm"
+            className="w-full sm:w-auto min-h-[44px] bg-white dark:bg-[#111821]"
+            leftIcon={<Plus className="w-4 h-4 text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} />}
+          >
+            Ajouter une ligne
+          </Button>
           <Button
             onClick={() => openAddModal("Lundi")}
             variant="accent"
-            size="md"
-            className="sm:hidden w-full min-h-[46px]"
+            size="sm"
+            className="w-full sm:w-auto min-h-[44px]"
             leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
           >
             Nouveau cours
@@ -979,26 +803,8 @@ export default function AdminEDTPage() {
                 Grille Tableau — {activeNiveau === "NB" ? "Nouveaux Bacheliers (NB)" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`} (Lundi au Dimanche)
               </h2>
               <p className="text-xs text-slate-400 dark:text-[#AAB4C0] mt-0.5">
-                Cliquez sur un cours pour le modifier, ou sur une case vide pour y ajouter un cours directement ({activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`}).
+                Cliquez sur un cours pour le modifier, ou sur une case vide pour y ajouter un cours ({activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`}).
               </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                leftIcon={<Plus className="w-3.5 h-3.5 text-[#e0521c]" />}
-                onClick={() => setAddLineModalOpen(true)}
-              >
-                + Ajouter une ligne
-              </Button>
-              <Button
-                size="sm"
-                variant="accent"
-                leftIcon={<Plus className="w-3.5 h-3.5" />}
-                onClick={() => openAddModal("Lundi")}
-              >
-                Nouveau cours ({activeNiveau})
-              </Button>
             </div>
           </div>
 
@@ -1535,21 +1341,8 @@ export default function AdminEDTPage() {
           </div>
         </div>
 
-        {/* Barre utilitaire discrète automatisme + suppression Meet (en pied de page pour préserver le header PDF) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] text-[11px]">
-          <div className="flex items-center gap-2 text-[#5a6a80] dark:text-[#AAB4C0]">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <span>Automatisme 40 min actif</span>
-            <span>·</span>
-            <button
-              type="button"
-              onClick={handleTestAuto40min}
-              disabled={isSendingReminder}
-              className="font-semibold text-[#c2410c] dark:text-[#f69562] hover:underline cursor-pointer"
-            >
-              Tester
-            </button>
-          </div>
+        {/* Barre utilitaire suppression Meet */}
+        <div className="flex items-center justify-end px-4 py-2.5 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] text-[11px]">
           <button
             type="button"
             onClick={handleClearAllMeets}
@@ -1743,7 +1536,7 @@ export default function AdminEDTPage() {
                   </div>
                 </div>
 
-                {/* 2. Enseignant avec déduction automatique & modification libre */}
+                {/* 2. Enseignant libre */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
@@ -1780,7 +1573,7 @@ export default function AdminEDTPage() {
                   </div>
                 </div>
 
-                {/* 3. Filière(s) concernée(s) (automatique mais personnalisable) */}
+                {/* 3. Filière(s) concernée(s) */}
                 <div>
                   <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5">
                     Filière(s) concernée(s)
@@ -1966,16 +1759,6 @@ export default function AdminEDTPage() {
                       >
                         <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
                         Supprimer
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isSendingReminder}
-                        onClick={() => handleSendSingleCourseReminder(editingSeance)}
-                        className="min-h-[40px] px-3 py-1.5 rounded-[10px] text-xs font-semibold text-[#0e2643] dark:text-sky-400 hover:bg-[#eef2f7] dark:hover:bg-sky-950/40 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                        title="Envoyer un rappel email aux étudiants inscrits"
-                      >
-                        <Mail className="w-3.5 h-3.5" strokeWidth={1.8} />
-                        Rappel email
                       </button>
                     </div>
                   ) : <div />}

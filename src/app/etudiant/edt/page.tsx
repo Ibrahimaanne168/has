@@ -23,7 +23,6 @@ import {
 } from "@/lib/academicStorage";
 import { SeanceEDT, JourSemaine, EmploiDuTemps } from "@/lib/types";
 import { downloadOrOpenDocument } from "@/lib/fileDownload";
-import { DriveRecordingsBanner } from "@/components/cours/DriveRecordingsBanner";
 
 const JOURS: JourSemaine[] = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 
@@ -221,11 +220,6 @@ export default function EtudiantEDTPage() {
             </button>
           )}
         </div>
-
-        {/* ── BANNIÈRE ENREGISTREMENTS DRIVE (MASQUÉE POUR NB) ── */}
-        {userNiveau !== "NB" && (
-          <DriveRecordingsBanner role="etudiant" userNiveau={userNiveau} variant="compact" />
-        )}
 
         {/* ── EMPLOI DU TEMPS ÉTUDIANT (CARTES DIRECTES SUR MOBILE, TABLEAU SUR DESKTOP) ── */}
         <div className="space-y-3">

@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
-  Shield, Clock, User, Activity, ChevronRight,
+  Shield, Clock, Activity, ChevronRight,
   UserPlus, KeyRound, BookOpen, Trash2, FileText,
-  RefreshCw, Search, Filter, Calendar, CheckCircle,
-  AlertTriangle, Download, Database, Info, X,
+  RefreshCw, Search, Calendar, CheckCircle,
+  AlertTriangle, Download, X,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Badge } from "@/components/ui/Badge";
@@ -124,10 +124,8 @@ export default function AdminAuditPage() {
       if (!search.trim()) return true;
       const q = search.toLowerCase();
       const userMatch = (log.user || "").toLowerCase().includes(q);
-      const actionMatch = (log.action || "").toLowerCase().includes(q);
-      const ipMatch = (log.ip || "").toLowerCase().includes(q);
-      const detailsMatch = log.details ? JSON.stringify(log.details).toLowerCase().includes(q) : false;
-      return userMatch || actionMatch || ipMatch || detailsMatch;
+      const actionMatch = getActionInfo(log.action).label.toLowerCase().includes(q);
+      return userMatch || actionMatch;
     });
   }, [logs, selectedAction, search]);
 
@@ -180,21 +178,18 @@ export default function AdminAuditPage() {
           </Button>
         </div>
 
-        {/* Info box statut */}
+        {/* Résumé des actions */}
         <div className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <Database className="w-4 h-4" strokeWidth={1.8} />
+            <div className="w-10 h-10 rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#f69562] flex items-center justify-center shrink-0">
+              <Shield className="w-4 h-4" strokeWidth={1.8} />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">Journalisation active</span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                  Temps réel
-                </span>
-              </div>
+              <span className="text-xs font-bold text-[#0e2643] dark:text-[#F5F7FA] block">
+                Historique des actions
+              </span>
               <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">
-                {logs.length} événement(s) archivé(s) — Synchronisation Supabase et stockage résilient
+                {logs.length} action(s) enregistrée(s)
               </p>
             </div>
           </div>
@@ -215,7 +210,7 @@ export default function AdminAuditPage() {
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5a6a80] dark:text-[#687585]" strokeWidth={1.8} />
               <input
                 type="text"
-                placeholder="Rechercher par utilisateur, action, IP ou mot-clé..."
+                placeholder="Rechercher par utilisateur ou action..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full min-h-[44px] pl-10 pr-3 rounded-[12px] border border-transparent focus:border-[#6093cb] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
@@ -314,7 +309,7 @@ export default function AdminAuditPage() {
                       {info.icon}
                     </div>
 
-                    <div className="flex-1 min-w-0 space-y-1">
+                    <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
                           {info.label}
@@ -324,23 +319,11 @@ export default function AdminAuditPage() {
                           {log.user}
                         </span>
                       </div>
-
-                      {log.details && (
-                        <div className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] font-mono bg-[#f5f7fa] dark:bg-[#151D27] px-2.5 py-1 rounded-[8px] border border-[#e6ebf2] dark:border-[#263241] inline-block max-w-full truncate">
-                          {JSON.stringify(log.details)}
-                        </div>
-                      )}
                     </div>
 
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 sm:gap-1 shrink-0">
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">
-                        <Clock className="w-3 h-3 text-[#8a98ab]" strokeWidth={1.8} />
-                        <span>{formatRelativeTime(log.created_at)}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-[10px] text-[#8a98ab] dark:text-[#687585]">
-                        <Activity className="w-2.5 h-2.5" strokeWidth={1.8} />
-                        <span className="font-mono">{log.ip}</span>
-                      </div>
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] shrink-0">
+                      <Clock className="w-3 h-3 text-[#8a98ab]" strokeWidth={1.8} />
+                      <span>{formatRelativeTime(log.created_at)}</span>
                     </div>
                   </div>
                 );
@@ -372,33 +355,21 @@ export default function AdminAuditPage() {
 
               <div className="p-5 overflow-y-auto space-y-3.5 text-xs">
                 <div className="p-3 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
-                  <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Type d&apos;action</span>
-                  <span className="font-bold text-[#0e2643] dark:text-[#F5F7FA] font-mono text-sm">
-                    {selectedEntry.action}
+                  <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Action</span>
+                  <span className="font-bold text-[#0e2643] dark:text-[#F5F7FA] text-sm">
+                    {getActionInfo(selectedEntry.action).label}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="p-3 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
-                    <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Utilisateur / Auteur</span>
+                    <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Utilisateur</span>
                     <span className="font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] break-all">{selectedEntry.user}</span>
                   </div>
                   <div className="p-3 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
-                    <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Adresse IP</span>
-                    <span className="font-mono text-[#0d1b2f] dark:text-[#F5F7FA]">{selectedEntry.ip}</span>
+                    <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Date et heure</span>
+                    <span className="text-[#0d1b2f] dark:text-[#AAB4C0] font-medium">{formatExactDate(selectedEntry.created_at)}</span>
                   </div>
                 </div>
-                <div className="p-3 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
-                  <span className="text-[#5a6a80] dark:text-[#687585] block font-medium mb-0.5">Date et heure exacte</span>
-                  <span className="text-[#0d1b2f] dark:text-[#AAB4C0] font-medium">{formatExactDate(selectedEntry.created_at)}</span>
-                </div>
-                {selectedEntry.details && (
-                  <div>
-                    <span className="text-[#5a6a80] dark:text-[#687585] block font-semibold mb-1.5">Détails techniques</span>
-                    <pre className="p-3 rounded-[12px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[11px] font-mono text-[#0d1b2f] dark:text-[#F5F7FA] overflow-x-auto">
-                      {JSON.stringify(selectedEntry.details, null, 2)}
-                    </pre>
-                  </div>
-                )}
               </div>
 
               <div className="px-5 py-3.5 border-t border-[#e6ebf2] dark:border-[#263241] flex justify-end">

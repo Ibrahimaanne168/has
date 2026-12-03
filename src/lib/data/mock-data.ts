@@ -168,8 +168,8 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
     niveaux: ["L1", "L2", "NB"],
     classes: ["L1 MPI", "L2 MPI", "L1 SML", "L2 SML", "L1 MIASS", "L2 MIASS", "NB MPI", "NB SML", "NB MIASS"],
     matieres: [
-      { id: 9, nom: "Analyse 1", code: "MAT009", niveau: "L1", classes: ["L1 MPI", "L1 SML", "L1 MIASS", "NB MPI", "NB SML", "NB MIASS"] },
-      { id: 10, nom: "Algèbre 1", code: "MAT010", niveau: "L1", classes: ["L1 MPI", "L1 SML", "L1 MIASS", "NB MPI", "NB SML", "NB MIASS"] },
+      { id: 9, nom: "Analyse 1", code: "MAT009", niveau: "L1", classes: ["L1 MPI", "L1 SML", "L1 MIASS"] },
+      { id: 10, nom: "Algèbre 1", code: "MAT010", niveau: "L1", classes: ["L1 MPI", "L1 SML", "L1 MIASS"] },
       { id: 15, nom: "Analyse 2", code: "MAT015", niveau: "L1", classes: ["L1 MPI", "L1 SML", "L1 MIASS"] },
       { id: 16, nom: "Algèbre 2", code: "MAT016", niveau: "L1", classes: ["L1 MPI", "L1 SML", "L1 MIASS"] },
       { id: 4, nom: "Analyse 3", code: "MAT004", niveau: "L2", classes: ["L2 MPI", "L2 SML", "L2 MIASS"] },
@@ -231,7 +231,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
     niveaux: ["L1", "L2", "NB"],
     classes: ["L1 MPI", "L2 MPI", "L1 SML", "L2 SML", "NB MPI", "NB SML"],
     matieres: [
-      { id: 12, nom: "Mécanique du point", code: "MAT012", niveau: "L1", classes: ["L1 MPI", "L1 SML", "NB MPI", "NB SML"] },
+      { id: 12, nom: "Mécanique du point", code: "MAT012", niveau: "L1", classes: ["L1 MPI", "L1 SML"] },
       { id: 25, nom: "Magnétostatique", code: "MAT025", niveau: "L1", classes: ["L1 MPI", "L1 SML"] },
       { id: 22, nom: "Électromagnétismes", code: "MAT022", niveau: "L2", classes: ["L2 MPI"] },
       { id: 23, nom: "Chimie Organique", code: "MAT023", niveau: "L2", classes: ["L2 SML"] },
@@ -346,7 +346,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
     niveaux: ["L1", "NB"],
     classes: ["L1 MPI", "L1 SML", "NB MPI", "NB SML"],
     matieres: [
-      { id: 12, nom: "Mécanique du point", code: "MAT012", niveau: "L1", classes: ["L1 MPI", "L1 SML", "NB MPI", "NB SML"] },
+      { id: 12, nom: "Mécanique du point", code: "MAT012", niveau: "L1", classes: ["L1 MPI", "L1 SML"] },
       { id: 13, nom: "Electricité", code: "MAT013", niveau: "L1", classes: ["L1 MPI", "L1 SML"] },
       { id: 17, nom: "Magnétostatique et Régime Variable", code: "MAT017", niveau: "L2", classes: ["L2 MPI", "L2 SML"] },
       { id: 18, nom: "Optique Géométrique", code: "MAT018", niveau: "L1", classes: ["L1 MPI", "L1 SML"] },
