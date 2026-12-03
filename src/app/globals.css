@@ -170,3 +170,17 @@ h1, h2, h3, h4, .font-academic {
 .dark textarea::placeholder {
   color: #687585;
 }
+
+/* Splash screen : évite tout flash au premier affichage avant hydratation */
+html:not(.has-splash-pending) .has-splash-root {
+  display: none;
+}
+
+html.has-splash-pending body {
+  overflow: hidden;
+}
+
+.has-splash-logo,
+.has-splash-glow {
+  opacity: 0;
+}

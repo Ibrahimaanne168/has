@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { InstallAppPrompt } from "@/components/ui/InstallAppPrompt";
+import { SplashScreen } from "@/components/ui/SplashScreen";
 import { LanguageProvider } from "@/context/LanguageContext";
 
 const fraunces = Fraunces({
@@ -19,7 +20,7 @@ const ibmPlexSans = IBM_Plex_Sans({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0f2744",
+  themeColor: "#0e2643",
   width: "device-width",
   initialScale: 1,
 };
@@ -145,6 +146,14 @@ export default function RootLayout({
                   } else {
                     document.documentElement.classList.remove('dark');
                   }
+
+                  var splashParams = new URLSearchParams(window.location.search);
+                  var forceSplash = splashParams.get('splash') === '1' || !!splashParams.get('t');
+                  var seenSplash = false;
+                  try { seenSplash = sessionStorage.getItem('has_splash_seen') === '1'; } catch (err) {}
+                  if (forceSplash || !seenSplash) {
+                    document.documentElement.classList.add('has-splash-pending');
+                  }
                 } catch (e) {
                   document.documentElement.classList.remove('dark');
                 }
@@ -166,6 +175,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F14] text-slate-900 dark:text-[#F5F7FA] antialiased selection:bg-[#e0521c]/25 selection:text-[#F5F7FA] transition-colors duration-200">
         <LanguageProvider>
+          <SplashScreen />
           {children}
           <InstallAppPrompt />
         </LanguageProvider>
