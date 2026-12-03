@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   AlertCircle,
+  Check,
   Clock,
   Eye,
   EyeOff,
@@ -24,6 +25,7 @@ function ConnexionForm() {
 
   const [emailOrUsername, setEmailOrUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(searchParams.get("error") || null);
@@ -32,10 +34,35 @@ function ConnexionForm() {
   const [forgotSuccess, setForgotSuccess] = useState<string | null>(null);
   const [forgotLoading, setForgotLoading] = useState(false);
 
+  useEffect(() => {
+    try {
+      const savedPref = localStorage.getItem("has_remember_me");
+      const savedId = localStorage.getItem("has_remembered_identifier");
+      if (savedPref === "false") {
+        setRememberMe(false);
+      } else if (savedId) {
+        setRememberMe(true);
+        setEmailOrUsername(savedId);
+      }
+    } catch {}
+  }, []);
+
+  const persistRememberPreference = (checked: boolean, identifier: string) => {
+    try {
+      localStorage.setItem("has_remember_me", checked ? "true" : "false");
+      if (checked && identifier.trim()) {
+        localStorage.setItem("has_remembered_identifier", identifier.trim());
+      } else {
+        localStorage.removeItem("has_remembered_identifier");
+      }
+    } catch {}
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setErrorMsg(null);
+    persistRememberPreference(rememberMe, emailOrUsername);
 
     try {
       const cleanInput = emailOrUsername.trim().toLowerCase();
@@ -388,13 +415,40 @@ function ConnexionForm() {
               onChange={(e) => setPassword(e.target.value)}
             />
 
+            {/* Se souvenir de moi */}
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={rememberMe}
+                onClick={() => {
+                  const next = !rememberMe;
+                  setRememberMe(next);
+                  persistRememberPreference(next, emailOrUsername);
+                }}
+                className="min-h-[44px] inline-flex items-center gap-2.5 text-xs sm:text-[13px] font-medium text-[#0d1b2f] dark:text-[#F5F7FA] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] rounded-lg pr-2"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-5 h-5 rounded-[6px] border flex items-center justify-center transition-colors shrink-0 ${
+                    rememberMe
+                      ? "bg-[#d84a14] border-[#d84a14] text-white"
+                      : "bg-[#eef2f7] dark:bg-[#151D27] border-[#cdd7e5] dark:border-[#354559] text-transparent"
+                  }`}
+                >
+                  <Check className="w-3.5 h-3.5" strokeWidth={2.4} />
+                </span>
+                <span>Se souvenir de moi</span>
+              </button>
+            </div>
+
             <Button
               type="submit"
               variant="accent"
               size="lg"
               isLoading={isLoading}
               rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
-              className="w-full min-h-[48px] mt-1"
+              className="w-full min-h-[48px]"
             >
               Se connecter
             </Button>
