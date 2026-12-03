@@ -75,48 +75,56 @@ export default function AdminCommuniquesPage() {
   };
 
   return (
-    <DashboardLayout role="admin" userName="Administration HAS" userEmail="direction@halil-academie.com" matriculeOrTitle="ADM001">
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c] mb-1">Administration</p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">Communiqués Officiels</h1>
-            <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-1">Publications PDF officielles à destination des étudiants et/ou enseignants</p>
-          </div>
-          <Button variant="accent" size="md" leftIcon={<Plus className="w-4 h-4" />} onClick={() => setModalOpen(true)}>
+    <DashboardLayout
+      role="admin"
+      userName="Administration HAS"
+      userEmail="direction@halil-academie.com"
+      matriculeOrTitle="ADM001"
+      pageTitle="Communiqués officiels"
+      pageSubtitle="Publications officielles à destination des étudiants et enseignants."
+    >
+      <div className="space-y-5">
+        <div className="flex justify-end">
+          <Button
+            variant="accent"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+            onClick={() => setModalOpen(true)}
+            className="w-full sm:w-auto min-h-[46px]"
+          >
             Publier un communiqué
           </Button>
         </div>
 
         {successMsg && (
-          <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/50 flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="p-4 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/50 flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
             <p className="text-sm font-medium text-emerald-800 dark:text-emerald-300">{successMsg}</p>
           </div>
         )}
 
         {communiques.length === 0 ? (
-          <div className="bg-white dark:bg-[#111821] p-12 rounded-xl border border-dashed border-slate-300 dark:border-[#263241] text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[#151D27] flex items-center justify-center mx-auto text-slate-400 dark:text-[#687585]">
-              <Bell className="w-6 h-6" />
+          <div className="bg-white dark:bg-[#111821] p-12 rounded-[18px] border border-dashed border-[#e6ebf2] dark:border-[#263241] text-center space-y-3">
+            <div className="w-12 h-12 rounded-full bg-[#f5f7fa] dark:bg-[#151D27] flex items-center justify-center mx-auto text-[#5a6a80] dark:text-[#687585]">
+              <Bell className="w-6 h-6" strokeWidth={1.8} />
             </div>
-            <h3 className="font-serif text-lg font-bold text-slate-800 dark:text-[#F5F7FA]">Aucun communiqué officiel publié</h3>
-            <p className="text-xs text-slate-500 dark:text-[#AAB4C0] max-w-md mx-auto">
-              Cliquez sur le bouton ci-dessus pour publier un communiqué officiel (document PDF).
+            <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Aucun communiqué officiel publié</h3>
+            <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] max-w-md mx-auto">
+              Publiez votre premier communiqué officiel pour informer les promotions.
             </p>
             <div className="pt-2">
-              <Button variant="accent" size="sm" leftIcon={<Plus className="w-4 h-4" />} onClick={() => setModalOpen(true)}>
+              <Button variant="accent" size="sm" leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />} onClick={() => setModalOpen(true)}>
                 Publier un communiqué
               </Button>
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {communiques.map((com) => (
               <div
                 key={com.id}
-                className={`bg-white dark:bg-[#111821] p-5 rounded-xl border shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] flex items-start gap-4 ${
-                  com.is_important ? "border-amber-300 dark:border-amber-700/60 border-l-4 border-l-[#e0521c]" : "border-slate-200/90 dark:border-[#263241]"
+                className={`bg-white dark:bg-[#111821] p-5 rounded-[18px] border flex items-start gap-4 ${
+                  com.is_important ? "border-amber-300 dark:border-amber-700/60 border-l-4 border-l-[#e0511b]" : "border-[#e6ebf2] dark:border-[#263241]"
                 }`}
               >
                 {/* Aperçu : image ou icône PDF */}

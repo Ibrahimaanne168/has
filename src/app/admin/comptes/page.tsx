@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import {
   Search, Plus, Edit2, Trash2, User, GraduationCap, Shield,
   CheckCircle2, AlertCircle, X, Save, UserCheck, BookOpen,
-  Clock, Check, UserPlus,
+  Clock, Check, Mail, Phone,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/Button";
@@ -438,44 +438,52 @@ export default function AdminComptesPage() {
   const availableClassesList = ["L1 MPI", "L2 MPI", "L1 SML", "L2 SML", "L1 MIASS", "L2 MIASS"];
 
   return (
-    <DashboardLayout role="admin" userName="Administration HAS" userEmail="direction@halil-academie.com" matriculeOrTitle="ADM001">
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c] mb-1">Administration</p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">Gestion des Comptes &amp; Enseignants</h1>
-            <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-1">Création de comptes, affectation de matières, niveaux et classes aux professeurs</p>
-          </div>
-          <Button variant="accent" size="md" onClick={openCreate} leftIcon={<Plus className="w-4 h-4" />}>
-            Ajouter un compte / Professeur
+    <DashboardLayout
+      role="admin"
+      userName="Administration HAS"
+      userEmail="direction@halil-academie.com"
+      matriculeOrTitle="ADM001"
+      pageTitle="Gestion des comptes"
+      pageSubtitle="Créez les comptes et affectez les matières aux enseignants."
+    >
+      <div className="space-y-5">
+        <div className="flex justify-end">
+          <Button
+            variant="accent"
+            size="md"
+            onClick={openCreate}
+            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+            className="w-full sm:w-auto min-h-[46px]"
+          >
+            Ajouter un compte
           </Button>
         </div>
 
         {successMsg && (
-          <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/90 dark:border-emerald-800 flex items-center gap-3 shadow-xs">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="p-4 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/90 dark:border-emerald-800 flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
             <p className="text-sm font-medium text-emerald-800 dark:text-emerald-200">{successMsg}</p>
           </div>
         )}
 
         {/* SECTION : INSCRIPTIONS EN ATTENTE DE VALIDATION */}
         {pendingStudents.length > 0 && (
-          <div className="bg-amber-50/70 dark:bg-amber-950/20 border-2 border-amber-300 dark:border-amber-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div className="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-800 rounded-[18px] p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold">
-                  <Clock className="w-4 h-4" />
+                <div className="w-9 h-9 rounded-[10px] bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+                  <Clock className="w-4 h-4" strokeWidth={1.8} />
                 </div>
                 <div>
-                  <h2 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA]">
-                    Demandes d&apos;inscription en attente de validation ({pendingStudents.length})
+                  <h2 className="font-serif text-base font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    Demandes en attente ({pendingStudents.length})
                   </h2>
-                  <p className="text-xs text-slate-600 dark:text-[#AAB4C0]">
-                    Ces étudiants ont soumis leur inscription et attendent votre autorisation pour accéder à la plateforme.
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
+                    Étudiants en attente d&apos;autorisation d&apos;accès à la plateforme.
                   </p>
                 </div>
               </div>
-              <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/80 self-start sm:self-auto">
+              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/80 self-start sm:self-auto">
                 Action requise
               </span>
             </div>
@@ -484,39 +492,50 @@ export default function AdminComptesPage() {
               {pendingStudents.map((st) => (
                 <div
                   key={st.id}
-                  className="bg-white dark:bg-[#111821] border border-amber-200 dark:border-[#263241] rounded-xl p-4 flex flex-col justify-between gap-3 shadow-xs"
+                  className="bg-white dark:bg-[#111821] border border-amber-200 dark:border-[#263241] rounded-[14px] p-4 flex flex-col justify-between gap-3"
                 >
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-bold text-sm text-slate-900 dark:text-[#F5F7FA]">
+                      <span className="font-bold text-sm text-[#0d1b2f] dark:text-[#F5F7FA]">
                         {st.full_name || "Candidat sans nom"}
                       </span>
-                      <span className="font-mono text-[11px] font-bold text-[#e0521c] bg-orange-50 dark:bg-[#151D27] px-2 py-0.5 rounded border border-orange-200 dark:border-[#263241]">
+                      <span className="font-mono text-[11px] font-bold text-[#c2410c] bg-orange-50 dark:bg-[#151D27] px-2 py-0.5 rounded-[8px] border border-orange-200 dark:border-[#263241]">
                         {st.matricule || "Nouveau"}
                       </span>
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-[#AAB4C0] space-y-0.5">
-                      <p>📧 {st.email}</p>
-                      {st.phone && <p>📞 {st.phone}</p>}
-                      <p>🎓 {st.filiere_id || st.classe || "MPI"}</p>
+                    <div className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] space-y-1">
+                      <p className="flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+                        <span className="truncate">{st.email}</span>
+                      </p>
+                      {st.phone && (
+                        <p className="flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+                          <span>{st.phone}</span>
+                        </p>
+                      )}
+                      <p className="flex items-center gap-1.5">
+                        <GraduationCap className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+                        <span>{st.filiere_id || st.classe || "MPI"}</span>
+                      </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-[#263241]">
+                  <div className="flex items-center gap-2 pt-2 border-t border-[#e6ebf2] dark:border-[#263241]">
                     <button
                       type="button"
                       onClick={() => handleValidateStudent(st.id, "accept")}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer"
+                      className="min-h-[40px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 cursor-pointer"
                     >
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="w-3.5 h-3.5" strokeWidth={1.8} />
                       Accepter
                     </button>
                     <button
                       type="button"
                       onClick={() => handleValidateStudent(st.id, "reject")}
-                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-slate-100 dark:bg-[#151D27] hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 hover:text-rose-600 dark:text-[#AAB4C0] dark:hover:text-rose-300 border border-slate-200 dark:border-[#263241] text-xs font-semibold transition-all cursor-pointer"
+                      className="min-h-[40px] flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[#5a6a80] hover:text-rose-600 dark:text-[#AAB4C0] dark:hover:text-rose-300 border border-[#e6ebf2] dark:border-[#263241] text-xs font-semibold transition-all cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3.5 h-3.5" strokeWidth={1.8} />
                       Refuser
                     </button>
                   </div>
@@ -527,46 +546,107 @@ export default function AdminComptesPage() {
         )}
 
         {/* Filtres */}
-        <div className="bg-white dark:bg-[#111821] p-4 rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] flex flex-col sm:flex-row gap-3 items-center">
+        <div className="bg-white dark:bg-[#111821] p-3.5 rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] flex flex-col sm:flex-row gap-3 items-center">
           <div className="relative flex-1 w-full">
-            <Search className="w-4 h-4 text-slate-400 dark:text-[#687585] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
             <input
               type="text"
               placeholder="Rechercher par nom, email ou matricule..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+              className="w-full min-h-[44px] pl-10 pr-3 py-2 text-sm bg-[#eef2f7] dark:bg-[#151D27] border border-transparent focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] dark:placeholder-[#687585] rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
           </div>
-          <div className="flex gap-2 w-full sm:w-auto">
+          <div className="flex gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
             {(["all", "professeur", "etudiant", "admin"] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => setRoleFilter(r)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer shrink-0 ${
                   roleFilter === r
-                    ? "bg-[#0f2744] dark:bg-[#e0521c] text-white border-[#0f2744] dark:border-[#e0521c]"
-                    : "bg-white dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] border-slate-200 dark:border-[#263241] hover:bg-slate-50 dark:hover:bg-[#1c2633]"
+                    ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                    : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:text-[#0d1b2f]"
                 }`}
               >
-                {r === "all" ? "Tous" : r === "professeur" ? "Enseignants" : r.charAt(0).toUpperCase() + r.slice(1)}
+                {r === "all" ? "Tous" : r === "professeur" ? "Enseignants" : r === "etudiant" ? "Étudiant" : "Admin"}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Table des utilisateurs */}
-        <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] overflow-hidden">
+        {/* Vue Cartes Mobile */}
+        <div className="md:hidden space-y-3">
+          {filtered.map((u) => {
+            const profDetails = profs.find((p) => p.id === u.id);
+            return (
+              <div
+                key={`mobile-acc-${u.id}`}
+                className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-[#eef2f7] dark:bg-[#151D27] flex items-center justify-center text-[#0e2643] dark:text-[#F5F7FA] shrink-0">
+                    {roleInfo[u.role].icon}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-semibold text-sm text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
+                        {u.full_name}
+                      </span>
+                      {roleInfo[u.role].badge}
+                    </div>
+                    <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] truncate font-mono mt-0.5">
+                      {u.email}
+                    </p>
+                    {profDetails && (
+                      <p className="text-[11px] text-[#0e2643] dark:text-cyan-400 font-medium mt-0.5 truncate">
+                        {profDetails.matieres?.length || 0} matière(s) · {profDetails.niveaux?.join(", ")}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  {u.role === "etudiant" && !u.is_active && (
+                    <button
+                      type="button"
+                      onClick={() => handleValidateStudent(u.id, "accept")}
+                      title="Activer"
+                      className="min-w-[38px] min-h-[38px] bg-emerald-600 text-white rounded-[10px] flex items-center justify-center cursor-pointer"
+                    >
+                      <Check className="w-4 h-4" strokeWidth={1.8} />
+                    </button>
+                  )}
+                  <button
+                    onClick={() => openEdit(u)}
+                    title="Modifier"
+                    className="min-w-[38px] min-h-[38px] text-[#5a6a80] hover:text-[#0e2643] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] rounded-[10px] flex items-center justify-center cursor-pointer"
+                  >
+                    <Edit2 className="w-4 h-4" strokeWidth={1.8} />
+                  </button>
+                  <button
+                    onClick={() => setDeleteConfirm(u.id)}
+                    title="Supprimer"
+                    className="min-w-[38px] min-h-[38px] text-[#5a6a80] hover:text-red-600 hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-[10px] flex items-center justify-center cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" strokeWidth={1.8} />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Table Desktop des utilisateurs */}
+        <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-slate-50 dark:bg-[#151D27] border-b border-slate-200 dark:border-[#263241]">
+                <tr className="bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241]">
                   {["Utilisateur", "Matricule", "Rôle", "Matières / Affectation", "Contact", "Actions"].map((h) => (
-                    <th key={h} className="text-left text-xs font-bold text-slate-500 dark:text-[#AAB4C0] uppercase tracking-wider px-4 py-3">{h}</th>
+                    <th key={h} className="text-left text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] px-4 py-3.5">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#263241]">
+              <tbody className="divide-y divide-[#e6ebf2] dark:divide-[#263241]">
                 {filtered.map((u) => {
                   const profDetails = profs.find((p) => p.id === u.id);
 
@@ -598,8 +678,8 @@ export default function AdminComptesPage() {
                           {roleInfo[u.role].badge}
                           {u.role === "etudiant" && (
                             u.is_active ? (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                                Validé &amp; Actif
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                Validé et actif
                               </span>
                             ) : (
                               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">

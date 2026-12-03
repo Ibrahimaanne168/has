@@ -52,24 +52,23 @@ export default function AdminMessagesPage() {
   const filtered = messages.filter((m) => statusFilter === "all" || m.status === statusFilter);
 
   return (
-    <DashboardLayout role="admin" userName="Administration HAS" userEmail="direction@halil-academie.com" matriculeOrTitle="ADM001">
-      <div className="space-y-6">
-        <div>
-          <p className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c] mb-1">Administration</p>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">Messagerie &amp; Formulaires de Contact</h1>
-          <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-1">
-            Demandes reçues via le formulaire public — {messages.filter((m) => m.status === "nouveau").length} nouveau(x) message(s)
-          </p>
-        </div>
-
+    <DashboardLayout
+      role="admin"
+      userName="Administration HAS"
+      userEmail="direction@halil-academie.com"
+      matriculeOrTitle="ADM001"
+      pageTitle="Messagerie et contact"
+      pageSubtitle={`Demandes reçues via le formulaire public — ${messages.filter((m) => m.status === "nouveau").length} nouveau(x) message(s)`}
+    >
+      <div className="space-y-5">
         {/* Filtres par statut */}
         <div className="flex flex-wrap gap-2">
           {[{ key: "all", label: `Tous (${messages.length})` }, { key: "nouveau", label: `Nouveaux (${messages.filter((m) => m.status === "nouveau").length})` }, { key: "en_cours", label: "En traitement" }, { key: "traite", label: "Traités" }].map((f) => (
             <button key={f.key} onClick={() => setStatusFilter(f.key)}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+              className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer ${
                 statusFilter === f.key
-                  ? "bg-[#0f2744] dark:bg-[#e0521c] text-white border-[#0f2744] dark:border-[#e0521c]"
-                  : "bg-white dark:bg-[#111821] text-slate-600 dark:text-[#AAB4C0] border-slate-200/90 dark:border-[#263241] hover:bg-slate-50 dark:hover:bg-[#151D27]"
+                  ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                  : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:text-[#0d1b2f]"
               }`}>
               {f.label}
             </button>
@@ -77,32 +76,32 @@ export default function AdminMessagesPage() {
         </div>
 
         {/* Layout 2 colonnes */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Liste */}
           <div className="lg:col-span-5 space-y-2.5">
             {filtered.map((msg) => {
               const statusInfo = statusLabel[msg.status];
               return (
                 <div key={msg.id} onClick={() => { setSelectedMsg(msg); setReplyOpen(false); setReplySent(false); }}
-                  className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                  className={`p-4 rounded-[16px] border cursor-pointer transition-all ${
                     selectedMsg?.id === msg.id
-                      ? "border-[#0f2744] dark:border-[#e0521c] bg-[#0f2744]/5 dark:bg-[#151D27]"
-                      : "border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#111821] hover:border-slate-300 dark:hover:border-[#38495d]"
-                  } ${msg.status === "nouveau" ? "border-l-4 border-l-[#e0521c]" : ""}`}>
+                      ? "border-[#0e2643] dark:border-[#e0511b] bg-white dark:bg-[#151D27] ring-2 ring-[#0e2643]/15"
+                      : "border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] hover:border-[#0e2643]/30 dark:hover:border-[#38495d]"
+                  } ${msg.status === "nouveau" ? "border-l-4 border-l-[#e0511b]" : ""}`}>
                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA]">{msg.full_name}</span>
+                    <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">{msg.full_name}</span>
                     <Badge variant={statusInfo.variant} size="sm">{statusInfo.label}</Badge>
                   </div>
-                  <h4 className="text-sm font-serif font-bold text-slate-900 dark:text-[#F5F7FA] truncate">{msg.subject}</h4>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0] line-clamp-1 mt-0.5">{msg.message}</p>
-                  <div className="text-[10px] text-slate-400 dark:text-[#687585] mt-2">{new Date(msg.created_at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
+                  <h4 className="text-sm font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">{msg.subject}</h4>
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] line-clamp-1 mt-0.5">{msg.message}</p>
+                  <div className="text-[10px] text-[#5a6a80] dark:text-[#687585] mt-2">{new Date(msg.created_at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
                 </div>
               );
             })}
           </div>
 
           {/* Détail */}
-          <div className="lg:col-span-7 bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] p-6 min-h-[460px] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] flex flex-col">
+          <div className="lg:col-span-7 bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6 min-h-[420px] flex flex-col">
             {selectedMsg ? (
               <div className="space-y-5 flex-1 flex flex-col">
                 {/* En-tête du message */}

@@ -581,81 +581,65 @@ export default function AdminEtudiantsPage() {
       userName="Administration HAS"
       userEmail="direction@halil-academie.com"
       matriculeOrTitle="ADM001"
+      pageTitle="Liste des étudiants"
+      pageSubtitle="Promotions NB, L1 et L2 par filière (MPI, SML, MIASS) avec émargement."
     >
-      <div className="space-y-7 pb-16">
-        {/* En-tête principal de la page */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-[#263241] pb-5">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-[#0f2744] dark:bg-[#e0521c] text-white flex items-center justify-center shadow-sm">
-                <GraduationCap className="w-5 h-5" />
-              </div>
-              <div>
-                <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                  Liste Officielle des Étudiants
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] mt-0.5">
-                  Consultation des promotions par Licence (L1 & L2) et par filière (MPI, SML, MIASS) avec émargement.
-                </p>
-              </div>
-            </div>
-          </div>
+      <div className="space-y-5 pb-12">
+        {/* Actions principales */}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => loadAllStudents()}
+            disabled={isLoading}
+            leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} strokeWidth={1.8} />}
+            className="text-xs min-h-[42px]"
+          >
+            Actualiser
+          </Button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => loadAllStudents()}
-              disabled={isLoading}
-              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />}
-              className="text-xs"
-            >
-              Actualiser
-            </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handleCopyFullNames(true)}
+            disabled={filteredStudents.length === 0}
+            leftIcon={<Copy className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" strokeWidth={1.8} />}
+            className="text-xs font-semibold min-h-[42px]"
+          >
+            Copier les noms
+          </Button>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleCopyFullNames(true)}
-              disabled={filteredStudents.length === 0}
-              leftIcon={<Copy className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />}
-              className="text-xs font-semibold"
-            >
-              Copier les Noms
-            </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPrintModalOpen(true)}
+            disabled={filteredStudents.length === 0}
+            leftIcon={<Printer className="w-3.5 h-3.5 text-[#0d1b2f] dark:text-slate-300" strokeWidth={1.8} />}
+            className="text-xs min-h-[42px]"
+          >
+            Feuille d&apos;émargement
+          </Button>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPrintModalOpen(true)}
-              disabled={filteredStudents.length === 0}
-              leftIcon={<Printer className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />}
-              className="text-xs"
-            >
-              Imprimer Feuille d'émargement
-            </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportCSV}
+            disabled={filteredStudents.length === 0}
+            leftIcon={<FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />}
+            className="text-xs min-h-[42px]"
+          >
+            Exporter CSV
+          </Button>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportCSV}
-              disabled={filteredStudents.length === 0}
-              leftIcon={<FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
-              className="text-xs"
-            >
-              Exporter CSV
-            </Button>
-
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => handleOpenCreateModal()}
-              leftIcon={<Plus className="w-4 h-4" />}
-              className="text-xs shadow-sm bg-[#0f2744] hover:bg-[#1a3a60] dark:bg-[#e0521c] dark:hover:bg-[#c94514] text-white"
-            >
-              Ajouter un étudiant
-            </Button>
-          </div>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => handleOpenCreateModal()}
+            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+            className="text-xs min-h-[42px]"
+          >
+            Ajouter
+          </Button>
         </div>
 
         {/* Notifications & Confirmations */}
@@ -725,7 +709,7 @@ export default function AdminEtudiantsPage() {
                     )}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-0.5">
-                    Nouvelle cohorte entrante — MPI, SML &amp; MIASS
+                    Nouvelle cohorte entrante — MPI, SML et MIASS
                   </p>
                 </div>
               </div>
@@ -791,7 +775,7 @@ export default function AdminEtudiantsPage() {
                     )}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-0.5">
-                    Première année universitaire — Promotions MPI, SML & MIASS
+                    Première année universitaire — Promotions MPI, SML et MIASS
                   </p>
                 </div>
               </div>
@@ -912,7 +896,7 @@ export default function AdminEtudiantsPage() {
                 {selectedFiliere === "ALL" && `Liste Complète — ${selectedNiveau}`}
                 {selectedFiliere === "MPI" && `Liste MPI (Mathématiques Physique et Informatique) — ${selectedNiveau}`}
                 {selectedFiliere === "SML" && `Liste SML (Science de la Mer et du Littoral) — ${selectedNiveau}`}
-                {selectedFiliere === "MIASS" && `Liste MIASS (Math. & Info. Appliquées aux Sc. Sociales) — ${selectedNiveau}`}
+                {selectedFiliere === "MIASS" && `Liste MIASS (Math. et Info. Appliquées aux Sc. Sociales) — ${selectedNiveau}`}
               </h2>
             </div>
 
@@ -1111,9 +1095,76 @@ export default function AdminEtudiantsPage() {
           </div>
         ) : viewMode === "table" ? (
           /* ======================================================================= */
-          /* VUE TABLEAU (STYLE FEUILLE D'ÉMARGEMENT ADMINISTRATIVE)                  */
+          /* VUE TABLEAU (DESKTOP) + LISTE COMPACTE (MOBILE)                         */
           /* ======================================================================= */
-          <div className="bg-white dark:bg-[#111821] rounded-2xl border border-slate-200 dark:border-[#263241] overflow-hidden shadow-xs">
+          <div className="space-y-3">
+            {/* Liste compacte Mobile */}
+            <div className="md:hidden space-y-2.5">
+              {filteredStudents.map((st) => {
+                const initials = st.full_name
+                  .split(" ")
+                  .map((p) => p[0])
+                  .slice(0, 2)
+                  .join("")
+                  .toUpperCase();
+
+                return (
+                  <div
+                    key={`mobile-st-${st.id}`}
+                    className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex items-center justify-between gap-3"
+                  >
+                    <div
+                      className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
+                      onClick={() => setStudentDetailsModal(st)}
+                    >
+                      <div className="w-10 h-10 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                        {initials}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
+                          {st.full_name}
+                        </p>
+                        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#eef2f7] dark:bg-[#182330] text-[#0e2643] dark:text-[#F5F7FA]">
+                            {st.niveau} · {st.filiere}
+                          </span>
+                          <span className="text-[11px] font-mono text-[#5a6a80] dark:text-[#AAB4C0]">
+                            {st.matricule}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => setStudentDetailsModal(st)}
+                        title="Voir détails"
+                        className="min-w-[38px] min-h-[38px] rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:bg-[#f5f7fa] dark:hover:bg-[#182330]"
+                      >
+                        <Eye className="w-4 h-4" strokeWidth={1.8} />
+                      </button>
+                      <button
+                        onClick={() => handleOpenCreateModal(st)}
+                        title="Modifier"
+                        className="min-w-[38px] min-h-[38px] rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-[#0e2643] hover:bg-[#f5f7fa] dark:hover:bg-[#182330]"
+                      >
+                        <Edit2 className="w-4 h-4" strokeWidth={1.8} />
+                      </button>
+                      <button
+                        onClick={() => setDeleteConfirmId(st.id)}
+                        title="Retirer"
+                        className="min-w-[38px] min-h-[38px] rounded-[10px] flex items-center justify-center text-[#5a6a80] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
+                      >
+                        <Trash2 className="w-4 h-4" strokeWidth={1.8} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Tableau Desktop Émargement */}
+            <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
@@ -1123,7 +1174,7 @@ export default function AdminEtudiantsPage() {
                       Nom Complet de l'Étudiant
                     </th>
                     <th className="py-3.5 px-4 w-36">Identifiant (ID)</th>
-                    <th className="py-3.5 px-4 w-44">Filière & Promotion</th>
+                    <th className="py-3.5 px-4 w-44">Filière et Promotion</th>
                     <th className="py-3.5 px-4 w-28 text-center">Statut</th>
                     <th className="py-3.5 px-4 w-28 text-right">Actions</th>
                   </tr>
@@ -1288,6 +1339,7 @@ export default function AdminEtudiantsPage() {
                   Télécharger CSV
                 </Button>
               </div>
+            </div>
             </div>
           </div>
         ) : (

@@ -28,6 +28,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { ConcentricCircles } from "@/components/ui/ConcentricCircles";
 import { NotificationBanner } from "@/components/ui/NotificationBanner";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { DriveRecordingsModal, GoogleDriveIcon } from "@/components/cours/DriveRecordingsModal";
@@ -50,6 +51,8 @@ interface DashboardLayoutProps {
   matriculeOrTitle?: string;
   userAvatar?: string | null;
   userNiveau?: "L1" | "L2" | string;
+  pageTitle?: string;
+  pageSubtitle?: string;
 }
 
 export function DashboardLayout({
@@ -58,8 +61,9 @@ export function DashboardLayout({
   userName,
   userEmail,
   matriculeOrTitle,
-  userAvatar,
   userNiveau,
+  pageTitle,
+  pageSubtitle,
 }: DashboardLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -105,48 +109,48 @@ export function DashboardLayout({
   // Navigation par rôle (interface simplifiée et épurée pour les Nouveaux Bacheliers)
   const etudiantNav: NavItem[] = isNB
     ? [
-      { label: "Vue d'ensemble", href: "/etudiant", icon: <LayoutDashboard className="w-5 h-5" /> },
-      { label: "Emploi du temps (Fixe)", href: "/etudiant/edt", icon: <Calendar className="w-5 h-5" />, badge: "Important" },
-      { label: "Corps Professoral", href: "/etudiant/professeurs", icon: <Users className="w-5 h-5" />, badge: "Équipe" },
-      { label: "Cours & Supports", href: "/etudiant/cours", icon: <BookOpen className="w-5 h-5" /> },
-      { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-5 h-5" /> },
-      { label: "Chat Nouveaux Bacheliers", href: "/etudiant/chat", icon: <MessagesSquare className="w-5 h-5" />, badge: "En direct" },
-      { label: "Mon Profil", href: "/etudiant/profil", icon: <User className="w-5 h-5" /> },
+      { label: "Vue d'ensemble", href: "/etudiant", icon: <LayoutDashboard className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+      { label: "Emploi du temps (Fixe)", href: "/etudiant/edt", icon: <Calendar className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "Important" },
+      { label: "Corps Professoral", href: "/etudiant/professeurs", icon: <Users className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "Équipe" },
+      { label: "Cours et Supports", href: "/etudiant/cours", icon: <BookOpen className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+      { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+      { label: "Chat Nouveaux Bacheliers", href: "/etudiant/chat", icon: <MessagesSquare className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "En direct" },
+      { label: "Mon Profil", href: "/etudiant/profil", icon: <User className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     ]
     : [
-      { label: "Vue d'ensemble", href: "/etudiant", icon: <LayoutDashboard className="w-5 h-5" /> },
-      { label: "Cours & Supports", href: "/etudiant/cours", icon: <BookOpen className="w-5 h-5" /> },
-      { label: "Marketplace PDF", href: "/marketplace", icon: <ShoppingBag className="w-5 h-5" />, badge: "Boutique" },
-      { label: "Emploi du temps", href: "/etudiant/edt", icon: <Calendar className="w-5 h-5" /> },
-      { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-5 h-5" />, badge: "Important" },
-      { label: "Corps Professoral", href: "/etudiant/professeurs", icon: <Users className="w-5 h-5" /> },
-      { label: "Messagerie", href: "/etudiant/messages", icon: <MessageSquare className="w-5 h-5" /> },
-      { label: "Chat Général", href: "/etudiant/chat", icon: <MessagesSquare className="w-5 h-5" />, badge: "En direct" },
-      { label: "Mon Profil", href: "/etudiant/profil", icon: <User className="w-5 h-5" /> },
+      { label: "Vue d'ensemble", href: "/etudiant", icon: <LayoutDashboard className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+      { label: "Cours et Supports", href: "/etudiant/cours", icon: <BookOpen className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+      { label: "Marketplace PDF", href: "/marketplace", icon: <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "Boutique" },
+      { label: "Emploi du temps", href: "/etudiant/edt", icon: <Calendar className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+      { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "Important" },
+      { label: "Corps Professoral", href: "/etudiant/professeurs", icon: <Users className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+      { label: "Messagerie", href: "/etudiant/messages", icon: <MessageSquare className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+      { label: "Chat Général", href: "/etudiant/chat", icon: <MessagesSquare className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "En direct" },
+      { label: "Mon Profil", href: "/etudiant/profil", icon: <User className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     ];
 
   const professeurNav: NavItem[] = [
-    { label: "Tableau de bord", href: "/professeur", icon: <LayoutDashboard className="w-5 h-5" /> },
-    { label: "Gestion des Cours", href: "/professeur/cours", icon: <FolderPlus className="w-5 h-5" /> },
-    { label: "Emplois du temps", href: "/professeur/edt", icon: <Calendar className="w-5 h-5" /> },
-    { label: "Messagerie Étudiants", href: "/professeur/messages", icon: <MessageSquare className="w-5 h-5" /> },
-    { label: "Chat Général", href: "/professeur/chat", icon: <MessagesSquare className="w-5 h-5" />, badge: "En direct" },
-    { label: "Profil Académique", href: "/professeur/profil", icon: <User className="w-5 h-5" /> },
+    { label: "Tableau de bord", href: "/professeur", icon: <LayoutDashboard className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Gestion des Cours", href: "/professeur/cours", icon: <FolderPlus className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Emplois du temps", href: "/professeur/edt", icon: <Calendar className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Messagerie Étudiants", href: "/professeur/messages", icon: <MessageSquare className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Chat Général", href: "/professeur/chat", icon: <MessagesSquare className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "En direct" },
+    { label: "Profil Académique", href: "/professeur/profil", icon: <User className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
   ];
 
   const adminNav: NavItem[] = [
-    { label: "Supervision Globale", href: "/admin", icon: <BarChart3 className="w-5 h-5" /> },
-    { label: "Marketplace PDF", href: "/admin/marketplace", icon: <ShoppingBag className="w-5 h-5" />, badge: "Vente" },
-    { label: "Validation Inscriptions", href: "/admin/inscriptions", icon: <UserCheck className="w-5 h-5" /> },
-    { label: "Liste des Étudiants", href: "/admin/etudiants", icon: <GraduationCap className="w-5 h-5" /> },
-    { label: "Gestion des Comptes", href: "/admin/comptes", icon: <Users className="w-5 h-5" /> },
-    { label: "Cours & Chapitres", href: "/admin/cours", icon: <BookOpen className="w-5 h-5" /> },
-    { label: "Emplois du Temps", href: "/admin/edt", icon: <Calendar className="w-5 h-5" /> },
-    { label: "Filières & Matières", href: "/admin/academique", icon: <Sliders className="w-5 h-5" /> },
-    { label: "Communiqués", href: "/admin/communiques", icon: <FileText className="w-5 h-5" /> },
-    { label: "Messages & Contact", href: "/admin/messages", icon: <MessageSquare className="w-5 h-5" /> },
-    { label: "Modération du Chat", href: "/admin/chat", icon: <MessagesSquare className="w-5 h-5" />, badge: "Modo" },
-    { label: "Journal d'Audit", href: "/admin/audit", icon: <Shield className="w-5 h-5" /> },
+    { label: "Supervision Globale", href: "/admin", icon: <BarChart3 className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Marketplace PDF", href: "/admin/marketplace", icon: <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "Vente" },
+    { label: "Validation Inscriptions", href: "/admin/inscriptions", icon: <UserCheck className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Liste des Étudiants", href: "/admin/etudiants", icon: <GraduationCap className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Gestion des Comptes", href: "/admin/comptes", icon: <Users className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Cours et Chapitres", href: "/admin/cours", icon: <BookOpen className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Emplois du Temps", href: "/admin/edt", icon: <Calendar className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Filières et Matières", href: "/admin/academique", icon: <Sliders className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Communiqués", href: "/admin/communiques", icon: <FileText className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Messages et Contact", href: "/admin/messages", icon: <MessageSquare className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Modération du Chat", href: "/admin/chat", icon: <MessagesSquare className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "Modo" },
+    { label: "Journal d'Audit", href: "/admin/audit", icon: <Shield className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
   ];
 
   const navItems = role === "admin" ? adminNav : role === "professeur" ? professeurNav : etudiantNav;
@@ -286,25 +290,160 @@ export function DashboardLayout({
       ? currentAdminInfo.email
       : userEmail;
 
+  const renderSidebarBody = (isMobile: boolean) => (
+    <div className="flex flex-col gap-3">
+      <div className="p-3.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+        <div className="text-[11px] font-medium text-[#5a6a80] dark:text-[#AAB4C0]">
+          Connecté en tant que
+        </div>
+        <div className="text-sm font-bold text-[#0d1b2f] dark:text-[#F5F7FA] truncate mt-0.5">
+          {displayUserName}
+        </div>
+        {displayMatricule && (
+          <div className="text-[11px] font-mono font-semibold text-[#c2410c] dark:text-[#f69562] truncate mt-0.5">
+            {displayMatricule}
+          </div>
+        )}
+      </div>
+
+      <nav className="space-y-1">
+        {navItems.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={isMobile ? () => setMobileSidebarOpen(false) : undefined}
+              className={`min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-[12px] text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
+                isActive
+                  ? "bg-[#0e2643] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
+                  : "text-[#42526a] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className={isActive ? "text-[#f2713a] shrink-0" : "text-[#7a899e] dark:text-[#687585] shrink-0"}>
+                  {item.icon}
+                </span>
+                <span className="truncate">{item.label}</span>
+              </div>
+              {item.badge && (
+                <span
+                  className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    isActive
+                      ? "bg-white/15 text-white"
+                      : item.badge === "En direct"
+                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                        : "bg-[#e0511b]/10 text-[#c2410c] dark:bg-[#e0511b]/20 dark:text-[#f69562]"
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Timer compact intégré au menu */}
+      <SessionTimer
+        niveau={role === "etudiant" ? timerNiveau : "GENERAL"}
+        variant="compact"
+      />
+
+      {/* Widget Enregistrements Drive — Masqué pour les Nouveaux Bacheliers */}
+      {!isNB && (
+        <div className="p-3.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <GoogleDriveIcon className="w-4 h-4 shrink-0" />
+              <span className="text-xs font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
+                Drive Replays
+              </span>
+            </div>
+            <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100/80 dark:bg-blue-950/60 text-[#1d4ed8] dark:text-blue-300">
+              {role === "etudiant" ? `Promo ${studentNiveau}` : "L1 et L2"}
+            </span>
+          </div>
+          <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] leading-snug mb-3">
+            {role === "professeur" || role === "admin"
+              ? "Déposez vos vidéos de cours pour les étudiants absents."
+              : `Cours enregistrés de votre promotion (${studentDrive.label}).`}
+          </p>
+          {role === "etudiant" ? (
+            <a
+              href={studentDrive.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[40px] w-full py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <GoogleDriveIcon className="w-3.5 h-3.5" />
+              <span>Ouvrir le Drive {studentNiveau}</span>
+              <ExternalLink className="w-3 h-3 opacity-80" />
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                if (isMobile) setMobileSidebarOpen(false);
+                setDriveModalOpen(true);
+              }}
+              className="min-h-[40px] w-full py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Film className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>Déposer sur le Drive (L1 / L2)</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      <div className="pt-2 border-t border-[#e6ebf2] dark:border-[#263241] space-y-1">
+        <Link
+          href="/#contact"
+          onClick={isMobile ? () => setMobileSidebarOpen(false) : undefined}
+          className="min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA] rounded-[10px] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors"
+        >
+          <LifeBuoy className="w-4 h-4 text-[#7a899e] dark:text-[#687585]" strokeWidth={1.8} />
+          <span>Assistance technique HAS</span>
+        </Link>
+        {isMobile && (
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="min-h-[44px] flex items-center gap-2.5 w-full px-3 py-2 text-xs font-semibold text-red-600 dark:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-[10px] cursor-pointer transition-colors"
+          >
+            <LogOut className="w-4 h-4" strokeWidth={1.8} />
+            <span>Déconnexion</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F14] text-slate-900 dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
-      {/* Timer : spécifique par niveau côté étudiant (NB/L1/L2), et timer général du mois côté prof/admin */}
-      {role === "etudiant" && <SessionTimer niveau={timerNiveau} variant="banner" />}
-      {(role === "professeur" || role === "admin") && <SessionTimer niveau="GENERAL" variant="banner" />}
+    <div className="min-h-screen bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
+      {/* Alerte urgente uniquement si <= 5 jours avant fermeture */}
+      <SessionTimer
+        niveau={role === "etudiant" ? timerNiveau : "GENERAL"}
+        variant="banner"
+        onlyWhenUrgent
+      />
       <NotificationBanner />
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#263241] transition-colors">
-        <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
+
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-[#e6ebf2] dark:border-[#263241] transition-colors">
+        <div className="px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
+                type="button"
+                aria-label="Ouvrir le menu"
                 onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-                className="lg:hidden p-2 rounded-md text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151D27]"
+                className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[12px] text-[#0e2643] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer"
               >
-                {mobileSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                {mobileSidebarOpen ? <X className="w-5 h-5" strokeWidth={1.8} /> : <Menu className="w-5 h-5" strokeWidth={1.8} />}
               </button>
 
-              <Link href="/" className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-white shadow-xs ring-1 ring-slate-200 dark:ring-[#263241] flex items-center justify-center shrink-0">
+              <Link href="/" className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-full overflow-hidden bg-white shadow-2xs ring-1 ring-[#e6ebf2] dark:ring-[#263241] flex items-center justify-center shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/images/logo-has.jpg"
@@ -312,248 +451,102 @@ export function DashboardLayout({
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="hidden sm:block">
-                  <span className="font-serif text-base font-bold text-[#0f2744] dark:text-[#F5F7FA] block leading-tight">
-                    Halil Académie Scientifique
+                <div className="min-w-0">
+                  <span className="font-serif text-[15px] sm:text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] block leading-tight">
+                    HAS
                   </span>
-                  <span className="text-[10px] text-[#e0521c] font-semibold tracking-wider">
-                    Maths • Physique • Informatique
+                  <span className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] block truncate leading-tight">
+                    Halil Académie Scientifique
                   </span>
                 </div>
               </Link>
             </div>
 
-            {/* Profil & Actions header */}
-            <div className="flex items-center gap-2.5 sm:gap-4">
-              <ThemeToggle />
+            {/* Profil et Actions header */}
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+              <ThemeToggle minimal />
 
-              <div className="hidden sm:flex flex-col text-right">
-                <span className="text-xs font-semibold text-slate-800 dark:text-[#F5F7FA]">{displayUserName}</span>
-                <span className="text-[11px] text-slate-400 dark:text-[#AAB4C0]">{displayMatricule || displayEmail}</span>
+              <div className="hidden md:flex flex-col text-right mr-1">
+                <span className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">{displayUserName}</span>
+                <span className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">{displayMatricule || displayEmail}</span>
               </div>
 
               {getRoleBadge()}
 
               <button
+                type="button"
                 onClick={handleLogout}
                 title="Déconnexion"
-                className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 dark:text-[#AAB4C0] dark:hover:text-rose-400 dark:hover:bg-rose-950/30 rounded-lg transition-colors cursor-pointer"
+                aria-label="Déconnexion"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#5a6a80] hover:text-red-600 hover:bg-red-50 dark:text-[#AAB4C0] dark:hover:text-rose-400 dark:hover:bg-rose-950/30 rounded-[12px] transition-colors cursor-pointer"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-[18px] h-[18px]" strokeWidth={1.8} />
               </button>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="flex-1 flex max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 gap-8">
-        {/* Sidebar Desktop */}
-        <aside className="hidden lg:block w-64 shrink-0">
-          <div className="sticky top-24 bg-white dark:bg-[#111821] rounded-xl border border-slate-200/80 dark:border-[#263241] p-3 shadow-xs transition-colors">
-            <div className="p-3 mb-2 bg-slate-50 dark:bg-[#151D27] rounded-lg border border-slate-100 dark:border-[#263241]/80">
-              <div className="text-xs text-slate-500 dark:text-[#AAB4C0]">Connecté en tant que :</div>
-              <div className="text-sm font-bold text-[#0f2744] dark:text-[#F5F7FA] truncate">{displayUserName}</div>
-              {displayMatricule && (
-                <div className="text-[11px] font-mono text-[#e0521c] truncate mt-0.5">
-                  {displayMatricule}
-                </div>
-              )}
-            </div>
-
-            <nav className="space-y-1">
-              {navItems.map((item) => {
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
-                      ? "bg-[#0f2744] dark:bg-[#1a385c] text-white shadow-xs dark:border dark:border-[#2b4c73]"
-                      : "text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#151D27] hover:text-slate-900 dark:hover:text-[#F5F7FA]"
-                      }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className={isActive ? "text-[#e0521c]" : "text-slate-400 dark:text-[#687585]"}>
-                        {item.icon}
-                      </span>
-                      <span>{item.label}</span>
-                    </div>
-                    {item.badge && (
-                      <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${isActive
-                          ? "bg-white/20 text-white"
-                          : item.badge === "En direct"
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                            : "bg-[#e0521c]/10 text-[#e0521c] dark:bg-[#e0521c]/20 dark:text-[#f69562]"
-                          }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Widget Enregistrements Drive — Masqué pour les Nouveaux Bacheliers pour alléger l'interface */}
-            {!isNB && (
-              <div className="mt-3 p-3 rounded-xl bg-gradient-to-br from-blue-50/80 via-white to-orange-50/60 dark:from-[#151D27] dark:via-[#151D27] dark:to-[#1e293b] border border-blue-200/70 dark:border-[#263241] shadow-2xs">
-                <div className="flex items-center justify-between gap-1 mb-1">
-                  <div className="flex items-center gap-1.5">
-                    <GoogleDriveIcon className="w-3.5 h-3.5" />
-                    <span className="text-xs font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                      Drive Replays
-                    </span>
-                  </div>
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
-                    {role === "etudiant" ? `Promo ${studentNiveau}` : "L1 & L2"}
-                  </span>
-                </div>
-                <p className="text-[10.5px] text-slate-500 dark:text-[#AAB4C0] leading-tight mb-2">
-                  {role === "professeur"
-                    ? "Déposez vos vidéos de cours pour les étudiants absents."
-                    : `Cours enregistrés de votre promotion (${studentDrive.label}).`}
-                </p>
-                {role === "etudiant" ? (
-                  <a
-                    href={studentDrive.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-1.5 px-2.5 rounded-lg bg-[#0f2744] hover:bg-[#183a62] text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                  >
-                    <GoogleDriveIcon className="w-3 h-3" />
-                    <span>Ouvrir le Drive {studentNiveau}</span>
-                    <ExternalLink className="w-3 h-3 opacity-70" />
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setDriveModalOpen(true)}
-                    className="w-full py-1.5 px-2.5 rounded-lg bg-[#0f2744] hover:bg-[#183a62] dark:bg-[#e0521c] dark:hover:bg-[#c84418] text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                  >
-                    <Film className="w-3 h-3" />
-                    <span>Déposer sur le Drive (L1 / L2)</span>
-                  </button>
-                )}
-              </div>
-            )}
-
-            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#263241]">
-              <Link
-                href="/#contact"
-                className="flex items-center gap-2 px-3 py-2 text-xs text-slate-500 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA] transition-colors"
-              >
-                <LifeBuoy className="w-4 h-4 text-slate-400 dark:text-[#687585]" />
-                <span>Assistance technique HAS</span>
-              </Link>
-            </div>
+      <div className="flex-1 flex">
+        {/* Sidebar Desktop fixe (1024px+) */}
+        <aside className="hidden lg:block w-72 shrink-0 bg-white dark:bg-[#111821] border-r border-[#e6ebf2] dark:border-[#263241] transition-colors">
+          <div className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto p-4">
+            {renderSidebarBody(false)}
           </div>
         </aside>
 
-        {/* Mobile Drawer */}
+        {/* Drawer Mobile & Tablette (<1024px) */}
         {mobileSidebarOpen && (
-          <div className="lg:hidden fixed inset-0 z-40 bg-slate-900/60 dark:bg-black/70 backdrop-blur-xs flex">
-            <div className="w-72 bg-white dark:bg-[#111821] h-full p-4 flex flex-col justify-between shadow-2xl border-r border-slate-200 dark:border-[#263241]">
-              <div>
-                <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-[#263241] mb-4">
-                  <span className="font-serif font-bold text-[#0f2744] dark:text-[#F5F7FA]">Menu Académique</span>
-                  <button
-                    onClick={() => setMobileSidebarOpen(false)}
-                    className="p-1 rounded-md text-slate-500 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#151D27]"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <nav className="space-y-1">
-                  {navItems.map((item) => {
-                    const isActive = pathname === item.href;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileSidebarOpen(false)}
-                        className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium ${isActive
-                          ? "bg-[#0f2744] dark:bg-[#1a385c] text-white"
-                          : "text-slate-700 dark:text-[#AAB4C0] hover:bg-slate-100 dark:hover:bg-[#151D27]"
-                          }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span>{item.icon}</span>
-                          <span>{item.label}</span>
-                        </div>
-                        {item.badge && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#151D27] text-slate-700 dark:text-[#AAB4C0]">
-                            {item.badge}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </nav>
-
-                {/* Widget Drive Replays Mobile — Masqué pour NB */}
-                {!isNB && (
-                  <div className="mt-3 p-3 rounded-xl bg-gradient-to-br from-blue-50 via-white to-orange-50 dark:from-[#151D27] dark:to-[#1e293b] border border-blue-200/70 dark:border-[#263241]">
-                    <div className="flex items-center justify-between gap-1 mb-1">
-                      <div className="flex items-center gap-1.5">
-                        <GoogleDriveIcon className="w-3.5 h-3.5" />
-                        <span className="text-xs font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                          Drive Replays
-                        </span>
-                      </div>
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
-                        {role === "etudiant" ? `Promo ${studentNiveau}` : "L1 & L2"}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0] mb-2 leading-tight">
-                      {role === "professeur"
-                        ? "Déposez vos enregistrements de cours."
-                        : `Cours enregistrés de votre promotion (${studentDrive.label}).`}
-                    </p>
-                    {role === "etudiant" ? (
-                      <a
-                        href={studentDrive.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-1.5 px-2 rounded-lg bg-[#0f2744] dark:bg-[#e0521c] text-white text-xs font-bold flex items-center justify-center gap-1.5"
-                      >
-                        <GoogleDriveIcon className="w-3.5 h-3.5" />
-                        <span>Ouvrir le Drive {studentNiveau}</span>
-                        <ExternalLink className="w-3 h-3 opacity-70" />
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMobileSidebarOpen(false);
-                          setDriveModalOpen(true);
-                        }}
-                        className="w-full py-1.5 px-2 rounded-lg bg-[#0f2744] dark:bg-[#e0521c] text-white text-xs font-bold flex items-center justify-center gap-1.5"
-                      >
-                        <Film className="w-3.5 h-3.5" />
-                        <span>Déposer sur le Drive (L1 / L2)</span>
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-4 border-t border-slate-200 dark:border-[#263241]">
+          <div
+            className="lg:hidden fixed inset-0 z-40 bg-[#0e2643]/55 dark:bg-black/70 backdrop-blur-xs flex"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setMobileSidebarOpen(false);
+            }}
+          >
+            <div className="w-[300px] max-w-[85vw] bg-white dark:bg-[#111821] h-full overflow-y-auto p-4 shadow-2xl border-r border-[#e6ebf2] dark:border-[#263241]">
+              <div className="flex items-center justify-between pb-3.5 border-b border-[#e6ebf2] dark:border-[#263241] mb-3.5">
+                <span className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Menu</span>
                 <button
-                  onClick={handleLogout}
-                  className="flex items-center gap-2 w-full px-3 py-2 text-sm text-red-600 dark:text-rose-400 font-medium hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-lg cursor-pointer transition-colors"
+                  type="button"
+                  aria-label="Fermer le menu"
+                  onClick={() => setMobileSidebarOpen(false)}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[12px] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4" />
-                  <span>Déconnexion</span>
+                  <X className="w-5 h-5" strokeWidth={1.8} />
                 </button>
               </div>
+              {renderSidebarBody(true)}
             </div>
           </div>
         )}
 
-        {/* Main Content Area */}
-        <main className="flex-1 min-w-0">{children}</main>
+        {/* Zone Principale */}
+        <main className="flex-1 min-w-0 flex flex-col">
+          {pageTitle ? (
+            <>
+              <div className="relative overflow-hidden bg-[#0e2643] dark:bg-[#081729] px-5 sm:px-8 pt-6 sm:pt-7 pb-12">
+                <ConcentricCircles />
+                <div className="relative z-10 max-w-7xl mx-auto">
+                  <h1 className="font-serif text-[26px] sm:text-[32px] font-bold text-white leading-tight tracking-tight">
+                    {pageTitle}
+                  </h1>
+                  {pageSubtitle && (
+                    <p className="text-sm text-white/75 mt-1.5 max-w-2xl">
+                      {pageSubtitle}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="relative z-10 -mt-5 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] px-4 sm:px-6 lg:px-8 pt-6 pb-12 flex-1 transition-colors">
+                <div className="max-w-7xl mx-auto">{children}</div>
+              </div>
+            </>
+          ) : (
+            <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+              {children}
+            </div>
+          )}
+        </main>
       </div>
 
       <DriveRecordingsModal

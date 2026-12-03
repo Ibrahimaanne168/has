@@ -199,48 +199,39 @@ export default function AdminCoursPage() {
       userName="Administration HAS"
       userEmail="direction@halil-academie.com"
       matriculeOrTitle="ADM001"
+      pageTitle="Cours et chapitres"
+      pageSubtitle="Publiez et organisez les supports de cours officiels par classe."
     >
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c] mb-1">
-              Administration Académique
-            </p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              Gestion des Cours &amp; Chapitres
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-1">
-              Seule l&apos;administration gère et publie les supports de cours officiels par classe.
-            </p>
-          </div>
-
+      <div className="space-y-5">
+        <div className="flex justify-end">
           <Button
             variant="accent"
             size="md"
-            leftIcon={<Plus className="w-4 h-4" />}
+            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
             onClick={openCreateModal}
+            className="w-full sm:w-auto min-h-[46px]"
           >
-            Publier un cours / chapitre
+            Publier un cours
           </Button>
         </div>
 
         {successMsg && (
-          <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/50 flex items-center gap-3 shadow-xs">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="p-4 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/50 flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
             <p className="text-sm font-medium text-emerald-800 dark:text-emerald-300">{successMsg}</p>
           </div>
         )}
 
         {/* Barre de recherche et filtres */}
-        <div className="bg-white dark:bg-[#111821] p-4 rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.4)] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="bg-white dark:bg-[#111821] p-4 rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 text-slate-400 dark:text-[#687585] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
             <input
               type="text"
               placeholder="Rechercher un cours..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+              className="w-full min-h-[44px] pl-10 pr-3 py-2 text-sm bg-[#eef2f7] dark:bg-[#151D27] border border-transparent focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
           </div>
 
@@ -248,7 +239,7 @@ export default function AdminCoursPage() {
             <select
               value={selectedClasse}
               onChange={(e) => setSelectedClasse(e.target.value)}
-              className="text-xs border border-slate-200/90 dark:border-[#263241] rounded-lg px-3 py-2 bg-white dark:bg-[#151D27] text-slate-700 dark:text-[#F5F7FA] focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c] w-full sm:w-auto"
+              className="min-h-[44px] text-xs font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 py-2 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full sm:w-auto"
             >
               <option value="all">Toutes les classes</option>
               {classes.map((c) => (
@@ -288,11 +279,11 @@ export default function AdminCoursPage() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filtered.map((c) => (
-              <Card key={c.id} className="flex flex-col justify-between overflow-hidden bg-white dark:bg-[#111821] border border-slate-200/90 dark:border-[#263241]">
+              <Card key={c.id} className="flex flex-col justify-between overflow-hidden bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px]">
                 <div className="p-5 flex-1 flex flex-col">
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
                     {(() => {
                       const displayClasses = (c.classes && c.classes.length > 0)
                         ? c.classes
@@ -300,7 +291,7 @@ export default function AdminCoursPage() {
                           ? c.matiere.classes
                           : [c.classe?.code || "L1"];
                       return (
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-1.5">
                           {displayClasses.map((cls) => (
                             <Badge key={cls} variant="primary" size="sm">
                               {cls}
@@ -309,46 +300,46 @@ export default function AdminCoursPage() {
                         </div>
                       );
                     })()}
-                    <span className="text-[10px] text-slate-400 dark:text-[#687585] font-mono">
+                    <span className="text-[11px] text-[#5a6a80] dark:text-[#687585] font-mono">
                       {new Date(c.created_at).toLocaleDateString("fr-FR")}
                     </span>
                   </div>
 
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#e0521c] mb-1">
+                  <p className="text-xs font-bold text-[#c2410c] dark:text-[#f69562] mb-1">
                     {c.matiere?.name || "Matière"}
                   </p>
 
-                  <h3 className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA] leading-snug line-clamp-2 mb-2">
+                  <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug line-clamp-2 mb-2">
                     {c.title}
                   </h3>
 
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0] line-clamp-3 leading-relaxed mb-4 flex-1">
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] line-clamp-3 leading-relaxed mb-4 flex-1">
                     {c.description || "Aucune description renseignée."}
                   </p>
 
-                  <div className="pt-3 border-t border-slate-100 dark:border-[#263241] flex items-center justify-between text-xs text-slate-500 dark:text-[#AAB4C0]">
-                    <div className="flex items-center gap-1 truncate mr-2">
-                      <GraduationCap className="w-3.5 h-3.5 text-[#0f2744] dark:text-cyan-400 shrink-0" />
-                      <span className="truncate">{c.professeur?.full_name || "Direction HAS"}</span>
+                  <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
+                    <div className="flex items-center gap-1.5 truncate mr-2">
+                      <GraduationCap className="w-3.5 h-3.5 text-[#0e2643] dark:text-cyan-400 shrink-0" strokeWidth={1.8} />
+                      <span className="truncate font-medium">{c.professeur?.full_name || "Direction HAS"}</span>
                     </div>
                   </div>
                 </div>
 
-                <CardFooter className="flex items-center justify-between p-3 bg-slate-50/70 dark:bg-[#151D27] border-t border-slate-100 dark:border-[#263241]">
-                  <div className="flex items-center gap-2">
+                <CardFooter className="flex items-center justify-between px-4 py-3 bg-[#f5f7fa] dark:bg-[#151D27] border-t border-[#e6ebf2] dark:border-[#263241]">
+                  <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => openEditModal(c)}
-                      className="p-1.5 text-slate-400 dark:text-[#AAB4C0] hover:text-[#0f2744] dark:hover:text-[#F5F7FA] hover:bg-slate-200/60 dark:hover:bg-[#111821] rounded-md transition-colors cursor-pointer"
+                      className="min-w-[38px] min-h-[38px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-white dark:hover:bg-[#111821] rounded-[10px] transition-colors cursor-pointer"
                       title="Modifier"
                     >
-                      <Edit2 className="w-4 h-4" />
+                      <Edit2 className="w-4 h-4" strokeWidth={1.8} />
                     </button>
                     <button
                       onClick={() => setDeleteConfirm(c.id)}
-                      className="p-1.5 text-slate-400 dark:text-[#AAB4C0] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md transition-colors cursor-pointer"
+                      className="min-w-[38px] min-h-[38px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-[10px] transition-colors cursor-pointer"
                       title="Supprimer"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" strokeWidth={1.8} />
                     </button>
                   </div>
 
@@ -357,17 +348,17 @@ export default function AdminCoursPage() {
                       <button
                         type="button"
                         onClick={() => setViewingCourse(c)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 bg-[#0f2744] hover:bg-[#1a385c] text-white rounded-lg cursor-pointer transition-colors shadow-xs"
+                        className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 bg-[#0e2643] hover:bg-[#16355c] text-white rounded-[10px] cursor-pointer transition-colors"
                       >
-                        <Eye className="w-3.5 h-3.5" /> Consulter
+                        <Eye className="w-3.5 h-3.5" strokeWidth={1.8} /> Consulter
                       </button>
                       <a
                         href={c.file_url}
                         download={c.file_name || `${c.title}.pdf`}
                         title="Télécharger une copie PDF"
-                        className="inline-flex items-center gap-1 text-xs font-semibold p-1.5 bg-white dark:bg-[#111821] border border-slate-200 dark:border-[#263241] rounded-lg text-slate-700 dark:text-[#F5F7FA] hover:bg-slate-50 dark:hover:bg-[#151D27] cursor-pointer"
+                        className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center text-xs font-semibold bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[10px] text-[#0d1b2f] dark:text-[#F5F7FA] hover:bg-[#eef2f7] dark:hover:bg-[#151D27] cursor-pointer"
                       >
-                        <Download className="w-3.5 h-3.5" />
+                        <Download className="w-4 h-4" strokeWidth={1.8} />
                       </a>
                     </div>
                   )}

@@ -5,7 +5,7 @@ import {
   Shield, Clock, User, Activity, ChevronRight,
   UserPlus, KeyRound, BookOpen, Trash2, FileText,
   RefreshCw, Search, Filter, Calendar, CheckCircle,
-  AlertTriangle, Download, Database, Info,
+  AlertTriangle, Download, Database, Info, X,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Badge } from "@/components/ui/Badge";
@@ -149,64 +149,59 @@ export default function AdminAuditPage() {
   };
 
   return (
-    <DashboardLayout role="admin" userName="Administration HAS" userEmail="direction@halil-academie.com" matriculeOrTitle="ADM001">
-      <div className="space-y-6">
-        {/* En-tête */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Shield className="w-4 h-4 text-[#e0521c]" />
-              <span className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c]">Sécurité &amp; Conformité</span>
-            </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              Journal d&apos;Audit de Sécurité
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-1">
-              Traçabilité en temps réel des actions sensibles — accès, modifications d&apos;emploi du temps, inscriptions et suppressions
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <Button
-              onClick={loadLogs}
-              variant="outline"
-              size="sm"
-              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />}
-            >
-              Actualiser
-            </Button>
-            <Button
-              onClick={handleExportJson}
-              variant="secondary"
-              size="sm"
-              leftIcon={<Download className="w-3.5 h-3.5" />}
-            >
-              Exporter
-            </Button>
-          </div>
+    <DashboardLayout
+      role="admin"
+      userName="Administration HAS"
+      userEmail="direction@halil-academie.com"
+      matriculeOrTitle="ADM001"
+      pageTitle="Journal d'audit"
+      pageSubtitle="Traçabilité en temps réel des actions sensibles et opérations de gestion."
+    >
+      <div className="space-y-5">
+        {/* Actions */}
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            onClick={loadLogs}
+            variant="outline"
+            size="sm"
+            className="min-h-[42px]"
+            leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} strokeWidth={1.8} />}
+          >
+            Actualiser
+          </Button>
+          <Button
+            onClick={handleExportJson}
+            variant="secondary"
+            size="sm"
+            className="min-h-[42px]"
+            leftIcon={<Download className="w-3.5 h-3.5" strokeWidth={1.8} />}
+          >
+            Exporter
+          </Button>
         </div>
 
         {/* Info box statut */}
-        <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <Database className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <Database className="w-4 h-4" strokeWidth={1.8} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-800 dark:text-[#F5F7FA]">Système de journalisation actif</span>
+                <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">Journalisation active</span>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                  Temps Réel
+                  Temps réel
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0]">
-                {logs.length} événement(s) archivé(s) — Synchronisation Supabase &amp; stockage résilient
+              <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">
+                {logs.length} événement(s) archivé(s) — Synchronisation Supabase et stockage résilient
               </p>
             </div>
           </div>
           {logs.length > 0 && (
             <button
               onClick={handleClear}
-              className="text-xs text-red-600 dark:text-red-400 hover:underline cursor-pointer self-start sm:self-auto"
+              className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer self-start sm:self-auto"
             >
               Vider le journal
             </button>
@@ -214,22 +209,22 @@ export default function AdminAuditPage() {
         </div>
 
         {/* Filtres & Recherche */}
-        <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] p-4 shadow-xs space-y-3">
+        <div className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#687585]" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5a6a80] dark:text-[#687585]" strokeWidth={1.8} />
               <input
                 type="text"
                 placeholder="Rechercher par utilisateur, action, IP ou mot-clé..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-xs focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+                className="w-full min-h-[44px] pl-10 pr-3 rounded-[12px] border border-transparent focus:border-[#6093cb] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
               />
             </div>
             <select
               value={selectedAction}
               onChange={(e) => setSelectedAction(e.target.value)}
-              className="h-9 px-3 rounded-lg border border-slate-200 dark:border-[#263241] bg-white dark:bg-[#151D27] text-slate-900 dark:text-[#F5F7FA] text-xs focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+              className="min-h-[44px] px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             >
               <option value="ALL">Tous les événements ({logs.length})</option>
               {ACTION_TYPES.map((a) => {
@@ -244,13 +239,13 @@ export default function AdminAuditPage() {
           </div>
 
           {/* Pastilles d'actions rapides */}
-          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 dark:border-[#263241]">
+          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#e6ebf2] dark:border-[#263241]">
             <button
               onClick={() => setSelectedAction("ALL")}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[32px] px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                 selectedAction === "ALL"
-                  ? "bg-[#0f2744] text-white dark:bg-[#e0521c]"
-                  : "bg-slate-100 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200"
+                  ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                  : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
               }`}
             >
               Tous
@@ -259,10 +254,10 @@ export default function AdminAuditPage() {
               <button
                 key={a.key}
                 onClick={() => setSelectedAction(a.key)}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`min-h-[32px] inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
                   selectedAction === a.key
-                    ? "ring-2 ring-[#0f2744] dark:ring-[#e0521c] font-bold"
-                    : "opacity-80 hover:opacity-100"
+                    ? "ring-2 ring-[#0e2643] dark:ring-[#e0511b] font-bold"
+                    : "opacity-85 hover:opacity-100"
                 } ${a.color}`}
               >
                 {a.icon}
@@ -273,7 +268,7 @@ export default function AdminAuditPage() {
         </div>
 
         {/* Table Journal */}
-        <div className="bg-white dark:bg-[#111821] rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
           <div className="p-4 border-b border-slate-100 dark:border-[#263241] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#0f2744] dark:text-[#e0521c]" />
@@ -367,9 +362,9 @@ export default function AdminAuditPage() {
                 </div>
                 <button
                   onClick={() => setSelectedEntry(null)}
-                  className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold"
+                  className="p-1.5 rounded-lg text-[#5a6a80] hover:text-[#0d1b2f] dark:hover:text-slate-200 hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] cursor-pointer"
                 >
-                  ✕
+                  <X className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
 
@@ -391,7 +386,7 @@ export default function AdminAuditPage() {
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-[#687585] block font-medium">Date &amp; Heure exacte :</span>
+                  <span className="text-slate-400 dark:text-[#687585] block font-medium">Date et heure exacte :</span>
                   <span className="text-slate-700 dark:text-[#AAB4C0]">{formatExactDate(selectedEntry.created_at)}</span>
                 </div>
                 {selectedEntry.details && (

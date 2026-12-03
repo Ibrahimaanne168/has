@@ -118,49 +118,41 @@ export default function AdminChatPage() {
       userName="Administration HAS"
       userEmail="direction@halil-academie.com"
       matriculeOrTitle="ADM001"
+      pageTitle="Modération du chat"
+      pageSubtitle="Créez et supervisez les salons de discussion des promotions."
     >
-      <div className="space-y-6 max-w-7xl mx-auto">
-        {/* Entête */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 dark:border-[#263241]">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f2744]/5 dark:bg-[#151D27] text-[#0f2744] dark:text-[#F5F7FA] text-[11px] font-semibold mb-2 border border-slate-200/90 dark:border-[#263241]">
-              <Sparkles className="w-3.5 h-3.5 text-[#e0521c]" />
-              <span>Supervision Académique & Modération</span>
-            </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              Gestion & Modération des Salons
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="md"
-              onClick={() => setIsPopupOpen(true)}
-              leftIcon={<MessagesSquare className="w-4 h-4 text-[#e0521c]" />}
-            >
-              Ouvrir {activeSalon.titre}
-            </Button>
-            <Button
-              variant="accent"
-              size="md"
-              onClick={() => setModalOpen(true)}
-              leftIcon={<Plus className="w-4 h-4" />}
-            >
-              Nouveau salon
-            </Button>
-          </div>
+      <div className="space-y-5">
+        {/* Actions */}
+        <div className="flex flex-wrap items-center justify-end gap-2.5">
+          <Button
+            variant="outline"
+            size="md"
+            onClick={() => setIsPopupOpen(true)}
+            leftIcon={<MessagesSquare className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />}
+            className="min-h-[44px]"
+          >
+            Ouvrir {activeSalon.titre}
+          </Button>
+          <Button
+            variant="accent"
+            size="md"
+            onClick={() => setModalOpen(true)}
+            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+            className="min-h-[44px]"
+          >
+            Nouveau salon
+          </Button>
         </div>
 
         {successMsg && (
-          <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 text-sm flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="p-4 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 text-sm flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
             <span>{successMsg}</span>
           </div>
         )}
 
         {/* Grille des Salons Actifs */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {salons.map((s) => {
             const isSelected = selectedSalonId === s.id;
             const isDeletable = s.id !== "general" && s.id !== "salon-l1" && s.id !== "salon-l2";
@@ -169,27 +161,27 @@ export default function AdminChatPage() {
               <div
                 key={s.id}
                 onClick={() => handleOpenRoom(s.id)}
-                className={`group cursor-pointer rounded-2xl p-5 transition-all duration-200 border bg-white dark:bg-[#111821] relative overflow-hidden flex flex-col justify-between ${
+                className={`group cursor-pointer rounded-[18px] p-5 transition-all duration-200 border bg-white dark:bg-[#111821] relative overflow-hidden flex flex-col justify-between ${
                   isSelected
-                    ? "border-[#0f2744] dark:border-[#e0521c] shadow-xl ring-2 ring-[#0f2744]/10 dark:ring-[#e0521c]/20"
-                    : "border-slate-200 dark:border-[#263241] hover:border-[#0f2744]/40 dark:hover:border-[#e0521c]/50 hover:shadow-lg"
+                    ? "border-[#0e2643] dark:border-[#e0511b] ring-2 ring-[#0e2643]/15 dark:ring-[#e0511b]/20"
+                    : "border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/40 dark:hover:border-[#e0511b]/50"
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-xl bg-[#0f2744] dark:bg-[#1a385c] text-white flex items-center justify-center shadow-sm">
+                    <div className="w-11 h-11 rounded-[12px] bg-[#0e2643] dark:bg-[#1a385c] text-white flex items-center justify-center">
                       {s.type === "general" ? (
-                        <MessagesSquare className="w-6 h-6 text-[#e0521c]" />
+                        <MessagesSquare className="w-5 h-5 text-[#e0511b]" strokeWidth={1.8} />
                       ) : s.type === "niveau" ? (
-                        <Users className="w-6 h-6 text-blue-400" />
+                        <Users className="w-5 h-5 text-blue-300" strokeWidth={1.8} />
                       ) : (
-                        <BookOpen className="w-6 h-6 text-emerald-400" />
+                        <BookOpen className="w-5 h-5 text-emerald-300" strokeWidth={1.8} />
                       )}
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-[#151D27] text-slate-700 dark:text-[#AAB4C0]">
-                        <Radio className="w-2.5 h-2.5 text-emerald-500 animate-pulse" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
+                        <Radio className="w-2.5 h-2.5 text-emerald-500" />
                         Actif
                       </span>
                       {isDeletable && (
@@ -200,29 +192,29 @@ export default function AdminChatPage() {
                             handleDeleteSalon(s.id, s.titre);
                           }}
                           title="Supprimer ce salon"
-                          className="p-1 text-slate-300 dark:text-[#687585] hover:text-red-600 dark:hover:text-rose-400 rounded-md transition-colors"
+                          className="p-1.5 text-[#5a6a80] dark:text-[#687585] hover:text-red-600 dark:hover:text-rose-400 rounded-[8px] transition-colors"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" strokeWidth={1.8} />
                         </button>
                       )}
                     </div>
                   </div>
 
-                  <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA] group-hover:text-[#e0521c] dark:group-hover:text-[#e0521c] transition-colors mb-1 truncate">
+                  <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] group-hover:text-[#c2410c] dark:group-hover:text-[#f69562] transition-colors mb-1 truncate">
                     {s.titre}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C0] leading-relaxed line-clamp-2 mb-3">
+                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed line-clamp-2 mb-3">
                     {s.description}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 dark:border-[#263241] flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-slate-400 dark:text-[#687585]">
+                <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between">
+                  <span className="text-[11px] font-mono text-[#5a6a80] dark:text-[#687585]">
                     ID: {s.id}
                   </span>
-                  <div className="flex items-center gap-1 text-xs font-bold text-[#0f2744] dark:text-[#F5F7FA] group-hover:text-[#e0521c] dark:group-hover:text-[#e0521c] transition-colors">
-                    <span>Ouvrir chat</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  <div className="flex items-center gap-1 text-xs font-bold text-[#0e2643] dark:text-[#F5F7FA] group-hover:text-[#c2410c] dark:group-hover:text-[#f69562] transition-colors">
+                    <span>Ouvrir le chat</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.8} />
                   </div>
                 </div>
               </div>

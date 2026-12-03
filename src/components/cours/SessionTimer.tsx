@@ -83,12 +83,14 @@ function getSessionConfig(niveau: Niveau): SessionConfig {
 interface SessionTimerProps {
   niveau: Niveau;
   variant?: "full" | "compact" | "banner";
+  onlyWhenUrgent?: boolean;
   className?: string;
 }
 
 export function SessionTimer({
   niveau,
   variant = "full",
+  onlyWhenUrgent = false,
   className = "",
 }: SessionTimerProps) {
   const config = useMemo(() => getSessionConfig(niveau), [niveau]);
@@ -137,10 +139,10 @@ export function SessionTimer({
     niveau === "NB"
       ? "from-[#0f2744] via-[#16365c] to-[#0f2744]"
       : niveau === "L1"
-      ? "from-[#1a3c5e] via-[#1f4a75] to-[#1a3c5e]"
-      : niveau === "L2"
-      ? "from-[#0f2744] via-[#152e55] to-[#0f2744]"
-      : "from-[#0f2744] via-[#1b314b] to-[#0f2744]";
+        ? "from-[#1a3c5e] via-[#1f4a75] to-[#1a3c5e]"
+        : niveau === "L2"
+          ? "from-[#0f2744] via-[#152e55] to-[#0f2744]"
+          : "from-[#0f2744] via-[#1b314b] to-[#0f2744]";
 
   const accentColor =
     niveau === "NB" ? "#e0521c" : niveau === "L1" ? "#3b82f6" : niveau === "L2" ? "#6366f1" : "#94a3b8";
@@ -149,58 +151,58 @@ export function SessionTimer({
     niveau === "NB"
       ? "border-[#e0521c]/40"
       : niveau === "L1"
-      ? "border-blue-500/40"
-      : niveau === "L2"
-      ? "border-indigo-500/40"
-      : "border-slate-500/40";
+        ? "border-blue-500/40"
+        : niveau === "L2"
+          ? "border-indigo-500/40"
+          : "border-slate-500/40";
 
   const badgeClass =
     niveau === "NB"
       ? "bg-[#e0521c] text-white"
       : niveau === "L1"
-      ? "bg-blue-600 text-white"
-      : niveau === "L2"
-      ? "bg-indigo-600 text-white"
-      : "bg-slate-600 text-white";
+        ? "bg-blue-600 text-white"
+        : niveau === "L2"
+          ? "bg-indigo-600 text-white"
+          : "bg-slate-600 text-white";
 
   const sepClass =
     niveau === "NB"
       ? "text-[#e0521c]"
       : niveau === "L1"
-      ? "text-blue-400"
-      : niveau === "L2"
-      ? "text-indigo-400"
-      : "text-slate-300";
+        ? "text-blue-400"
+        : niveau === "L2"
+          ? "text-indigo-400"
+          : "text-slate-300";
 
   const secBlockClass =
     niveau === "NB"
       ? "bg-[#e0521c]/25 border-[#e0521c]/40"
       : niveau === "L1"
-      ? "bg-blue-500/25 border-blue-400/40"
-      : niveau === "L2"
-      ? "bg-indigo-500/25 border-indigo-400/40"
-      : "bg-slate-500/25 border-slate-400/40";
+        ? "bg-blue-500/25 border-blue-400/40"
+        : niveau === "L2"
+          ? "bg-indigo-500/25 border-indigo-400/40"
+          : "bg-slate-500/25 border-slate-400/40";
 
   const secTextClass =
     niveau === "NB"
       ? "text-[#e0521c]"
       : niveau === "L1"
-      ? "text-blue-300"
-      : niveau === "L2"
-      ? "text-indigo-300"
-      : "text-slate-200";
+        ? "text-blue-300"
+        : niveau === "L2"
+          ? "text-indigo-300"
+          : "text-slate-200";
 
   // ── VARIANT BANNER ──
   if (variant === "banner") {
     if (phase === "ended") return null;
+    if (onlyWhenUrgent && !isAlertRed) return null;
     return (
       <aside
         aria-label={`Alerte session ${niveau}`}
-        className={`w-full py-2 px-3 sm:px-4 text-xs font-semibold flex items-center justify-between gap-3 transition-colors ${
-          isAlertRed
+        className={`w-full py-2 px-3 sm:px-4 text-xs font-semibold flex items-center justify-between gap-3 transition-colors ${isAlertRed
             ? "bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white shadow-md animate-pulse"
             : `bg-gradient-to-r ${bgGradient} text-white border-b border-orange-500/30`
-        } ${className}`}
+          } ${className}`}
       >
         <div className="flex items-center gap-2 min-w-0">
           {isAlertRed ? (
@@ -214,10 +216,10 @@ export function SessionTimer({
                 {niveau === "NB"
                   ? "Dernière ligne droite Session NB ! Moins de 5 jours"
                   : niveau === "L1"
-                  ? "Fermeture Licence 1 imminente ! Moins de 5 jours"
-                  : niveau === "L2"
-                  ? "Fermeture Licence 2 imminente ! Moins de 5 jours"
-                  : "Fermeture de session — Moins de 5 jours restants"}
+                    ? "Fermeture Licence 1 imminente ! Moins de 5 jours"
+                    : niveau === "L2"
+                      ? "Fermeture Licence 2 imminente ! Moins de 5 jours"
+                      : "Fermeture de session — Moins de 5 jours restants"}
               </strong>
             ) : (
               <span>{config.bannerText}</span>
@@ -243,44 +245,28 @@ export function SessionTimer({
   if (variant === "compact") {
     return (
       <div
-        className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 transition-all ${
+        className={`px-3 py-2.5 rounded-[12px] border flex items-center justify-between gap-2.5 transition-all ${
           isAlertRed
-            ? "bg-red-500/15 border-red-500 text-red-900 dark:text-red-200"
-            : "bg-slate-50 dark:bg-[#151D27] border-slate-200 dark:border-[#263241] text-slate-800 dark:text-[#F5F7FA]"
+            ? "bg-red-500/10 border-red-500/50 text-red-900 dark:text-red-200"
+            : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA]"
         } ${className}`}
       >
-        <div className="flex items-center gap-2">
-          {isAlertRed ? (
-            <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
-          ) : (
-            <Sparkles className="w-4 h-4 shrink-0" style={{ color: accentColor }} />
-          )}
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider">
-              {isAlertRed ? "Fin imminente (≤ 5 jours)" : config.shortLabel}
-            </div>
-            <div className="text-[10px] text-slate-500 dark:text-[#AAB4C0]">
-              Jusqu&apos;au {config.endDateLabel}
-            </div>
+        <div className="min-w-0">
+          <div className="text-[11px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
+            {isAlertRed ? "Fin imminente" : "Session académique"}
+          </div>
+          <div className="text-[10px] text-[#5a6a80] dark:text-[#AAB4C0] truncate">
+            {config.shortLabel}
           </div>
         </div>
-        <div className="flex items-center gap-1 font-mono font-black text-xs">
-          {[
-            { val: timeLeft.days, unit: "j" },
-            { val: timeLeft.hours, unit: "h" },
-            { val: timeLeft.minutes, unit: "m" },
-          ].map((item, i) => (
-            <React.Fragment key={i}>
-              {i > 0 && <span>:</span>}
-              <span className={`px-2 py-1 rounded ${isAlertRed ? "bg-red-600 text-white" : "bg-[#0f2744] text-white"}`}>
-                {String(item.val).padStart(2, "0")}{item.unit}
-              </span>
-            </React.Fragment>
-          ))}
-          <span>:</span>
-          <span className="px-2 py-1 rounded text-white" style={{ backgroundColor: accentColor }}>
-            {String(timeLeft.seconds).padStart(2, "0")}s
-          </span>
+        <div
+          className={`shrink-0 font-mono font-bold text-[12px] tabular-nums ${
+            isAlertRed ? "text-red-600 dark:text-red-400" : "text-[#0e2643] dark:text-[#F5F7FA]"
+          }`}
+        >
+          {String(timeLeft.days).padStart(2, "0")}j{" "}
+          {String(timeLeft.hours).padStart(2, "0")}h{" "}
+          {String(timeLeft.minutes).padStart(2, "0")}m
         </div>
       </div>
     );
@@ -289,11 +275,10 @@ export function SessionTimer({
   // ── VARIANT FULL ──
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white border transition-all duration-300 shadow-md ${
-        isAlertRed
+      className={`relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white border transition-all duration-300 shadow-md ${isAlertRed
           ? "bg-gradient-to-br from-red-900 via-rose-900 to-red-950 border-red-500/80 shadow-red-900/30"
           : `bg-gradient-to-br ${bgGradient} ${accentBorderClass} shadow-slate-900/10`
-      } ${className}`}
+        } ${className}`}
     >
       {/* Halos décoratifs */}
       <div
@@ -310,9 +295,8 @@ export function SessionTimer({
         <div className="space-y-1.5 max-w-lg">
           <div className="flex items-center gap-2 flex-wrap">
             <span
-              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-xs ${
-                isAlertRed ? "bg-red-600 text-white animate-pulse" : badgeClass
-              }`}
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-xs ${isAlertRed ? "bg-red-600 text-white animate-pulse" : badgeClass
+                }`}
             >
               {isAlertRed ? (
                 <>
@@ -335,16 +319,16 @@ export function SessionTimer({
             {phase === "before_start"
               ? "Démarrage imminent des cours"
               : isAlertRed
-              ? `Dernière ligne droite — Fin de la session le ${config.endDateLabel} !`
-              : "Session en cours — Compte à rebours"}
+                ? `Dernière ligne droite — Fin de la session le ${config.endDateLabel} !`
+                : "Session en cours — Compte à rebours"}
           </h3>
 
           <p className="text-xs text-slate-300 leading-relaxed">
             {phase === "before_start"
               ? "Vos cours démarrent prochainement. Préparez-vous !"
               : isAlertRed
-              ? `Attention : la session s'achève bientôt. Profitez des dernières séances !`
-              : config.description}
+                ? `Attention : la session s'achève bientôt. Profitez des dernières séances !`
+                : config.description}
           </p>
         </div>
 
@@ -358,9 +342,8 @@ export function SessionTimer({
             ].map((item, i) => (
               <React.Fragment key={i}>
                 <div
-                  className={`flex flex-col items-center justify-center min-w-[56px] sm:min-w-[64px] py-2 px-2.5 rounded-xl backdrop-blur-md border shadow-inner ${
-                    isAlertRed ? "bg-red-600/30 border-red-400/40" : "bg-white/10 border-white/15"
-                  }`}
+                  className={`flex flex-col items-center justify-center min-w-[56px] sm:min-w-[64px] py-2 px-2.5 rounded-xl backdrop-blur-md border shadow-inner ${isAlertRed ? "bg-red-600/30 border-red-400/40" : "bg-white/10 border-white/15"
+                    }`}
                 >
                   <span className="font-mono text-xl sm:text-2xl font-black text-white leading-none">
                     {String(item.val).padStart(2, "0")}
@@ -378,9 +361,8 @@ export function SessionTimer({
             <span className={`text-xl font-black ${isAlertRed ? "text-amber-300" : sepClass}`}>:</span>
 
             <div
-              className={`flex flex-col items-center justify-center min-w-[56px] sm:min-w-[64px] py-2 px-2.5 rounded-xl backdrop-blur-md border shadow-inner ${
-                isAlertRed ? "bg-amber-400/30 border-amber-300/50" : secBlockClass
-              }`}
+              className={`flex flex-col items-center justify-center min-w-[56px] sm:min-w-[64px] py-2 px-2.5 rounded-xl backdrop-blur-md border shadow-inner ${isAlertRed ? "bg-amber-400/30 border-amber-300/50" : secBlockClass
+                }`}
             >
               <span className={`font-mono text-xl sm:text-2xl font-black leading-none ${isAlertRed ? "text-amber-200" : secTextClass}`}>
                 {String(timeLeft.seconds).padStart(2, "0")}

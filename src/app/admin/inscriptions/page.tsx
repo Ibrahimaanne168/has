@@ -167,31 +167,18 @@ export default function AdminInscriptionsPage() {
       userName="Administration HAS"
       userEmail="admin@has.sn"
       matriculeOrTitle="Directeur des Admissions"
+      pageTitle="Validation des inscriptions"
+      pageSubtitle="Examinez, acceptez ou refusez les demandes avec notification email automatique."
     >
-      <div className="space-y-6">
-        {/* En-tête de la page */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-[#111821] border border-slate-200/90 dark:border-[#263241] rounded-2xl p-6 shadow-sm">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#e0521c]">
-                Portail des Admissions & Validation
-              </p>
-            </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-              Validation des Inscriptions
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C0] max-w-2xl">
-              Examinez, acceptez ou refusez les demandes des nouveaux étudiants. Toute décision envoie automatiquement un email officiel (Resend) avec un lien direct vers le site.
-            </p>
-          </div>
-
+      <div className="space-y-5">
+        {/* Barre d'action actualisation */}
+        <div className="flex justify-end">
           <button
             onClick={loadCandidates}
             disabled={isLoading}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#151D27] hover:bg-slate-200 dark:hover:bg-[#1e293b] text-slate-700 dark:text-[#F5F7FA] text-xs font-semibold border border-slate-200 dark:border-[#263241] transition-colors cursor-pointer shrink-0"
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-[12px] bg-white dark:bg-[#111821] hover:bg-[#eef2f7] dark:hover:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] text-xs font-semibold border border-[#e6ebf2] dark:border-[#263241] transition-colors cursor-pointer shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} strokeWidth={1.8} />
             <span>Actualiser</span>
           </button>
         </div>
@@ -199,7 +186,7 @@ export default function AdminInscriptionsPage() {
         {/* Bannière de notification flash */}
         {notification && (
           <div
-            className={`p-4 rounded-xl border flex items-start justify-between gap-3 animate-in fade-in duration-200 ${
+            className={`p-4 rounded-[16px] border flex items-start justify-between gap-3 ${
               notification.type === "success"
                 ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200"
                 : "bg-red-50 dark:bg-rose-950/30 border-red-200 dark:border-rose-800 text-red-900 dark:text-rose-200"
@@ -207,187 +194,187 @@ export default function AdminInscriptionsPage() {
           >
             <div className="flex items-start gap-2.5">
               {notification.type === "success" ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" strokeWidth={1.8} />
               ) : (
-                <AlertCircle className="w-5 h-5 text-red-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-red-600 dark:text-rose-400 shrink-0 mt-0.5" strokeWidth={1.8} />
               )}
               <p className="text-xs sm:text-sm font-medium leading-relaxed">{notification.message}</p>
             </div>
             <button
               onClick={() => setNotification(null)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
+              className="text-[#5a6a80] hover:text-[#0d1b2f] dark:hover:text-slate-200 p-1 cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" strokeWidth={1.8} />
             </button>
           </div>
         )}
 
         {/* Compteurs statistiques */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           <div
             onClick={() => setStatusFilter("pending")}
-            className={`p-4 rounded-xl border transition-all cursor-pointer ${
+            className={`p-4 rounded-[16px] border border-t-[3px] border-t-amber-500 transition-all cursor-pointer ${
               statusFilter === "pending"
-                ? "bg-amber-50/80 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700 shadow-sm ring-2 ring-amber-400/20"
-                : "bg-white dark:bg-[#111821] border-slate-200 dark:border-[#263241] hover:border-amber-300"
+                ? "bg-amber-50/70 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700"
+                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-amber-300"
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
                 En attente
               </span>
-              <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" strokeWidth={1.8} />
             </div>
-            <p className="text-2xl font-serif font-bold text-slate-900 dark:text-[#F5F7FA]">
+            <p className="text-2xl font-serif font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
               {counts.pending}
             </p>
-            <p className="text-[11px] text-slate-400 dark:text-[#687585] mt-0.5">Nouvelles inscriptions</p>
+            <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-0.5">Nouvelles inscriptions</p>
           </div>
 
           <div
             onClick={() => setStatusFilter("expired")}
-            className={`p-4 rounded-xl border transition-all cursor-pointer ${
+            className={`p-4 rounded-[16px] border border-t-[3px] border-t-[#e0511b] transition-all cursor-pointer ${
               statusFilter === "expired"
-                ? "bg-orange-50/80 dark:bg-orange-950/30 border-orange-300 dark:border-orange-700 shadow-sm ring-2 ring-orange-400/20"
-                : "bg-white dark:bg-[#111821] border-slate-200 dark:border-[#263241] hover:border-orange-300"
+                ? "bg-orange-50/70 dark:bg-orange-950/30 border-orange-300 dark:border-orange-700"
+                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-orange-300"
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#e0521c] dark:text-orange-400">
-                Paiement Expiré
+              <span className="text-xs font-semibold text-[#c2410c] dark:text-orange-400">
+                Paiement expiré
               </span>
-              <AlertCircle className="w-4 h-4 text-[#e0521c]" />
+              <AlertCircle className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
             </div>
-            <p className="text-2xl font-serif font-bold text-slate-900 dark:text-[#F5F7FA]">
+            <p className="text-2xl font-serif font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
               {counts.expired}
             </p>
-            <p className="text-[11px] text-slate-400 dark:text-[#687585] mt-0.5">À révalider (+1 mois)</p>
+            <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-0.5">À revalider (+1 mois)</p>
           </div>
 
           <div
             onClick={() => setStatusFilter("valide")}
-            className={`p-4 rounded-xl border transition-all cursor-pointer ${
+            className={`p-4 rounded-[16px] border border-t-[3px] border-t-emerald-500 transition-all cursor-pointer ${
               statusFilter === "valide"
-                ? "bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 shadow-sm ring-2 ring-emerald-400/20"
-                : "bg-white dark:bg-[#111821] border-slate-200 dark:border-[#263241] hover:border-emerald-300"
+                ? "bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700"
+                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-emerald-300"
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Validés & Actifs
+              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                Validés
               </span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />
             </div>
-            <p className="text-2xl font-serif font-bold text-slate-900 dark:text-[#F5F7FA]">
+            <p className="text-2xl font-serif font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
               {counts.validated}
             </p>
-            <p className="text-[11px] text-slate-400 dark:text-[#687585] mt-0.5">Cotisation à jour</p>
+            <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-0.5">Cotisation à jour</p>
           </div>
 
           <div
             onClick={() => setStatusFilter("refuse")}
-            className={`p-4 rounded-xl border transition-all cursor-pointer ${
+            className={`p-4 rounded-[16px] border border-t-[3px] border-t-rose-500 transition-all cursor-pointer ${
               statusFilter === "refuse"
-                ? "bg-rose-50/80 dark:bg-rose-950/30 border-rose-300 dark:border-rose-700 shadow-sm ring-2 ring-rose-400/20"
-                : "bg-white dark:bg-[#111821] border-slate-200 dark:border-[#263241] hover:border-rose-300"
+                ? "bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-700"
+                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-rose-300"
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+              <span className="text-xs font-semibold text-rose-700 dark:text-rose-400">
                 Refusés
               </span>
-              <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+              <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" strokeWidth={1.8} />
             </div>
-            <p className="text-2xl font-serif font-bold text-slate-900 dark:text-[#F5F7FA]">
+            <p className="text-2xl font-serif font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
               {counts.rejected}
             </p>
-            <p className="text-[11px] text-slate-400 dark:text-[#687585] mt-0.5">Dossiers non retenus</p>
+            <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-0.5">Dossiers non retenus</p>
           </div>
 
           <div
             onClick={() => setStatusFilter("all")}
-            className={`p-4 rounded-xl border transition-all cursor-pointer ${
+            className={`col-span-2 sm:col-span-1 p-4 rounded-[16px] border border-t-[3px] border-t-[#0e2643] transition-all cursor-pointer ${
               statusFilter === "all"
-                ? "bg-slate-100 dark:bg-[#151D27] border-slate-400 dark:border-slate-600 shadow-sm ring-2 ring-slate-400/20"
-                : "bg-white dark:bg-[#111821] border-slate-200 dark:border-[#263241] hover:border-slate-300"
+                ? "bg-[#eef2f7] dark:bg-[#151D27] border-[#0e2643]/40 dark:border-slate-600"
+                : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/40"
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-[#AAB4C0]">
+              <span className="text-xs font-semibold text-[#0e2643] dark:text-[#AAB4C0]">
                 Total
               </span>
-              <User className="w-4 h-4 text-slate-500" />
+              <User className="w-4 h-4 text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} />
             </div>
-            <p className="text-2xl font-serif font-bold text-slate-900 dark:text-[#F5F7FA]">
+            <p className="text-2xl font-serif font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
               {counts.total}
             </p>
-            <p className="text-[11px] text-slate-400 dark:text-[#687585] mt-0.5">Tous les étudiants</p>
+            <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-0.5">Tous les étudiants</p>
           </div>
         </div>
 
         {/* Barre de recherche et filtres d'onglets */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#111821] border border-slate-200/90 dark:border-[#263241] rounded-xl p-3 shadow-xs">
-          <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[16px] p-3.5">
+          <div className="flex items-center gap-1.5 w-full lg:w-auto overflow-x-auto pb-1 lg:pb-0">
             <button
               onClick={() => setStatusFilter("pending")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                 statusFilter === "pending"
-                  ? "bg-[#0f2744] text-white dark:bg-[#e0521c]"
-                  : "bg-slate-50 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-100"
+                  ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                  : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
               }`}
             >
               En attente ({counts.pending})
             </button>
             <button
               onClick={() => setStatusFilter("expired")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                 statusFilter === "expired"
-                  ? "bg-[#e0521c] text-white"
-                  : "bg-orange-50 dark:bg-orange-950/40 text-[#e0521c] dark:text-orange-300 hover:bg-orange-100"
+                  ? "bg-[#e0511b] text-white"
+                  : "bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] dark:text-orange-300 hover:bg-orange-100"
               }`}
             >
               Paiement expiré ({counts.expired})
             </button>
             <button
               onClick={() => setStatusFilter("valide")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                 statusFilter === "valide"
-                  ? "bg-[#0f2744] text-white dark:bg-[#e0521c]"
-                  : "bg-slate-50 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-100"
+                  ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                  : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
               }`}
             >
               Validés ({counts.validated})
             </button>
             <button
               onClick={() => setStatusFilter("refuse")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                 statusFilter === "refuse"
-                  ? "bg-[#0f2744] text-white dark:bg-[#e0521c]"
-                  : "bg-slate-50 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-100"
+                  ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                  : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
               }`}
             >
               Refusés ({counts.rejected})
             </button>
             <button
               onClick={() => setStatusFilter("all")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                 statusFilter === "all"
-                  ? "bg-[#0f2744] text-white dark:bg-[#e0521c]"
-                  : "bg-slate-50 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-100"
+                  ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                  : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
               }`}
             >
               Tous ({counts.total})
             </button>
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <div className="relative w-full lg:w-72">
+            <Search className="w-4 h-4 text-[#5a6a80] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
             <input
               type="text"
               placeholder="Rechercher par nom, email, tél..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] rounded-lg text-xs text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0f2744] dark:focus:ring-[#e0521c]"
+              className="w-full min-h-[44px] pl-10 pr-3 py-2 bg-[#eef2f7] dark:bg-[#151D27] border border-transparent focus:border-[#6093cb] rounded-[12px] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
           </div>
         </div>
@@ -460,11 +447,11 @@ export default function AdminInscriptionsPage() {
               return (
                 <div
                   key={c.id}
-                  className="bg-white dark:bg-[#111821] border border-slate-200/90 dark:border-[#263241] rounded-2xl p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all hover:border-slate-300 dark:hover:border-slate-700"
+                  className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all hover:border-[#0e2643]/30 dark:hover:border-slate-700"
                 >
                   {/* Informations de base */}
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0f2744] to-[#1e3a8a] text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
+                    <div className="w-11 h-11 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-base shrink-0">
                       {(c.full_name || "E").charAt(0).toUpperCase()}
                     </div>
 
@@ -475,29 +462,29 @@ export default function AdminInscriptionsPage() {
                         </h3>
 
                         {isPending && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                            <Clock className="w-3 h-3 animate-pulse" />
-                            En attente de validation
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            <Clock className="w-3 h-3" strokeWidth={1.8} />
+                            En attente
                           </span>
                         )}
 
                         {isValidated && !c.payment_info?.isExpired && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                            <CheckCircle2 className="w-3 h-3" />
-                            Validé • Échéance : {c.payment_info?.shortExpirationDate}
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            <CheckCircle2 className="w-3 h-3" strokeWidth={1.8} />
+                            Validé · Échéance : {c.payment_info?.shortExpirationDate}
                           </span>
                         )}
 
                         {isValidated && c.payment_info?.isExpired && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-orange-100 dark:bg-orange-950/60 text-[#e0521c] dark:text-orange-300 border border-orange-200 dark:border-orange-800 animate-pulse">
-                            <AlertCircle className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-orange-100 dark:bg-orange-950/60 text-[#c2410c] dark:text-orange-300 border border-orange-200 dark:border-orange-800">
+                            <AlertCircle className="w-3 h-3" strokeWidth={1.8} />
                             Paiement expiré le {c.payment_info?.shortExpirationDate}
                           </span>
                         )}
 
                         {isRejected && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
-                            <XCircle className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                            <XCircle className="w-3 h-3" strokeWidth={1.8} />
                             Refusé
                           </span>
                         )}
@@ -554,19 +541,19 @@ export default function AdminInscriptionsPage() {
                           type="button"
                           disabled={actionLoading === c.id}
                           onClick={() => handleAction(c.id, "accept")}
-                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                          className="min-h-[42px] flex items-center gap-1.5 px-4 py-2 rounded-[12px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                         >
-                          <Check className="w-3.5 h-3.5" />
-                          <span>{actionLoading === c.id ? "Traitement..." : "Accepter l'inscription"}</span>
+                          <Check className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          <span>{actionLoading === c.id ? "Traitement..." : "Accepter"}</span>
                         </button>
 
                         <button
                           type="button"
                           disabled={actionLoading === c.id}
                           onClick={() => handleAction(c.id, "reject")}
-                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                          className="min-h-[42px] flex items-center gap-1.5 px-4 py-2 rounded-[12px] bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200 dark:border-rose-800 text-xs font-bold transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                         >
-                          <X className="w-3.5 h-3.5" />
+                          <X className="w-3.5 h-3.5" strokeWidth={1.8} />
                           <span>Refuser</span>
                         </button>
                       </>
@@ -627,8 +614,8 @@ export default function AdminInscriptionsPage() {
                           className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 transition-colors cursor-pointer"
                           title="Réexaminer et activer le compte"
                         >
-                          <UserCheck className="w-3.5 h-3.5" />
-                          <span>Réexaminer &amp; Accepter</span>
+                          <UserCheck className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          <span>Réexaminer et Accepter</span>
                         </button>
 
                         <button

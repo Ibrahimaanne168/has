@@ -5,7 +5,7 @@ import {
   Clock, Video, VideoOff, Plus, Trash2, Edit2, CheckCircle2, Copy,
   ExternalLink, X, Save, BookOpen,
   Calendar, Layers, Table as TableIcon, Filter, RotateCcw,
-  Mail, Loader2,
+  Mail, Loader2, User,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/Button";
@@ -569,7 +569,7 @@ export default function AdminEDTPage() {
     savePromoSlots(activeNiveau, next);
     pushSeancesToServer(seances, "direction@halil-academie.com", newSlotsMap as any);
     const promoNom = activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`;
-    flash(`✓ Ligne horaire « ${slotStr} » ajoutée à l'EDT ${promoNom}`);
+    flash(`Ligne horaire « ${slotStr} » ajoutée à l'EDT ${promoNom}`);
     setAddLineModalOpen(false);
   };
 
@@ -636,7 +636,7 @@ export default function AdminEDTPage() {
         jour: newSeance.jour,
       },
     });
-    flash(`✓ Cours « ${s.matiere_nom} » dupliqué`);
+    flash(`Cours « ${s.matiere_nom} » dupliqué`);
   };
 
   // Supprimer une séance
@@ -703,7 +703,7 @@ export default function AdminEDTPage() {
       },
     });
 
-    flash(`✓ Cours enregistré : ${seanceData.matiere_nom} (${seanceData.jour})${seanceData.meet_url ? " · Lien Meet sauvegardé et synchronisé" : ""}`);
+    flash(`Cours enregistré : ${seanceData.matiere_nom} (${seanceData.jour})${seanceData.meet_url ? " · Lien Meet sauvegardé et synchronisé" : ""}`);
     setModalOpen(false);
   };
 
@@ -738,7 +738,7 @@ export default function AdminEDTPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur lors de l'envoi");
-      flash(`✓ ${data.message || `Rappels envoyés (${data.sentCount || 0} emails).`}`);
+      flash(data.message || `Rappels envoyés (${data.sentCount || 0} emails).`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erreur inconnue";
       alert(`Erreur d'envoi des rappels : ${msg}`);
@@ -767,7 +767,7 @@ export default function AdminEDTPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur lors de l'envoi");
-      flash(`✓ ${data.message || `Rappel envoyé pour ${seance.matiere_nom} (${data.sentCount || 0} emails).`}`);
+      flash(data.message || `Rappel envoyé pour ${seance.matiere_nom} (${data.sentCount || 0} emails).`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erreur inconnue";
       alert(`Erreur d'envoi du rappel : ${msg}`);
@@ -813,7 +813,7 @@ export default function AdminEDTPage() {
     try {
       await clearAllMeetLinks();
       reloadData();
-      flash("✓ Tous les liens Google Meet ont été supprimés avec succès. Les professeurs les créeront au moment voulu.");
+      flash("Tous les liens Google Meet ont été supprimés avec succès. Les professeurs les créeront au moment voulu.");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erreur";
       alert(`Erreur lors de la suppression des liens Meet : ${msg}`);
@@ -823,95 +823,88 @@ export default function AdminEDTPage() {
   };
 
   return (
-    <DashboardLayout role="admin" userName="Administration HAS" userEmail="direction@halil-academie.com" matriculeOrTitle="ADM001">
-      <div className="space-y-6">
+    <DashboardLayout
+      role="admin"
+      userName="Administration HAS"
+      userEmail="direction@halil-academie.com"
+      matriculeOrTitle="ADM001"
+      pageTitle="Emplois du temps"
+      pageSubtitle="Un emploi du temps par promotion avec filières MPI, SML et MIASS."
+    >
+      <div className="space-y-5">
 
         {/* ── BANDEAU AUTOMATISATION 40MIN ─────────────────────────────── */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 bg-blue-50/90 dark:bg-blue-950/40 border border-blue-200/90 dark:border-blue-900/60 rounded-xl shadow-xs">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[16px]">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <p className="text-xs text-blue-950 dark:text-blue-200">
-              <strong className="font-bold text-[#0f2744] dark:text-blue-100">Automatisme 40 min actif :</strong> Des emails de rappel sont envoyés automatiquement 40 minutes avant chaque cours de la semaine pour inviter les étudiants concernés à rejoindre leur séance sur le portail.
+            <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 shrink-0" />
+            <p className="text-xs text-[#0d1b2f] dark:text-blue-200 leading-relaxed">
+              <strong className="font-bold text-[#0e2643] dark:text-blue-100">Automatisme 40 min actif :</strong> Des rappels par email sont envoyés 40 minutes avant chaque séance aux étudiants concernés.
             </p>
           </div>
           <button
             type="button"
             onClick={handleTestAuto40min}
             disabled={isSendingReminder}
-            className="text-[11px] font-bold text-blue-700 dark:text-blue-300 hover:text-blue-900 dark:hover:text-blue-100 underline whitespace-nowrap cursor-pointer transition-colors"
+            className="text-xs font-bold text-[#c2410c] dark:text-[#f69562] hover:underline whitespace-nowrap cursor-pointer transition-colors"
           >
-            Tester l&apos;automatisme 40 min &rarr;
+            Tester l&apos;automatisme 40 min
           </button>
         </div>
 
-        {/* ── EN-TÊTE PRINCIPAL ────────────────────────────────────── */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Calendar className="w-4 h-4 text-[#e0521c]" />
-              <span className="text-[11px] font-bold tracking-wider uppercase text-[#e0521c]">
-                Emplois du Temps HAS
-              </span>
-            </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
-              Grille Tableau des Cours
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-[#AAB4C0] mt-1">
-              Un seul emploi du temps par promotion (<strong>Licence 1</strong> et <strong>Licence 2</strong>) avec filières différenciées (<strong>MPI</strong>, <strong>SML</strong>, <strong>MIASS</strong>).
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <Button
-              onClick={handleSendDayReminders}
-              variant="outline"
-              size="sm"
-              disabled={isSendingReminder}
-              leftIcon={
-                isSendingReminder ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#e0521c]" />
-                ) : (
-                  <Mail className="w-4 h-4 text-[#e0521c]" />
-                )
-              }
-              title="Envoyer un rappel par email aux étudiants pour les cours du jour"
-            >
-              {isSendingReminder ? "Envoi du rappel..." : "Rappel Email Cours"}
-            </Button>
-            <Button
-              onClick={() => setAddLineModalOpen(true)}
-              variant="outline"
-              size="sm"
-              leftIcon={<Plus className="w-4 h-4 text-[#e0521c]" />}
-            >
-              Ajouter une ligne
-            </Button>
-            <Button
-              onClick={() => openAddModal("Lundi")}
-              variant="accent"
-              size="sm"
-              leftIcon={<Plus className="w-4 h-4" />}
-            >
-              Nouveau Cours
-            </Button>
-            <Button
-              onClick={handleClearAllMeets}
-              variant="outline"
-              size="sm"
-              disabled={isClearingMeets}
-              leftIcon={
-                isClearingMeets ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
-                ) : (
-                  <VideoOff className="w-4 h-4 text-rose-500" />
-                )
-              }
-              className="border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-700 dark:text-rose-300"
-              title="Supprimer tous les liens Google Meet existants. Les professeurs les créeront au moment voulu (1h avant leur cours)."
-            >
-              {isClearingMeets ? "Suppression..." : "Supprimer tous les Meet"}
-            </Button>
-          </div>
+        {/* ── ACTIONS PRINCIPALES ────────────────────────────────────── */}
+        <div className="flex items-center justify-end gap-2 flex-wrap">
+          <Button
+            onClick={handleSendDayReminders}
+            variant="outline"
+            size="sm"
+            disabled={isSendingReminder}
+            className="min-h-[42px]"
+            leftIcon={
+              isSendingReminder ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#e0511b]" />
+              ) : (
+                <Mail className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
+              )
+            }
+            title="Envoyer un rappel par email aux étudiants pour les cours du jour"
+          >
+            {isSendingReminder ? "Envoi du rappel..." : "Rappel email cours"}
+          </Button>
+          <Button
+            onClick={() => setAddLineModalOpen(true)}
+            variant="outline"
+            size="sm"
+            className="min-h-[42px]"
+            leftIcon={<Plus className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />}
+          >
+            Ajouter une ligne
+          </Button>
+          <Button
+            onClick={() => openAddModal("Lundi")}
+            variant="accent"
+            size="sm"
+            className="min-h-[42px]"
+            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+          >
+            Nouveau cours
+          </Button>
+          <Button
+            onClick={handleClearAllMeets}
+            variant="outline"
+            size="sm"
+            disabled={isClearingMeets}
+            leftIcon={
+              isClearingMeets ? (
+                <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
+              ) : (
+                <VideoOff className="w-4 h-4 text-rose-500" strokeWidth={1.8} />
+              )
+            }
+            className="min-h-[42px] border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-700 dark:text-rose-300"
+            title="Supprimer tous les liens Google Meet existants."
+          >
+            {isClearingMeets ? "Suppression..." : "Supprimer tous les Meet"}
+          </Button>
         </div>
 
         {/* Message Flash */}
@@ -922,8 +915,8 @@ export default function AdminEDTPage() {
           </div>
         )}
 
-        {/* ── SÉLECTION DES PROMOTIONS (NB vs L1 vs L2) & FILTRES ─────────── */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-2 bg-slate-100/90 dark:bg-[#151D27] rounded-2xl border border-slate-200 dark:border-[#263241]">
+        {/* ── SÉLECTION DES PROMOTIONS (NB vs L1 vs L2) et FILTRES ─────────── */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241]">
           <div className="flex gap-2 flex-wrap">
             {[
               { id: "NB" as const, label: "Nouveaux Bacheliers (NB)", count: countNB },
@@ -936,15 +929,15 @@ export default function AdminEDTPage() {
                   key={niv}
                   type="button"
                   onClick={() => setActiveNiveau(niv)}
-                  className={`px-5 py-2.5 rounded-xl text-sm font-black transition-all flex items-center gap-2.5 cursor-pointer ${
+                  className={`min-h-[42px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
                     isActive
-                      ? "bg-[#0f2744] text-white dark:bg-[#e0521c] shadow-md scale-[1.01]"
-                      : "bg-white dark:bg-[#111821] text-slate-700 dark:text-[#AAB4C0] hover:text-slate-900 border border-slate-200/60 dark:border-[#263241]"
+                      ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                      : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] border border-[#e6ebf2] dark:border-[#263241]"
                   }`}
                 >
                   <span>{label}</span>
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                    isActive ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-[#263241] text-slate-600 dark:text-[#AAB4C0]"
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                    isActive ? "bg-white/20 text-white" : "bg-white dark:bg-[#263241] text-[#0d1b2f] dark:text-[#AAB4C0]"
                   }`}>
                     {count} cours
                   </span>
@@ -953,10 +946,10 @@ export default function AdminEDTPage() {
             })}
           </div>
 
-          {/* Filtres filières & réinitialisation si nécessaire */}
+          {/* Filtres filières */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-2" />
-            <span className="text-[11px] font-bold text-slate-500 dark:text-[#AAB4C0] mr-1">Filière :</span>
+            <Filter className="w-3.5 h-3.5 text-[#5a6a80] shrink-0 ml-1" strokeWidth={1.8} />
+            <span className="text-[11px] font-bold text-[#5a6a80] dark:text-[#AAB4C0] mr-1">Filière :</span>
             {[
               { id: "ALL", label: "Toutes" },
               { id: "MIASS", label: "MIASS" },
@@ -968,10 +961,10 @@ export default function AdminEDTPage() {
                 key={f.id}
                 type="button"
                 onClick={() => setFiliereFilter(f.id)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   filiereFilter === f.id
-                    ? "bg-[#0f2744] dark:bg-[#e0521c] text-white shadow-xs"
-                    : "bg-white dark:bg-[#111821] text-slate-600 dark:text-[#AAB4C0] hover:bg-slate-200/60 border border-slate-200/70 dark:border-[#263241]"
+                    ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                    : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] border border-[#e6ebf2] dark:border-[#263241]"
                 }`}
               >
                 {f.label}
@@ -984,12 +977,12 @@ export default function AdminEDTPage() {
                 onClick={() => {
                   resetDefaultSeancesEDT();
                   reloadData();
-                  flash("✓ Cours de référence réinitialisés avec succès");
+                  flash("Cours de référence réinitialisés avec succès");
                 }}
-                className="ml-2 text-[11px] text-[#e0521c] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                className="ml-2 text-[11px] text-[#c2410c] dark:text-[#f69562] hover:underline font-bold flex items-center gap-1 cursor-pointer"
                 title="Recharger les cours officiels HAS"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw className="w-3 h-3" strokeWidth={1.8} />
                 Charger les cours par défaut
               </button>
             )}
@@ -1157,8 +1150,9 @@ export default function AdminEDTPage() {
                                     {s.matiere_nom}
                                   </div>
 
-                                  <div className="text-[11px] text-slate-600 dark:text-[#AAB4C0] font-medium truncate">
-                                    👤 {s.professeur_nom || "Mister Halil"}
+                                  <div className="text-[11px] text-slate-600 dark:text-[#AAB4C0] font-medium flex items-center gap-1 truncate">
+                                    <User className="w-3 h-3 shrink-0" strokeWidth={1.8} />
+                                    <span className="truncate">{s.professeur_nom || "Mister Halil"}</span>
                                   </div>
 
                                   {s.meet_url ? (
@@ -1266,23 +1260,23 @@ export default function AdminEDTPage() {
             </span>
           </div>
 
-          {/* ── VERSION MOBILE : CARRÉS PLEINS BIEN LISIBLES ET PROFESSIONNELS ── */}
-          <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-slate-50/40 dark:bg-[#111821]">
+          {/* ── VERSION MOBILE : CARTES LISIBLES ── */}
+          <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-[#f5f7fa]/60 dark:bg-[#111821]">
             {filteredSeances.map((s) => {
               const fBadge = getFiliereBadgeInfo(s.filieres);
               return (
                 <div
                   key={`admin-mobile-${s.id}`}
                   onClick={() => openEditModal(s)}
-                  className="bg-white dark:bg-[#151D27] rounded-2xl border-2 border-slate-200/90 dark:border-[#263241] p-4 shadow-sm flex flex-col justify-between transition-all cursor-pointer hover:border-[#0f2744]/40 dark:hover:border-[#e0521c]/40"
+                  className="bg-white dark:bg-[#151D27] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-4 flex flex-col justify-between transition-all cursor-pointer hover:border-[#0e2643]/40 dark:hover:border-[#e0511b]/40"
                 >
                   {/* En-tête : Jour & Horaires */}
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-[#263241]">
-                    <span className="px-3 py-1 rounded-xl bg-[#0f2744] text-white dark:bg-[#1e293b] font-black text-xs uppercase tracking-wider">
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#e6ebf2] dark:border-[#263241]">
+                    <span className="px-3 py-1 rounded-full bg-[#0e2643] text-white dark:bg-[#1e293b] font-bold text-xs">
                       {s.jour}
                     </span>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-orange-50 dark:bg-orange-950/40 text-[#e0521c] dark:text-orange-300 font-extrabold text-xs border border-orange-200/60 dark:border-orange-800/40">
-                      <Clock className="w-3.5 h-3.5" />
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-950/40 text-[#c2410c] dark:text-orange-300 font-bold text-xs border border-orange-200/70 dark:border-orange-800/40">
+                      <Clock className="w-3.5 h-3.5" strokeWidth={1.8} />
                       <span>{formatHeureDisplay(s.heure_debut)} – {formatHeureDisplay(s.heure_fin)}</span>
                     </div>
                   </div>
@@ -1910,7 +1904,7 @@ export default function AdminEDTPage() {
                           const text = await navigator.clipboard.readText();
                           if (text && text.trim()) {
                             setFormMeetUrl(text.trim());
-                            flash("✓ Lien Meet collé depuis le presse-papier");
+                            flash("Lien Meet collé depuis le presse-papier");
                           }
                         } catch {
                           alert("Collez directement le lien copié dans le champ avec Ctrl+V.");
