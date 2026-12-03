@@ -171,9 +171,7 @@ export default function EtudiantDashboard() {
       <div className="space-y-6">
         <PaymentReminderBanner />
 
-        {userNiveau === "NB" && (
-          <NouveauxBacheliersTimer />
-        )}
+        <NouveauxBacheliersTimer />
 
         {/* Grille des statistiques — Style unifié Page 22 (sans icônes dans les tuiles KPI) */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
@@ -210,18 +208,15 @@ export default function EtudiantDashboard() {
           </div>
         </div>
 
-        {/* Badges identité & promotion */}
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#0e2643] dark:text-[#F5F7FA] px-3 py-1.5 rounded-full font-mono text-[11px] font-semibold">
-            Matricule : {user.matricule || "ETU001"}
-          </span>
-          {userNiveau === "NB" && (
-            <span className="inline-flex items-center gap-1.5 bg-orange-50 dark:bg-orange-950/40 border border-orange-200/80 dark:border-orange-800/50 text-[#c2410c] dark:text-[#f69562] px-3 py-1.5 rounded-full text-[11px] font-semibold">
+        {/* Promotion Nouveaux Bacheliers */}
+        {userNiveau === "NB" && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 bg-[#fdf1eb] dark:bg-[#151D27] border border-[#f5d5c6] dark:border-[#263241] text-[#e0511b] dark:text-[#f69562] px-3 py-1.5 rounded-full text-[11px] font-semibold">
               <GraduationCap className="w-3.5 h-3.5" strokeWidth={1.8} />
               Promotion Nouveaux Bacheliers
             </span>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Alerte officielle emploi du temps */}
         <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

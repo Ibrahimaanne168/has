@@ -192,7 +192,7 @@ export default function ProfesseurEtudiantsPage() {
   const handleCopyList = () => {
     if (filteredStudents.length === 0) return;
     const text = filteredStudents
-      .map((s, idx) => `${idx + 1}. ${s.full_name} (${s.matricule} · ${s.filiere})`)
+      .map((s) => `${s.full_name} (${s.filiere})`)
       .join("\n");
     navigator.clipboard.writeText(text);
     setCopiedMsg(`${filteredStudents.length} étudiant(s) copié(s).`);
@@ -357,7 +357,6 @@ export default function ProfesseurEtudiantsPage() {
               >
                 <option value="name-asc">A → Z</option>
                 <option value="name-desc">Z → A</option>
-                <option value="matricule">Matricule</option>
               </select>
             </div>
           </div>
@@ -398,9 +397,6 @@ export default function ProfesseurEtudiantsPage() {
                   className="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#f5f7fa]/60 dark:hover:bg-[#151D27]/60 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <span className="hidden sm:inline-block w-7 text-xs font-mono font-bold text-[#5a6a80] dark:text-[#687585]">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
                     <div className={`w-10 h-10 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0 ${filMeta.halo}`}>
                       {initials}
                     </div>
@@ -408,8 +404,8 @@ export default function ProfesseurEtudiantsPage() {
                       <p className="font-semibold text-[14px] text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
                         {st.full_name}
                       </p>
-                      <p className="text-[11px] font-mono text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5 truncate">
-                        {st.matricule} · {st.filiere}
+                      <p className="text-[11px] font-medium text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5 truncate">
+                        {st.filiere}
                       </p>
                     </div>
                   </div>

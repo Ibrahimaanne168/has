@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import {
-  MessageSquare, Mail, Phone, User, Clock, Tag, CheckCircle, X,
+  MessageSquare, Mail, User, Clock, Tag, CheckCircle, X,
   Archive, Eye, Send, CheckCircle2,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -121,12 +121,6 @@ export default function AdminMessagesPage() {
                       <Mail className="w-3.5 h-3.5 text-slate-400 dark:text-[#687585]" />
                       <span>{selectedMsg.email}</span>
                     </div>
-                    {selectedMsg.phone && (
-                      <div className="flex items-center gap-2 text-slate-600 dark:text-[#AAB4C0]">
-                        <Phone className="w-3.5 h-3.5 text-slate-400 dark:text-[#687585]" />
-                        <span>{selectedMsg.phone}</span>
-                      </div>
-                    )}
                   </div>
                 </div>
 

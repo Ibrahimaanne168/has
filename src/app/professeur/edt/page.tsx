@@ -26,34 +26,20 @@ function formatHeureDisplay(h: string) {
 function getFiliereBadgeInfo(filieres?: ("MPI" | "SML" | "MIASS")[]) {
   if (!filieres || filieres.length === 0 || filieres.length >= 3) {
     return {
-      label: "Tronc Commun",
-      color: "bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/60",
+      label: "Tronc commun",
+      color: "bg-[#fdf1eb] dark:bg-[#151D27] text-[#c2410c] dark:text-[#f69562] border-[#f5d5c6] dark:border-[#263241]",
     };
   }
   if (filieres.length === 1) {
     const f = filieres[0];
-    if (f === "MIASS") {
-      return {
-        label: "MIASS",
-        color: "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60",
-      };
-    }
-    if (f === "MPI") {
-      return {
-        label: "MPI",
-        color: "bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60",
-      };
-    }
-    if (f === "SML") {
-      return {
-        label: "SML",
-        color: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60",
-      };
-    }
+    return {
+      label: f,
+      color: "bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] border-[#e6ebf2] dark:border-[#263241]",
+    };
   }
   return {
-    label: filieres.join(" & "),
-    color: "bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-800/60",
+    label: filieres.join(" et "),
+    color: "bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] border-[#e6ebf2] dark:border-[#263241]",
   };
 }
 
@@ -591,7 +577,7 @@ export default function ProfesseurEDTPage() {
                                     <button
                                       type="button"
                                       onClick={() => setEditingMeetSeance(s)}
-                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#e0521c] to-[#f07040] hover:brightness-110 active:scale-98 text-white text-[11px] font-bold shadow-sm transition-all cursor-pointer animate-pulse"
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white text-[11px] font-semibold transition-colors cursor-pointer"
                                     >
                                       <Video className="w-3.5 h-3.5" />
                                       + Ajouter mon Meet
@@ -758,7 +744,7 @@ export default function ProfesseurEDTPage() {
                                             <button
                                               type="button"
                                               onClick={() => setEditingMeetSeance(s)}
-                                              className="w-full mt-2 py-1 px-2 rounded-md text-[10px] font-bold bg-gradient-to-r from-[#e0521c] to-[#f07040] text-white flex items-center justify-center gap-1 transition-all cursor-pointer animate-pulse"
+                                              className="w-full mt-2 py-1 px-2 rounded-[8px] text-[10px] font-semibold bg-[#e0511b] hover:bg-[#c84418] text-white flex items-center justify-center gap-1 transition-colors cursor-pointer"
                                             >
                                               <Video className="w-3 h-3" />
                                               + Ajouter Meet

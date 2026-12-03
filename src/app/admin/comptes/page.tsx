@@ -303,16 +303,16 @@ export default function AdminComptesPage() {
           matricule:
             formRole === "etudiant"
               ? `ETU${String(
-                  Math.max(
-                    0,
-                    ...users
-                      .filter((u) => u.role === "etudiant")
-                      .map((u) => {
-                        const m = (u.matricule || "").match(/^ETU(\d+)$/i);
-                        return m ? parseInt(m[1], 10) : 0;
-                      })
-                  ) + 1
-                ).padStart(3, "0")}`
+                Math.max(
+                  0,
+                  ...users
+                    .filter((u) => u.role === "etudiant")
+                    .map((u) => {
+                      const m = (u.matricule || "").match(/^ETU(\d+)$/i);
+                      return m ? parseInt(m[1], 10) : 0;
+                    })
+                ) + 1
+              ).padStart(3, "0")}`
               : `HAS-${year}-${formRole.toUpperCase().slice(0, 3)}-${Math.floor(1000 + Math.random() * 9000)}`,
           filiere_id: formFiliereId || null,
           classe_id: formClasseId || null,
@@ -487,7 +487,7 @@ export default function AdminComptesPage() {
             <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
             <input
               type="text"
-              placeholder="Rechercher par nom, email ou matricule..."
+              placeholder="Rechercher par nom ou email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] dark:placeholder-[#687585] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
@@ -498,11 +498,10 @@ export default function AdminComptesPage() {
               <button
                 key={r}
                 onClick={() => setRoleFilter(r)}
-                className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer shrink-0 ${
-                  roleFilter === r
-                    ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
-                    : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:text-[#0d1b2f]"
-                }`}
+                className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer shrink-0 ${roleFilter === r
+                  ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-[#0e2643] dark:border-[#e0511b]"
+                  : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:text-[#0d1b2f]"
+                  }`}
               >
                 {r === "all" ? "Tous" : r === "professeur" ? "Enseignants" : r === "etudiant" ? "Étudiant" : "Admin"}
               </button>
@@ -553,11 +552,10 @@ export default function AdminComptesPage() {
                 </div>
                 <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                      u.role === "admin"
-                        ? "bg-orange-50 text-[#c2410c] dark:bg-orange-950/40 dark:text-orange-300"
-                        : "bg-[#eef2f7] text-[#42526a] dark:bg-[#151D27] dark:text-[#AAB4C0]"
-                    }`}
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${u.role === "admin"
+                      ? "bg-orange-50 text-[#c2410c] dark:bg-orange-950/40 dark:text-orange-300"
+                      : "bg-[#eef2f7] text-[#42526a] dark:bg-[#151D27] dark:text-[#AAB4C0]"
+                      }`}
                   >
                     {roleLabel}
                   </span>
@@ -591,7 +589,7 @@ export default function AdminComptesPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241]">
-                  {["Utilisateur", "Matricule", "Rôle", "Matières / Affectation", "Contact", "Actions"].map((h) => (
+                  {["Utilisateur", "Rôle", "Matières / Affectation", "Actions"].map((h) => (
                     <th key={h} className="text-left text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] px-4 py-3.5">{h}</th>
                   ))}
                 </tr>
@@ -619,9 +617,6 @@ export default function AdminComptesPage() {
                             <div className="text-[11px] text-slate-400 dark:text-[#687585] font-mono">{u.email}</div>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="font-mono text-xs text-slate-700 dark:text-[#AAB4C0]">{u.matricule || "—"}</span>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-col gap-1 items-start">
@@ -662,7 +657,6 @@ export default function AdminComptesPage() {
                           <div className="text-xs text-slate-400 dark:text-[#687585]">—</div>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-600 dark:text-[#AAB4C0] font-mono">{u.phone || "—"}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1.5">
                           <button onClick={() => openEdit(u)} title="Modifier" className="p-1.5 text-slate-500 dark:text-[#AAB4C0] hover:text-[#0f2744] dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151D27] rounded-md cursor-pointer">
@@ -737,7 +731,6 @@ export default function AdminComptesPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Rôle <span className="text-[#e0511b]">*</span></label>
                     <select
@@ -750,8 +743,6 @@ export default function AdminComptesPage() {
                       <option value="admin">Administrateur</option>
                     </select>
                   </div>
-                  <Input label="Téléphone" placeholder="+221 ..." value={formPhone} onChange={(e) => setFormPhone(e.target.value)} />
-                </div>
 
                 {/* Configuration spécifique Enseignant */}
                 {formRole === "professeur" && (

@@ -56,7 +56,7 @@ const DISCIPLINE_ORDER = ["maths", "physique", "info", "chimie", "economie"];
 
 export function MatieresSection() {
   const { t, language } = useLanguage();
-  const [activeSpace, setActiveSpace] = useState<"L1" | "L2">("L1");
+  const [activeSpace, setActiveSpace] = useState<"NB" | "L1" | "L2">("NB");
   const [matieres, setMatieres] = useState<Matiere[]>(MOCK_MATIERES);
 
   useEffect(() => {
@@ -70,8 +70,13 @@ export function MatieresSection() {
 
   const groupedList = useMemo<DisciplineGroup[]>(() => {
     const filtered = matieres.filter((m) => {
-      const isL2 = m.niveau === "L2" || (m.classes || []).some((c) => c.startsWith("L2"));
-      return activeSpace === "L2" ? isL2 : !isL2;
+      const niv = (m.niveau || "").toUpperCase();
+      const cls = (m.classes || []).map((c) => c.toUpperCase());
+      const isNB = niv === "NB" || cls.some((c) => c.startsWith("NB"));
+      const isL2 = niv === "L2" || cls.some((c) => c.startsWith("L2"));
+      if (activeSpace === "NB") return isNB;
+      if (activeSpace === "L2") return isL2 && !isNB;
+      return !isNB && !isL2;
     });
 
     const buckets = new Map<string, DisciplineGroup>();
@@ -101,18 +106,31 @@ export function MatieresSection() {
             {isEn ? "Our Subjects" : "Nos Matières"}
           </h2>
 
-          {/* Sélecteur L1 / L2 type maquette */}
+          {/* Sélecteur NB / L1 / L2 */}
           <div
             role="tablist"
             aria-label="Niveau universitaire"
-            className="grid grid-cols-2 sm:inline-grid p-1 rounded-[14px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] w-full sm:w-auto"
+            className="grid grid-cols-3 sm:inline-grid p-1 rounded-[14px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] w-full sm:w-auto"
           >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSpace === "NB"}
+              onClick={() => setActiveSpace("NB")}
+              className={`min-h-[44px] px-3 sm:px-5 rounded-[10px] text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
+                activeSpace === "NB"
+                  ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
+                  : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
+              }`}
+            >
+              {isEn ? "New Bac (NB)" : "Nouveaux Bacheliers"}
+            </button>
             <button
               type="button"
               role="tab"
               aria-selected={activeSpace === "L1"}
               onClick={() => setActiveSpace("L1")}
-              className={`min-h-[44px] px-5 rounded-[10px] text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
+              className={`min-h-[44px] px-3 sm:px-5 rounded-[10px] text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
                 activeSpace === "L1"
                   ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
                   : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
@@ -125,7 +143,7 @@ export function MatieresSection() {
               role="tab"
               aria-selected={activeSpace === "L2"}
               onClick={() => setActiveSpace("L2")}
-              className={`min-h-[44px] px-5 rounded-[10px] text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
+              className={`min-h-[44px] px-3 sm:px-5 rounded-[10px] text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
                 activeSpace === "L2"
                   ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
                   : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
@@ -136,7 +154,7 @@ export function MatieresSection() {
           </div>
         </div>
 
-        {/* Cartes par discipline avec les matières de la base de données (sans description) */}
+        {/* Cartes par discipline avec les matières de la base de données */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {groupedList.map((group) => (
             <div

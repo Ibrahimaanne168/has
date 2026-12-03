@@ -24,7 +24,6 @@ import {
 import { SeanceEDT, JourSemaine, EmploiDuTemps } from "@/lib/types";
 import { downloadOrOpenDocument } from "@/lib/fileDownload";
 import { DriveRecordingsBanner } from "@/components/cours/DriveRecordingsBanner";
-import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
 
 const JOURS: JourSemaine[] = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 
@@ -39,34 +38,20 @@ function formatHeureDisplay(h: string) {
 function getFiliereBadgeInfo(filieres?: ("MPI" | "SML" | "MIASS")[]) {
   if (!filieres || filieres.length === 0 || filieres.length >= 3) {
     return {
-      label: "Tronc Commun",
-      color: "bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/60",
+      label: "Tronc commun",
+      color: "bg-[#fdf1eb] dark:bg-[#151D27] text-[#c2410c] dark:text-[#f69562] border-[#f5d5c6] dark:border-[#263241]",
     };
   }
   if (filieres.length === 1) {
     const f = filieres[0];
-    if (f === "MIASS") {
-      return {
-        label: "MIASS",
-        color: "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60",
-      };
-    }
-    if (f === "MPI") {
-      return {
-        label: "MPI",
-        color: "bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60",
-      };
-    }
-    if (f === "SML") {
-      return {
-        label: "SML",
-        color: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60",
-      };
-    }
+    return {
+      label: f,
+      color: "bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] border-[#e6ebf2] dark:border-[#263241]",
+    };
   }
   return {
-    label: filieres.join(" & "),
-    color: "bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-800/60",
+    label: filieres.join(" et "),
+    color: "bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] border-[#e6ebf2] dark:border-[#263241]",
   };
 }
 
@@ -212,12 +197,7 @@ export default function EtudiantEDTPage() {
       pageSubtitle={`Promotion ${promotionLabel} · Filière ${userFiliere}.`}
     >
       <div className="space-y-4">
-        {/* Timer compte à rebours Nouveaux Bacheliers */}
-        {userNiveau === "NB" && (
-          <NouveauxBacheliersTimer />
-        )}
-
-        {/* En-tête fixe de l'espace étudiant (aucun changement vers une autre promotion/filière) */}
+        {/* En-tête fixe de l'espace étudiant */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#0e2643] dark:bg-[#e0511b] text-white">
             <Calendar className="w-3.5 h-3.5" strokeWidth={1.8} />

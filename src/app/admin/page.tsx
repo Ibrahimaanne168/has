@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { MOCK_CLASSES } from "@/lib/data/mock-data";
 import { getStoredCourses, getStoredEDTs, getStoredCommuniques, getStoredProfesseurs, getStoredStudents, syncCoursesWithServer } from "@/lib/academicStorage";
 import { Cours } from "@/lib/types";
+import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
 
 export default function AdminDashboard() {
   const [coursesCount, setCoursesCount] = React.useState(0);
@@ -65,6 +66,8 @@ export default function AdminDashboard() {
       pageSubtitle="Comptes, cours, filières et échanges."
     >
       <div className="space-y-6">
+        <NouveauxBacheliersTimer />
+
         {/* Grille des statistiques — Page 22 (sans icônes dans les tuiles KPI) */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
           {stats.map((s) => (
@@ -112,12 +115,7 @@ export default function AdminDashboard() {
             <div className="space-y-3">
               {recentActions.map((a, i) => (
                 <div key={i} className="flex items-start gap-3 pb-3 border-b border-[#e6ebf2] dark:border-[#263241] last:border-0 last:pb-0">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                    a.type === "creation" ? "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300" :
-                    a.type === "info" ? "bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300" :
-                    a.type === "message" ? "bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300" :
-                    "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0]"
-                  }`}>
+                  <div className="w-8 h-8 rounded-full bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#AAB4C0] flex items-center justify-center shrink-0">
                     {a.type === "creation" ? <Plus className="w-4 h-4" strokeWidth={1.8} /> : a.type === "message" ? <Mail className="w-4 h-4" strokeWidth={1.8} /> : <Check className="w-4 h-4" strokeWidth={1.8} />}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -138,11 +136,11 @@ export default function AdminDashboard() {
               </Link>
             </div>
             <div className="space-y-3">
-              <div className="p-3.5 rounded-[14px] bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/40 flex items-start gap-3">
-                <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" strokeWidth={1.8} />
+              <div className="p-3.5 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] flex items-start gap-3">
+                <TrendingUp className="w-4 h-4 text-[#0e2643] dark:text-[#e0511b] shrink-0 mt-0.5" strokeWidth={1.8} />
                 <div>
-                  <p className="text-xs font-bold text-emerald-900 dark:text-emerald-300">Emplois du temps</p>
-                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400/90 mt-0.5">Plannings validés pour Licence 1 et Licence 2</p>
+                  <p className="text-xs font-bold text-[#0e2643] dark:text-[#F5F7FA]">Emplois du temps</p>
+                  <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5">Plannings disponibles dans la section Emplois du temps</p>
                 </div>
               </div>
             </div>

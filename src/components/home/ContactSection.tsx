@@ -103,37 +103,20 @@ export function ContactSection() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Email */}
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="contact-email" className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
-                  {t("contact_email")} <span className="text-[#c2410c]" aria-hidden="true">*</span>
-                </label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  required
-                  placeholder="amadou@exemple.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="block w-full h-12 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] px-4 text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80]/65 dark:placeholder-[#687585] focus:border-[#0e2643] dark:focus:border-[#6093cb] focus:bg-white dark:focus:bg-[#1a2431] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/30 transition-colors"
-                />
-              </div>
-
-              {/* Téléphone */}
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="contact-phone" className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
-                  {t("contact_phone")}
-                </label>
-                <input
-                  id="contact-phone"
-                  type="tel"
-                  placeholder="+221 ..."
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="block w-full h-12 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] px-4 text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80]/65 dark:placeholder-[#687585] focus:border-[#0e2643] dark:focus:border-[#6093cb] focus:bg-white dark:focus:bg-[#1a2431] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/30 transition-colors"
-                />
-              </div>
+            {/* Email */}
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="contact-email" className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                {t("contact_email")} <span className="text-[#c2410c]" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                required
+                placeholder="amadou@exemple.com"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="block w-full h-12 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] px-4 text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80]/65 dark:placeholder-[#687585] focus:border-[#0e2643] dark:focus:border-[#6093cb] focus:bg-white dark:focus:bg-[#1a2431] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/30 transition-colors"
+              />
             </div>
 
             {/* Objet */}

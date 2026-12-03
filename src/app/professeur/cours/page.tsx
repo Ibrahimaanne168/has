@@ -36,6 +36,7 @@ import {
 } from "@/lib/academicStorage";
 import { PdfViewerModal } from "@/components/ui/PdfViewerModal";
 import { DriveRecordingsBanner } from "@/components/cours/DriveRecordingsBanner";
+import { downloadOrOpenDocument } from "@/lib/fileDownload";
 
 export default function ProfesseurCoursPage() {
   const { prof } = useCurrentProfesseur();
@@ -57,10 +58,8 @@ export default function ProfesseurCoursPage() {
 
   const reloadData = () => {
     setCourses(getStoredCourses());
-    const cList = getStoredClasses();
-    const mList = getStoredMatieres();
-    setClasses(cList);
-    setMatieres(mList);
+    setClasses(getStoredClasses());
+    setMatieres(getStoredMatieres());
   };
 
   React.useEffect(() => {
@@ -88,10 +87,14 @@ export default function ProfesseurCoursPage() {
     });
   }, [matieres, prof.matieres]);
 
-  // Matière sélectionnée dans le formulaire
+  // Matière sélectionnée dans le formulaire (recherche dans toutes les matières pour éviter un mauvais aperçu)
   const currentSelectedMatiere = React.useMemo(() => {
-    return profMatieres.find((m) => m.id === formMatiereId) || profMatieres[0];
-  }, [profMatieres, formMatiereId]);
+    return (
+      matieres.find((m) => String(m.id) === String(formMatiereId)) ||
+      profMatieres[0] ||
+      matieres[0]
+    );
+  }, [matieres, profMatieres, formMatiereId]);
 
   const openCreateModal = () => {
     setEditingCourse(null);
@@ -107,7 +110,12 @@ export default function ProfesseurCoursPage() {
     setEditingCourse(course);
     setFormTitle(course.title);
     setFormDescription(course.description || "");
-    setFormMatiereId(course.matiere_id);
+    const matchedMat = matieres.find(
+      (m) =>
+        String(m.id) === String(course.matiere_id) ||
+        (course.matiere?.code && m.code.toUpperCase() === course.matiere.code.toUpperCase())
+    );
+    setFormMatiereId(matchedMat?.id || course.matiere_id);
     setFormPdfName(course.file_name || "");
     setFormPdfUrl(course.file_url || "");
     setModalOpen(true);
@@ -115,12 +123,19 @@ export default function ProfesseurCoursPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formTitle.trim()) {
+      alert("Veuillez renseigner un titre pour ce cours.");
+      return;
+    }
     if (!editingCourse && !formPdfName && !formPdfUrl) {
       alert("Veuillez sélectionner un fichier PDF pour ce cours.");
       return;
     }
 
-    const matiere = matieres.find((m) => m.id === formMatiereId) || profMatieres[0];
+    const matiere =
+      matieres.find((m) => String(m.id) === String(formMatiereId)) ||
+      profMatieres[0] ||
+      matieres[0];
     const resolvedPdfName = formPdfName || `${formTitle.toLowerCase().replace(/[^a-z0-9]/g, "-")}.pdf`;
 
     // Classes cibles garanties (si la matière n'a pas de classes, on met les classes du niveau pour que tous les étudiants le voient)
@@ -356,7 +371,7 @@ export default function ProfesseurCoursPage() {
               <option value="all">Toutes les matières</option>
               {matieres.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.code} — {m.name}
+                  {m.code} — {m.name} ({m.niveau || "L1"})
                 </option>
               ))}
             </select>
@@ -453,14 +468,20 @@ export default function ProfesseurCoursPage() {
                               <Eye className="w-3.5 h-3.5" strokeWidth={1.8} />
                               Consulter
                             </button>
-                            <a
-                              href={c.file_url}
-                              download={c.file_name || `${c.title}.pdf`}
+                            <button
+                              type="button"
+                              onClick={(e) =>
+                                downloadOrOpenDocument(
+                                  c.file_url!,
+                                  c.file_name || `${c.title}.pdf`,
+                                  e
+                                )
+                              }
                               title="Télécharger le support PDF"
-                              className="w-9 h-9 inline-flex items-center justify-center rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643]"
+                              className="w-9 h-9 inline-flex items-center justify-center rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] cursor-pointer"
                             >
                               <Download className="w-4 h-4" strokeWidth={1.8} />
-                            </a>
+                            </button>
                           </>
                         )}
 
@@ -521,69 +542,77 @@ export default function ProfesseurCoursPage() {
                   </p>
 
                   {isUploading ? (
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-[10px] bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 text-xs font-semibold text-blue-800 dark:text-blue-300 mt-1 animate-pulse">
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-[10px] bg-[#eef2f7] dark:bg-[#1a2431] border border-[#e6ebf2] dark:border-[#263241] text-xs font-semibold text-[#0e2643] dark:text-[#F5F7FA] mt-1">
                       <Upload className="w-4 h-4 animate-spin" strokeWidth={1.8} />
                       <span>Téléversement du fichier en cours...</span>
                     </div>
-                  ) : formPdfName ? (
-                    <div className="flex items-center gap-2 px-3.5 py-2 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1">
-                      <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
-                      <span className="truncate max-w-xs">{formPdfName}</span>
-                    </div>
                   ) : (
-                    <label htmlFor="course-pdf-upload" className="cursor-pointer">
-                      <span className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-[12px] bg-[#0e2643] dark:bg-[#e0511b] text-white text-xs font-semibold hover:bg-[#17365d] dark:hover:bg-[#c84418] transition-colors mt-1">
-                        <FileText className="w-3.5 h-3.5" strokeWidth={1.8} />
-                        Choisir le fichier PDF
-                      </span>
-                      <input
-                        id="course-pdf-upload"
-                        type="file"
-                        accept=".pdf,application/pdf"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            if (!file.name.toLowerCase().endsWith(".pdf")) {
-                              alert("Veuillez sélectionner un fichier PDF uniquement.");
-                              return;
-                            }
-                            setIsUploading(true);
-                            setFormPdfName(file.name);
-                            const cleanTitle = file.name.replace(/\.pdf$/i, "").replace(/[-_]/g, " ").trim();
-                            setFormTitle(cleanTitle);
-
-                            // 1. Upload serveur permanent
-                            try {
-                              const fd = new FormData();
-                              fd.append("file", file);
-                              const res = await fetch("/api/academic/courses/upload", {
-                                method: "POST",
-                                body: fd,
-                              });
-                              const data = await res.json();
-                              if (data.success && data.fileUrl) {
-                                setFormPdfUrl(data.fileUrl);
-                                setIsUploading(false);
+                    <>
+                      {formPdfName && (
+                        <div className="flex items-center gap-2 px-3.5 py-2 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1">
+                          <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
+                          <span className="truncate max-w-xs">{formPdfName}</span>
+                        </div>
+                      )}
+                      <label htmlFor="course-pdf-upload" className="cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-[12px] bg-[#0e2643] dark:bg-[#e0511b] text-white text-xs font-semibold hover:bg-[#17365d] dark:hover:bg-[#c84418] transition-colors mt-1">
+                          <FileText className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          {formPdfName ? "Changer le fichier PDF" : "Choisir le fichier PDF"}
+                        </span>
+                        <input
+                          id="course-pdf-upload"
+                          type="file"
+                          accept=".pdf,application/pdf"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              if (!file.name.toLowerCase().endsWith(".pdf")) {
+                                alert("Veuillez sélectionner un fichier PDF uniquement.");
+                                e.target.value = "";
                                 return;
                               }
-                            } catch (uploadErr) {
-                              console.warn("Upload serveur fallback base64:", uploadErr);
-                            }
+                              setIsUploading(true);
+                              setFormPdfName(file.name);
+                              const cleanTitle = file.name.replace(/\.pdf$/i, "").replace(/[-_]/g, " ").trim();
+                              setFormTitle((prev) => (prev.trim() ? prev : cleanTitle));
 
-                            // 2. Fallback base64
-                            try {
-                              const base64 = await fileToDataUrl(file);
-                              setFormPdfUrl(base64);
-                            } catch {
-                              setFormPdfUrl(URL.createObjectURL(file));
-                            } finally {
-                              setIsUploading(false);
+                              // 1. Upload serveur permanent
+                              try {
+                                const fd = new FormData();
+                                fd.append("file", file);
+                                const res = await fetch("/api/academic/courses/upload", {
+                                  method: "POST",
+                                  body: fd,
+                                });
+                                if (res.ok) {
+                                  const data = await res.json();
+                                  if (data.success && data.fileUrl) {
+                                    setFormPdfUrl(data.fileUrl);
+                                    setIsUploading(false);
+                                    e.target.value = "";
+                                    return;
+                                  }
+                                }
+                              } catch (uploadErr) {
+                                console.warn("Upload serveur fallback base64:", uploadErr);
+                              }
+
+                              // 2. Fallback base64
+                              try {
+                                const base64 = await fileToDataUrl(file);
+                                setFormPdfUrl(base64);
+                              } catch {
+                                setFormPdfUrl(URL.createObjectURL(file));
+                              } finally {
+                                setIsUploading(false);
+                                e.target.value = "";
+                              }
                             }
-                          }
-                        }}
-                      />
-                    </label>
+                          }}
+                        />
+                      </label>
+                    </>
                   )}
                 </div>
 

@@ -14,7 +14,6 @@ import {
   Plus,
   RefreshCw,
   Mail,
-  Phone,
   ArrowUpDown,
   BookOpen,
   Calendar,
@@ -381,11 +380,7 @@ export default function AdminEtudiantsPage() {
       } (${filteredStudents.length} étudiants)`;
 
     const namesText = filteredStudents
-      .map((s, idx) =>
-        numbered
-          ? `${idx + 1}. ${s.full_name} (ID: ${s.matricule} — ${s.filiere})`
-          : `${s.full_name} (ID: ${s.matricule})`
-      )
+      .map((s) => `${s.full_name} — ${s.filiere}`)
       .join("\n");
 
     const fullExport = `${currentListName}\nHalil Académie Scientifique\nDate : ${new Date().toLocaleDateString(
@@ -393,19 +388,17 @@ export default function AdminEtudiantsPage() {
     )}\n\n${namesText}`;
 
     navigator.clipboard.writeText(fullExport);
-    setCopiedSuccess(`${filteredStudents.length} étudiants (noms & ID) copiés avec succès !`);
+    setCopiedSuccess(`${filteredStudents.length} étudiants copiés avec succès !`);
     setTimeout(() => setCopiedSuccess(null), 3500);
   };
 
-  // Exporter la liste actuelle en fichier CSV (Noms et ID uniquement)
+  // Exporter la liste actuelle en fichier CSV
   const handleExportCSV = () => {
     if (filteredStudents.length === 0) return;
 
-    const headers = ["N°", "Nom Complet", "ID / Matricule", "Niveau", "Filière", "Statut"];
-    const rows = filteredStudents.map((s, idx) => [
-      `"${idx + 1}"`,
+    const headers = ["Nom Complet", "Niveau", "Filière", "Statut"];
+    const rows = filteredStudents.map((s) => [
       `"${s.full_name}"`,
-      `"${s.matricule}"`,
       `"${s.niveau}"`,
       `"${s.filiere}"`,
       `"${s.statut_inscription}"`,
@@ -573,7 +566,7 @@ export default function AdminEtudiantsPage() {
       saveStudent(newProfile);
       setNotification({
         type: "success",
-        message: `L'étudiant ${formName} a été ajouté dans la liste ${formNiveau} ${formFiliere} (Matricule: ${nextMatricule}).`,
+        message: `L'étudiant ${formName} a été ajouté dans la liste ${formNiveau} ${formFiliere}.`,
       });
     }
 
@@ -784,7 +777,6 @@ export default function AdminEtudiantsPage() {
               >
                 <option value="name-asc">A → Z</option>
                 <option value="name-desc">Z → A</option>
-                <option value="matricule">Matricule</option>
                 <option value="recent">Récents</option>
               </select>
               <div className="hidden md:flex items-center bg-white dark:bg-[#111821] p-0.5 rounded-full border border-[#e6ebf2] dark:border-[#263241]">
@@ -874,8 +866,8 @@ export default function AdminEtudiantsPage() {
                         <p className="font-semibold text-[14px] text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
                           {st.full_name}
                         </p>
-                        <p className="text-[11px] font-mono text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5 truncate">
-                          {st.matricule} · {st.filiere}
+                        <p className="text-[11px] font-medium text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5 truncate">
+                          {st.filiere}
                         </p>
                       </div>
                     </div>
@@ -896,18 +888,16 @@ export default function AdminEtudiantsPage() {
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
                     <tr className="bg-slate-50/90 dark:bg-[#151D27] border-b border-slate-200 dark:border-[#263241] text-slate-600 dark:text-[#AAB4C0] font-bold">
-                      <th className="py-3.5 px-4 w-12 text-center">N°</th>
                       <th className="py-3.5 px-4 min-w-[240px]">
                         Nom Complet de l'Étudiant
                       </th>
-                      <th className="py-3.5 px-4 w-36">Identifiant (ID)</th>
                       <th className="py-3.5 px-4 w-44">Filière et Promotion</th>
                       <th className="py-3.5 px-4 w-28 text-center">Statut</th>
                       <th className="py-3.5 px-4 w-28 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-[#263241]">
-                    {filteredStudents.map((st, idx) => {
+                    {filteredStudents.map((st) => {
                       const filMeta = FILIERE_META[st.filiere];
                       const initials = st.full_name
                         .split(" ")
@@ -921,11 +911,6 @@ export default function AdminEtudiantsPage() {
                           key={st.id}
                           className="hover:bg-slate-50/70 dark:hover:bg-[#182330]/50 transition-colors group"
                         >
-                          {/* N° */}
-                          <td className="py-3 px-4 text-center text-xs font-mono font-bold text-slate-400">
-                            {String(idx + 1).padStart(2, "0")}
-                          </td>
-
                           {/* NOM COMPLET DE L'ÉTUDIANT */}
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-3">
@@ -941,13 +926,6 @@ export default function AdminEtudiantsPage() {
                                 </span>
                               </div>
                             </div>
-                          </td>
-
-                          {/* IDENTIFIANT (ID / MATRICULE) */}
-                          <td className="py-3 px-4">
-                            <span className="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-slate-100 dark:bg-[#182330] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#263241]">
-                              {st.matricule}
-                            </span>
                           </td>
 
                           {/* FILIÈRE & PROMOTION */}
@@ -1095,9 +1073,6 @@ export default function AdminEtudiantsPage() {
                           {initials}
                         </div>
                         <div>
-                          <span className="text-[10px] font-mono text-slate-400 block font-bold">
-                            N° {String(idx + 1).padStart(2, "0")} • {st.matricule}
-                          </span>
                           <h3
                             onClick={() => setStudentDetailsModal(st)}
                             className="font-serif text-base font-bold text-slate-900 dark:text-[#F5F7FA] leading-tight hover:text-[#0f2744] dark:hover:text-[#e0521c] cursor-pointer transition-colors"
@@ -1114,12 +1089,8 @@ export default function AdminEtudiantsPage() {
                       </span>
                     </div>
 
-                    {/* Informations détaillées (Nom, ID et classe uniquement - pas de mail) */}
+                    {/* Informations détaillées */}
                     <div className="mt-4 space-y-2.5 text-xs text-slate-600 dark:text-[#AAB4C0]">
-                      <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#151D27] border border-slate-100 dark:border-[#263241]">
-                        <span className="text-[11px] font-bold text-slate-400">Identifiant (ID)</span>
-                        <span className="font-mono font-bold text-slate-900 dark:text-white">{st.matricule}</span>
-                      </div>
                       <div className="flex items-center gap-2 pt-0.5">
                         <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <span>{st.niveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${st.niveau === "L1" ? "1" : "2"}`} — {filMeta.nom}</span>
@@ -1248,22 +1219,14 @@ export default function AdminEtudiantsPage() {
                   <table className="w-full text-left border-collapse text-xs border border-slate-300">
                     <thead>
                       <tr className="bg-slate-100 text-slate-800 border-b border-slate-300 font-bold">
-                        <th className="py-2 px-3 border-r border-slate-300 w-10 text-center">N°</th>
-                        <th className="py-2 px-3 border-r border-slate-300 w-32">Identifiant (ID)</th>
                         <th className="py-2 px-3 border-r border-slate-300">Nom Complet</th>
                         <th className="py-2 px-3 border-r border-slate-300 w-24 text-center">Filière</th>
                         <th className="py-2 px-3 w-48 text-center">Signature / Présence</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
-                      {filteredStudents.map((s, idx) => (
+                      {filteredStudents.map((s) => (
                         <tr key={s.id} className="h-8">
-                          <td className="py-1 px-3 border-r border-slate-300 text-center font-mono font-bold text-slate-500">
-                            {idx + 1}
-                          </td>
-                          <td className="py-1 px-3 border-r border-slate-300 font-mono font-bold">
-                            {s.matricule}
-                          </td>
                           <td className="py-1 px-3 border-r border-slate-300 font-bold">
                             {s.full_name}
                           </td>
@@ -1304,8 +1267,8 @@ export default function AdminEtudiantsPage() {
                       .toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[10px] font-mono text-[#8a98ab] uppercase font-bold tracking-wider block">
-                      Fiche Étudiant • {studentDetailsModal.matricule}
+                    <span className="text-[10px] font-semibold text-[#8a98ab] uppercase tracking-wider block">
+                      Fiche Étudiant
                     </span>
                     <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
                       {studentDetailsModal.full_name}
@@ -1332,12 +1295,6 @@ export default function AdminEtudiantsPage() {
                     <span className="text-[11px] text-[#8a98ab] block font-medium">Filière assignée</span>
                     <span className="font-bold text-[#0e2643] dark:text-white">
                       {studentDetailsModal.filiere} ({studentDetailsModal.filiere_nom})
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[11px] text-[#8a98ab] block font-medium">Identifiant (ID)</span>
-                    <span className="font-mono font-bold text-[#0e2643] dark:text-white block">
-                      {studentDetailsModal.matricule}
                     </span>
                   </div>
                   <div>
@@ -1470,19 +1427,6 @@ export default function AdminEtudiantsPage() {
                     placeholder="etudiant@halil-academie.com"
                     value={formEmail}
                     onChange={(e) => setFormEmail(e.target.value)}
-                    className="text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#AAB4C0] mb-1.5">
-                    Numéro de téléphone (WhatsApp)
-                  </label>
-                  <Input
-                    type="text"
-                    placeholder="+221 77 000 00 00"
-                    value={formPhone}
-                    onChange={(e) => setFormPhone(e.target.value)}
                     className="text-xs"
                   />
                 </div>

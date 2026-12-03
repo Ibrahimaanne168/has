@@ -68,45 +68,49 @@ export default function HomePage() {
               </p>
 
               {/* Actions du Hero */}
-              <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+              <div className="mt-8 sm:mt-10 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
                 <Link href="/#matieres" className="sm:w-auto">
                   <Button
                     variant="accent"
                     size="lg"
-                    rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
-                    className="w-full sm:w-auto justify-center"
+                    rightIcon={<ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.8} />}
+                    className="w-full sm:w-auto justify-center px-3 sm:px-6 text-xs sm:text-[15px] min-h-[46px]"
                   >
-                    {t("hero_cta_matieres")}
+                    <span className="sm:hidden">{language === "en" ? "Subjects" : "Nos matières"}</span>
+                    <span className="hidden sm:inline">{t("hero_cta_matieres")}</span>
                   </Button>
                 </Link>
 
-                <Link href="/marketplace" className="sm:w-auto">
+                <Link href="/connexion" className="sm:w-auto sm:order-3">
                   <Button
                     variant="outline-dark"
                     size="lg"
-                    leftIcon={<ShoppingBag className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />}
-                    className="w-full sm:w-auto justify-center"
+                    leftIcon={<LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.8} />}
+                    className="w-full sm:w-auto justify-center px-3 sm:px-6 text-xs sm:text-[15px] min-h-[46px]"
+                  >
+                    <span className="sm:hidden">{language === "en" ? "Portal Login" : "Connexion ENT"}</span>
+                    <span className="hidden sm:inline">
+                      {language === "en" ? "Student Portal Login" : "Se connecter à l'ENT"}
+                    </span>
+                  </Button>
+                </Link>
+
+                <Link href="/marketplace" className="sm:w-auto sm:order-2">
+                  <Button
+                    variant="outline-dark"
+                    size="lg"
+                    leftIcon={<ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#e0511b] shrink-0" strokeWidth={1.8} />}
+                    className="w-full sm:w-auto justify-center px-3 sm:px-6 text-xs sm:text-[15px] min-h-[46px]"
                   >
                     Marketplace
                   </Button>
                 </Link>
 
-                <Link href="/connexion" className="sm:w-auto">
+                <Link href="/inscription" className="sm:w-auto sm:order-4">
                   <Button
                     variant="outline-dark"
                     size="lg"
-                    leftIcon={<LogIn className="w-4 h-4" strokeWidth={1.8} />}
-                    className="w-full sm:w-auto justify-center"
-                  >
-                    {language === "en" ? "Student Portal Login" : "Se connecter à l'ENT"}
-                  </Button>
-                </Link>
-
-                <Link href="/inscription" className="sm:w-auto">
-                  <Button
-                    variant="outline-dark"
-                    size="lg"
-                    className="w-full sm:w-auto justify-center"
+                    className="w-full sm:w-auto justify-center px-3 sm:px-6 text-xs sm:text-[15px] min-h-[46px]"
                   >
                     {t("hero_cta_join")}
                   </Button>
@@ -114,7 +118,7 @@ export default function HomePage() {
 
                 <Link
                   href="/#mot-directeur"
-                  className="text-sm font-medium text-[#e6ebf2]/90 hover:text-white transition-colors underline underline-offset-4 px-2 min-h-[44px] flex items-center justify-center sm:justify-start"
+                  className="col-span-2 sm:w-auto sm:order-5 text-sm font-medium text-[#e6ebf2]/90 hover:text-white transition-colors underline underline-offset-4 px-2 min-h-[42px] flex items-center justify-center sm:justify-start"
                 >
                   {t("hero_cta_director")}
                 </Link>

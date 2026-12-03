@@ -75,11 +75,10 @@ export function NouveauxBacheliersTimer({
     return (
       <aside
         aria-label="Alerte session Nouveaux Bacheliers"
-        className={`w-full py-2 px-3 sm:px-4 text-xs font-semibold flex items-center justify-between gap-3 transition-colors ${
-          isAlertRed
+        className={`w-full py-2 px-3 sm:px-4 text-xs font-semibold flex items-center justify-between gap-3 transition-colors ${isAlertRed
             ? "bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white shadow-md animate-pulse"
             : "bg-gradient-to-r from-[#0f2744] via-[#16365c] to-[#0f2744] text-white border-b border-orange-500/30"
-        } ${className}`}
+          } ${className}`}
       >
         <div className="flex items-center gap-2 min-w-0">
           {isAlertRed ? (
@@ -127,11 +126,10 @@ export function NouveauxBacheliersTimer({
   if (variant === "compact") {
     return (
       <div
-        className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 transition-all ${
-          isAlertRed
+        className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 transition-all ${isAlertRed
             ? "bg-red-500/15 border-red-500 text-red-900 dark:text-red-200"
             : "bg-slate-50 dark:bg-[#151D27] border-slate-200 dark:border-[#263241] text-slate-800 dark:text-[#F5F7FA]"
-        } ${className}`}
+          } ${className}`}
       >
         <div className="flex items-center gap-2">
           {isAlertRed ? (
@@ -171,150 +169,91 @@ export function NouveauxBacheliersTimer({
   }
 
   // -------------------------------------------------------------
-  // VARIANT FULL (CARTE PRINCIPALE AVEC COULEUR ROUGE 5J AVANT)
+  // VARIANT FULL (CARTE SOBRE & ÉPURÉE POUR LES PREMIÈRES PAGES)
   // -------------------------------------------------------------
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white border transition-all duration-300 shadow-md ${
-        isAlertRed
-          ? "bg-gradient-to-br from-red-900 via-rose-900 to-red-950 border-red-500/80 shadow-red-900/30"
-          : "bg-gradient-to-br from-[#0f2744] via-[#16365c] to-[#0f2744] border-[#e0521c]/40 shadow-slate-900/10"
-      } ${className}`}
+      className={`rounded-[18px] p-4 sm:p-5 bg-white dark:bg-[#111821] border transition-colors ${isAlertRed
+          ? "border-rose-300 dark:border-rose-800/60"
+          : "border-[#e6ebf2] dark:border-[#263241]"
+        } ${className}`}
     >
-      {/* Halo décoratif discret */}
-      <div
-        className={`absolute -right-10 -top-10 w-40 h-40 rounded-full blur-2xl pointer-events-none ${
-          isAlertRed ? "bg-red-500/30" : "bg-[#e0521c]/15"
-        }`}
-      />
-      <div
-        className={`absolute -left-10 -bottom-10 w-40 h-40 rounded-full blur-2xl pointer-events-none ${
-          isAlertRed ? "bg-amber-500/20" : "bg-blue-500/10"
-        }`}
-      />
-
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Intitulé & Période */}
         <div className="space-y-1.5 max-w-lg">
           <div className="flex items-center gap-2 flex-wrap">
             <span
-              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-xs ${
-                isAlertRed
-                  ? "bg-red-600 text-white animate-pulse"
-                  : "bg-[#e0521c] text-white"
-              }`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isAlertRed
+                  ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
+                  : "bg-[#fdf1eb] dark:bg-[#151D27] text-[#c2410c] dark:text-[#f69562]"
+                }`}
             >
               {isAlertRed ? (
                 <>
-                  <Flame className="w-3 h-3 text-amber-200" />
-                  Alerte : Moins de 5 jours restants !
+                  <Flame className="w-3 h-3" strokeWidth={1.8} />
+                  Moins de 5 jours restants
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-3 h-3" />
-                  Session Intensive Nouveaux Bacheliers
+                  <Sparkles className="w-3 h-3" strokeWidth={1.8} />
+                  Nouveaux Bacheliers
                 </>
               )}
             </span>
-            <span className="text-xs text-slate-300 font-medium hidden sm:inline">
-              • Du 28 Nov. au 27 Déc. 2026
+            <span className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] font-medium">
+              28 Nov. – 27 Déc. 2026
             </span>
           </div>
 
-          <h3 className="font-serif text-lg sm:text-xl font-bold text-white tracking-tight">
+          <h3 className="font-serif text-[17px] sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
             {phase === "before_start"
-              ? "Démarrage imminent des cours intensifs"
-              : isAlertRed
-              ? "Dernière ligne droite — Fin de la session le 27 Décembre !"
+              ? "Démarrage imminent des cours"
               : "Date d'arrêt des cours : Dimanche 27 Décembre 2026"}
           </h3>
-
-          <p className="text-xs text-slate-300 leading-relaxed">
-            {phase === "before_start"
-              ? "Vos cours démarrent. Tenez-vous prêts pour la session d'intégration académique !"
-              : isAlertRed
-              ? "Attention : la session des Nouveaux Bacheliers s'achève ce dimanche 27 décembre à 23h59. Profitez au maximum des dernières séances en direct !"
-              : "Vos cours préparatoires se poursuivent jusqu'au dimanche 27 décembre 2026 inclus (date d'arrêt officielle). Restez assidus !"}
-          </p>
         </div>
 
         {/* Blocs du Timer */}
         {phase !== "ended" ? (
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0 self-start md:self-auto">
-            <div
-              className={`flex flex-col items-center justify-center min-w-[56px] sm:min-w-[64px] py-2 px-2.5 rounded-xl backdrop-blur-md border shadow-inner ${
-                isAlertRed
-                  ? "bg-red-600/30 border-red-400/40"
-                  : "bg-white/10 border-white/15"
-              }`}
-            >
-              <span className="font-mono text-xl sm:text-2xl font-black text-white leading-none">
-                {String(timeLeft.days).padStart(2, "0")}
-              </span>
-              <span className="text-[9px] uppercase tracking-wider text-slate-200 font-bold mt-1">
-                Jours
-              </span>
-            </div>
-
-            <span className={`text-xl font-black ${isAlertRed ? "text-amber-300" : "text-[#e0521c]"}`}>:</span>
-
-            <div
-              className={`flex flex-col items-center justify-center min-w-[56px] sm:min-w-[64px] py-2 px-2.5 rounded-xl backdrop-blur-md border shadow-inner ${
-                isAlertRed
-                  ? "bg-red-600/30 border-red-400/40"
-                  : "bg-white/10 border-white/15"
-              }`}
-            >
-              <span className="font-mono text-xl sm:text-2xl font-black text-white leading-none">
-                {String(timeLeft.hours).padStart(2, "0")}
-              </span>
-              <span className="text-[9px] uppercase tracking-wider text-slate-200 font-bold mt-1">
-                Heures
-              </span>
-            </div>
-
-            <span className={`text-xl font-black ${isAlertRed ? "text-amber-300" : "text-[#e0521c]"}`}>:</span>
-
-            <div
-              className={`flex flex-col items-center justify-center min-w-[56px] sm:min-w-[64px] py-2 px-2.5 rounded-xl backdrop-blur-md border shadow-inner ${
-                isAlertRed
-                  ? "bg-red-600/30 border-red-400/40"
-                  : "bg-white/10 border-white/15"
-              }`}
-            >
-              <span className="font-mono text-xl sm:text-2xl font-black text-white leading-none">
-                {String(timeLeft.minutes).padStart(2, "0")}
-              </span>
-              <span className="text-[9px] uppercase tracking-wider text-slate-200 font-bold mt-1">
-                Min
-              </span>
-            </div>
-
-            <span className={`text-xl font-black ${isAlertRed ? "text-amber-300" : "text-[#e0521c]"}`}>:</span>
-
-            <div
-              className={`flex flex-col items-center justify-center min-w-[56px] sm:min-w-[64px] py-2 px-2.5 rounded-xl backdrop-blur-md border shadow-inner ${
-                isAlertRed
-                  ? "bg-amber-400/30 border-amber-300/50"
-                  : "bg-[#e0521c]/25 border-[#e0521c]/40"
-              }`}
-            >
-              <span
-                className={`font-mono text-xl sm:text-2xl font-black leading-none ${
-                  isAlertRed ? "text-amber-200" : "text-[#e0521c]"
-                }`}
-              >
-                {String(timeLeft.seconds).padStart(2, "0")}
-              </span>
-              <span className="text-[9px] uppercase tracking-wider text-slate-200 font-bold mt-1">
-                Sec
-              </span>
-            </div>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 self-start md:self-auto">
+            {[
+              { val: timeLeft.days, label: "Jours", accent: false },
+              { val: timeLeft.hours, label: "Heures", accent: false },
+              { val: timeLeft.minutes, label: "Min", accent: false },
+              { val: timeLeft.seconds, label: "Sec", accent: true },
+            ].map((item, idx) => (
+              <React.Fragment key={item.label}>
+                {idx > 0 && (
+                  <span className="text-base font-bold text-[#8a98ab] dark:text-[#687585]">:</span>
+                )}
+                <div
+                  className={`flex flex-col items-center justify-center min-w-[52px] sm:min-w-[58px] py-2 px-2 rounded-[12px] border ${item.accent
+                      ? isAlertRed
+                        ? "bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50"
+                        : "bg-[#fdf1eb] dark:bg-[#151D27] border-[#f5d5c6] dark:border-[#263241]"
+                      : "bg-[#f5f7fa] dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241]"
+                    }`}
+                >
+                  <span
+                    className={`font-mono text-lg sm:text-xl font-bold leading-none ${item.accent
+                        ? isAlertRed
+                          ? "text-rose-700 dark:text-rose-300"
+                          : "text-[#e0511b] dark:text-[#f69562]"
+                        : "text-[#0e2643] dark:text-[#F5F7FA]"
+                      }`}
+                  >
+                    {String(item.val).padStart(2, "0")}
+                  </span>
+                  <span className="text-[9px] uppercase tracking-wider text-[#5a6a80] dark:text-[#AAB4C0] font-semibold mt-1">
+                    {item.label}
+                  </span>
+                </div>
+              </React.Fragment>
+            ))}
           </div>
         ) : (
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Session complétée avec succès</span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0e2643] dark:text-[#F5F7FA] text-xs font-semibold">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />
+            <span>Session terminée</span>
           </div>
         )}
       </div>

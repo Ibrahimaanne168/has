@@ -40,21 +40,21 @@ export function PaymentReminderBanner({ className = "", forceShow = false }: Pay
   return (
     <div
       role="alert"
-      className={`w-full rounded-xl transition-all duration-200 border px-3.5 py-2.5 sm:px-4 sm:py-2.5 flex items-center justify-between gap-3 text-xs shadow-2xs ${
+      className={`w-full rounded-[16px] transition-colors border px-3.5 py-2.5 sm:px-4 sm:py-2.5 flex items-center justify-between gap-3 text-xs bg-white dark:bg-[#111821] ${
         isExpired
-          ? "bg-rose-50/95 dark:bg-rose-950/40 border-rose-300 dark:border-rose-900/60 text-rose-900 dark:text-rose-200"
-          : "bg-gradient-to-r from-amber-50/95 via-orange-50/70 to-amber-50/95 dark:from-amber-950/30 dark:via-orange-950/20 dark:to-amber-950/30 border-amber-300/80 dark:border-amber-700/50 text-amber-950 dark:text-amber-200"
+          ? "border-rose-300 dark:border-rose-900/60 text-rose-800 dark:text-rose-200"
+          : "border-[#e6ebf2] dark:border-[#263241] text-[#0e2643] dark:text-[#F5F7FA]"
       } ${className}`}
     >
       <div className="flex items-center gap-2.5 min-w-0">
         <span
-          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${
+          className={`w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0 ${
             isExpired
-              ? "bg-rose-100 dark:bg-rose-900/60 border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400"
-              : "bg-amber-100 dark:bg-amber-900/50 border-amber-200 dark:border-amber-700 text-[#e0521c] dark:text-amber-400"
+              ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400"
+              : "bg-[#fdf1eb] dark:bg-[#151D27] text-[#e0511b] dark:text-[#f69562]"
           }`}
         >
-          {isExpired ? <AlertCircle className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+          {isExpired ? <AlertCircle className="w-3.5 h-3.5" strokeWidth={1.8} /> : <Clock className="w-3.5 h-3.5" strokeWidth={1.8} />}
         </span>
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
@@ -64,15 +64,14 @@ export function PaymentReminderBanner({ className = "", forceShow = false }: Pay
                 <span className="font-bold">Accès expiré :</span> Paiement à renouveler auprès de l&apos;administration
               </>
             ) : (
-              // Message simple demandé explicitement : "Paiement à renouveler avant le ....."
-              <span className="font-bold text-[#0f2744] dark:text-amber-200">
+              <span className="font-semibold text-[#0e2643] dark:text-[#F5F7FA]">
                 {paymentStatus.reminderMessage}
               </span>
             )}
           </span>
 
           {!isExpired && paymentStatus.daysRemaining > 0 && (
-            <span className="text-[11px] text-slate-500 dark:text-amber-300/80">
+            <span className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">
               ({paymentStatus.daysRemaining} jour{paymentStatus.daysRemaining > 1 ? "s" : ""} restant{paymentStatus.daysRemaining > 1 ? "s" : ""})
             </span>
           )}
@@ -81,8 +80,8 @@ export function PaymentReminderBanner({ className = "", forceShow = false }: Pay
 
       <div className="flex items-center gap-2 shrink-0">
         {!isExpired && (
-          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-400/30 text-amber-800 dark:text-amber-300">
-            <Calendar className="w-2.5 h-2.5" />
+          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#AAB4C0]">
+            <Calendar className="w-2.5 h-2.5" strokeWidth={1.8} />
             {paymentStatus.shortExpirationDate}
           </span>
         )}
@@ -91,9 +90,9 @@ export function PaymentReminderBanner({ className = "", forceShow = false }: Pay
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Masquer le rappel"
-          className="p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10 opacity-50 hover:opacity-100 transition-opacity cursor-pointer"
+          className="p-1 rounded-md hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] text-[#5a6a80] hover:text-[#0e2643] transition-colors cursor-pointer"
         >
-          <X className="w-3.5 h-3.5" />
+          <X className="w-3.5 h-3.5" strokeWidth={1.8} />
         </button>
       </div>
     </div>

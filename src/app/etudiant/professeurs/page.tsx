@@ -4,12 +4,9 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   GraduationCap,
-  Mail,
-  Phone,
   MessageSquare,
   Award,
   BookOpen,
-  Users,
   Search,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -17,7 +14,6 @@ import { Button } from "@/components/ui/Button";
 import { useCurrentUser } from "@/lib/useCurrentUser";
 import { getStoredProfesseurs, normalizeClasseCode } from "@/lib/academicStorage";
 import { Professeur } from "@/lib/types";
-import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
 
 export default function EtudiantProfesseursPage() {
   const { user } = useCurrentUser();
@@ -65,30 +61,6 @@ export default function EtudiantProfesseursPage() {
       pageSubtitle={`${displayed.length} enseignant(s) — Halil Académie Scientifique.`}
     >
       <div className="space-y-4">
-        {/* Timer compte à rebours Nouveaux Bacheliers si concerné */}
-        {userNiveau === "NB" && (
-          <NouveauxBacheliersTimer />
-        )}
-
-        {/* Bannière de présentation spéciale Nouveaux Bacheliers */}
-        {userNiveau === "NB" && (
-          <div className="p-4 sm:p-5 rounded-[18px] bg-[#0e2643] text-white border border-white/10">
-            <div className="flex items-start gap-3 sm:gap-4">
-              <div className="w-10 h-10 rounded-[12px] bg-[#e0511b] flex items-center justify-center shrink-0">
-                <Users className="w-5 h-5 text-white" strokeWidth={1.8} />
-              </div>
-              <div>
-                <h2 className="text-base sm:text-lg font-bold font-serif">
-                  Équipe Pédagogique — Nouveaux Bacheliers (Session 2026)
-                </h2>
-                <p className="text-xs sm:text-sm text-white/80 mt-1 leading-relaxed">
-                  Voici vos enseignants référents pour la session intensive préparatoire jusqu&apos;au 27 décembre : Prof <strong>Ibrahima Anne</strong> (Algorithme et Programmation), Prof <strong>Pape Ibrahima Samb</strong> (Analyse 1), Prof <strong>Ndiogou Ndiaye</strong> (Électricité), et Prof <strong>Jean Pierre Ndong</strong> (Économie MIASS).
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Barre filtres + recherche */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
@@ -162,9 +134,6 @@ export default function EtudiantProfesseursPage() {
                           <span className="truncate">{prof.specialite}</span>
                         </div>
                       )}
-                      <div className="text-[11px] font-mono text-[#8a98ab] dark:text-[#687585] mt-0.5">
-                        {prof.matricule}
-                      </div>
                     </div>
                   </div>
 
@@ -195,16 +164,6 @@ export default function EtudiantProfesseursPage() {
                       </div>
                     </div>
                   )}
-
-                  {/* Coordonnées (téléphone seulement, pas d'email) */}
-                  <div className="space-y-1.5 text-xs text-[#5a6a80] dark:text-[#AAB4C0] pt-2 border-t border-[#e6ebf2] dark:border-[#263241]">
-                    {prof.phone && (
-                      <div className="flex items-center gap-2">
-                        <Phone className="w-3.5 h-3.5 text-[#8a98ab] dark:text-[#687585] shrink-0" strokeWidth={1.8} />
-                        <span className="font-mono text-[#0d1b2f] dark:text-[#F5F7FA]">{prof.phone}</span>
-                      </div>
-                    )}
-                  </div>
                 </div>
 
                 {/* Footer action */}

@@ -142,25 +142,24 @@ export function ProfEmailVerificationBanner() {
 
   return (
     <>
-      {/* ── BANNIÈRE EN TÊTE ULTRA VISIBLE & SOIGNÉE ── */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border-2 border-amber-500/30 p-4 sm:p-5 shadow-sm transition-all animate-fadeIn">
+      {/* ── BANNIÈRE SOBRE DE CERTIFICATION EMAIL ── */}
+      <div className="rounded-[18px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] p-4 sm:p-5 transition-colors">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
-              <ShieldAlert className="w-5 h-5 animate-pulse" />
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-[12px] bg-[#fdf1eb] dark:bg-[#151D27] text-[#e0511b] dark:text-[#f69562] flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-5 h-5" strokeWidth={1.8} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-[#F5F7FA]">
-                  Action requise : Certifiez votre véritable adresse email
+                <h4 className="font-serif text-sm sm:text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">
+                  Certifiez votre adresse email
                 </h4>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                  Rappel Google Meet 1h
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#fdf1eb] dark:bg-[#151D27] text-[#c2410c] dark:text-[#f69562]">
+                  Rappel Meet 1h
                 </span>
               </div>
-              <p className="text-xs text-slate-600 dark:text-[#AAB4C0] mt-1 max-w-2xl leading-relaxed">
-                Votre compte utilise actuellement une adresse temporaire (<strong>{prof.email}</strong>).
-                Renseignez votre vrai email personnel pour <strong>recevoir votre rappel 1h avant chaque cours</strong> et ajouter votre lien Google Meet pour vos étudiants.
+              <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] mt-1">
+                Adresse actuelle : <strong>{prof.email}</strong>
               </p>
             </div>
           </div>
@@ -173,18 +172,19 @@ export function ProfEmailVerificationBanner() {
                 setErrorMessage(null);
               }}
               size="sm"
-              className="bg-[#0f2744] hover:bg-[#1a3a5c] dark:bg-[#e0521c] dark:hover:bg-[#f0632d] text-white font-bold text-xs shadow-md gap-1.5 cursor-pointer"
+              variant="primary"
+              className="gap-1.5 cursor-pointer"
             >
-              <Mail className="w-4 h-4" />
+              <Mail className="w-4 h-4" strokeWidth={1.8} />
               <span>Valider mon email</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />
             </Button>
             <button
               onClick={() => setDismissed(true)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              title="Fermer temporairement"
+              className="p-1.5 rounded-[10px] text-[#5a6a80] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer"
+              title="Fermer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" strokeWidth={1.8} />
             </button>
           </div>
         </div>

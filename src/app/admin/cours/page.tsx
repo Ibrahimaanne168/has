@@ -23,6 +23,7 @@ import {
   fileToDataUrl,
 } from "@/lib/academicStorage";
 import { PdfViewerModal } from "@/components/ui/PdfViewerModal";
+import { downloadOrOpenDocument } from "@/lib/fileDownload";
 
 export default function AdminCoursPage() {
   const [courses, setCourses] = useState<Cours[]>([]);
@@ -54,8 +55,8 @@ export default function AdminCoursPage() {
     setClasses(cList);
     setMatieres(mList);
     setProfs(pList);
-    if (!formProfId && pList.length > 0) setFormProfId(pList[0].id);
-    if (!formMatiereId && mList.length > 0) setFormMatiereId(mList[0].id);
+    setFormProfId((prev) => prev || pList[0]?.id || "");
+    setFormMatiereId((prev) => prev || mList[0]?.id || "");
   };
 
   useEffect(() => {
@@ -88,7 +89,12 @@ export default function AdminCoursPage() {
     setFormTitle(c.title);
     setFormDescription(c.description || "");
     setFormProfId(c.professeur_id || profs[0]?.id || "");
-    setFormMatiereId(c.matiere_id);
+    const matchedMat = matieres.find(
+      (m) =>
+        String(m.id) === String(c.matiere_id) ||
+        (c.matiere?.code && m.code.toUpperCase() === c.matiere.code.toUpperCase())
+    );
+    setFormMatiereId(matchedMat?.id || c.matiere_id);
     setFormPdfName(c.file_name || "");
     setFormFileUrl(c.file_url || "");
     setModalOpen(true);
@@ -96,15 +102,29 @@ export default function AdminCoursPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formTitle.trim()) {
+      alert("Veuillez renseigner un titre pour ce cours.");
+      return;
+    }
     if (!editingCourse && !formPdfName && !formFileUrl) {
       alert("Veuillez sélectionner un document PDF.");
       return;
     }
 
-    const matiere = matieres.find((m) => m.id === formMatiereId) || matieres[0];
-    const prof = profs.find((p) => p.id === formProfId) || profs[0];
-    const targetClasses = matiere?.classes && matiere.classes.length > 0 ? matiere.classes : [];
-    const primaryClasse = classes.find((c) => targetClasses.includes(c.code)) || classes[0];
+    const matiere = matieres.find((m) => String(m.id) === String(formMatiereId)) || matieres[0];
+    const prof = profs.find((p) => String(p.id) === String(formProfId)) || profs[0];
+    let targetClasses = matiere?.classes && matiere.classes.length > 0 ? matiere.classes : [];
+    if (targetClasses.length === 0) {
+      if (matiere?.niveau === "NB") targetClasses = ["NB-MPI", "NB-SML", "NB-MIASS"];
+      else if (matiere?.niveau === "L2") targetClasses = ["L2-MPI", "L2-SML", "L2-MIASS"];
+      else targetClasses = ["L1-MPI", "L1-SML", "L1-MIASS"];
+    }
+    const primaryClasse =
+      classes.find((c) =>
+        targetClasses.some(
+          (tc) => tc.replace(/[\s-_]/g, "").toUpperCase() === c.code.replace(/[\s-_]/g, "").toUpperCase()
+        )
+      ) || classes[0];
 
     const resolvedPdfName = formPdfName || (formFileUrl ? formFileUrl.split("/").pop() : `${formTitle.toLowerCase().replace(/[^a-z0-9]/g, "-")}.pdf`);
 
@@ -113,10 +133,10 @@ export default function AdminCoursPage() {
         ...editingCourse,
         title: formTitle,
         description: formDescription,
-        matiere_id: formMatiereId,
+        matiere_id: matiere?.id || formMatiereId,
         classe_id: primaryClasse?.id || editingCourse.classe_id,
         classes: targetClasses.length > 0 ? targetClasses : (editingCourse.classes || []),
-        professeur_id: formProfId,
+        professeur_id: prof?.id || formProfId,
         file_url:
           formFileUrl ||
           editingCourse.file_url ||
@@ -177,14 +197,14 @@ export default function AdminCoursPage() {
     const matchSearch =
       c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (c.description && c.description.toLowerCase().includes(searchQuery.toLowerCase()));
-    
+
     let matchClasse = true;
     if (selectedClasse !== "all" && selectedClasseObj) {
       const targetCode = selectedClasseObj.code.toUpperCase();
       const courseClasses = c.classes && c.classes.length > 0
         ? c.classes.map((cls) => cls.toUpperCase())
         : (c.matiere?.classes ? c.matiere.classes.map((cls) => cls.toUpperCase()) : []);
-      
+
       matchClasse =
         c.classe_id === selectedClasse ||
         (c.classe?.code && c.classe.code.toUpperCase() === targetCode) ||
@@ -348,14 +368,20 @@ export default function AdminCoursPage() {
                           >
                             <Eye className="w-3.5 h-3.5" strokeWidth={1.8} /> Consulter
                           </button>
-                          <a
-                            href={c.file_url}
-                            download={c.file_name || `${c.title}.pdf`}
+                          <button
+                            type="button"
+                            onClick={(e) =>
+                              downloadOrOpenDocument(
+                                c.file_url!,
+                                c.file_name || `${c.title}.pdf`,
+                                e
+                              )
+                            }
                             title="Télécharger une copie PDF"
                             className="w-9 h-9 inline-flex items-center justify-center bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] rounded-[10px] text-[#0d1b2f] dark:text-[#F5F7FA] hover:bg-[#eef2f7] cursor-pointer"
                           >
                             <Download className="w-4 h-4" strokeWidth={1.8} />
-                          </a>
+                          </button>
                         </>
                       )}
                     </div>
@@ -394,69 +420,77 @@ export default function AdminCoursPage() {
                     Le nom de votre fichier PDF est assigné au titre du cours et sauvegardé sur le serveur
                   </p>
                   {isUploading ? (
-                    <div className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] py-1 font-medium animate-pulse">
+                    <div className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] py-1 font-medium">
                       Chargement et sauvegarde permanente du PDF...
                     </div>
-                  ) : formPdfName ? (
-                    <div className="flex items-center gap-2 px-3.5 py-2 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1">
-                      <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
-                      <span className="truncate max-w-xs">{formPdfName}</span>
-                    </div>
                   ) : (
-                    <label htmlFor="admin-pdf-upload" className="cursor-pointer">
-                      <span className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-[12px] bg-[#0e2643] dark:bg-[#e0511b] text-white text-xs font-semibold hover:bg-[#17365d] dark:hover:bg-[#c84418] transition-colors mt-1">
-                        <FileText className="w-3.5 h-3.5" strokeWidth={1.8} />
-                        Choisir le fichier PDF
-                      </span>
-                      <input
-                        id="admin-pdf-upload"
-                        type="file"
-                        accept=".pdf,application/pdf"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            if (!file.name.toLowerCase().endsWith(".pdf")) {
-                              alert("Veuillez sélectionner un fichier PDF uniquement.");
-                              return;
-                            }
-                            setIsUploading(true);
-                            setFormPdfName(file.name);
-                            const cleanTitle = file.name.replace(/\.pdf$/i, "").replace(/[-_]/g, " ").trim();
-                            setFormTitle(cleanTitle);
-
-                            // 1. Upload serveur permanent
-                            try {
-                              const fd = new FormData();
-                              fd.append("file", file);
-                              const res = await fetch("/api/academic/courses/upload", {
-                                method: "POST",
-                                body: fd,
-                              });
-                              const data = await res.json();
-                              if (data.success && data.fileUrl) {
-                                setFormFileUrl(data.fileUrl);
-                                setIsUploading(false);
+                    <>
+                      {formPdfName && (
+                        <div className="flex items-center gap-2 px-3.5 py-2 rounded-[12px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1">
+                          <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
+                          <span className="truncate max-w-xs">{formPdfName}</span>
+                        </div>
+                      )}
+                      <label htmlFor="admin-pdf-upload" className="cursor-pointer">
+                        <span className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-[12px] bg-[#0e2643] dark:bg-[#e0511b] text-white text-xs font-semibold hover:bg-[#17365d] dark:hover:bg-[#c84418] transition-colors mt-1">
+                          <FileText className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          {formPdfName ? "Changer le fichier PDF" : "Choisir le fichier PDF"}
+                        </span>
+                        <input
+                          id="admin-pdf-upload"
+                          type="file"
+                          accept=".pdf,application/pdf"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              if (!file.name.toLowerCase().endsWith(".pdf")) {
+                                alert("Veuillez sélectionner un fichier PDF uniquement.");
+                                e.target.value = "";
                                 return;
                               }
-                            } catch (uploadErr) {
-                              console.warn("Upload serveur fallback base64:", uploadErr);
-                            }
+                              setIsUploading(true);
+                              setFormPdfName(file.name);
+                              const cleanTitle = file.name.replace(/\.pdf$/i, "").replace(/[-_]/g, " ").trim();
+                              setFormTitle((prev) => (prev.trim() ? prev : cleanTitle));
 
-                            // 2. Fallback base64
-                            try {
-                              const dataUrl = await fileToDataUrl(file);
-                              setFormFileUrl(dataUrl);
-                            } catch (err) {
-                              console.error(err);
-                              alert("Erreur lors de la lecture du fichier PDF.");
-                            } finally {
-                              setIsUploading(false);
+                              // 1. Upload serveur permanent
+                              try {
+                                const fd = new FormData();
+                                fd.append("file", file);
+                                const res = await fetch("/api/academic/courses/upload", {
+                                  method: "POST",
+                                  body: fd,
+                                });
+                                if (res.ok) {
+                                  const data = await res.json();
+                                  if (data.success && data.fileUrl) {
+                                    setFormFileUrl(data.fileUrl);
+                                    setIsUploading(false);
+                                    e.target.value = "";
+                                    return;
+                                  }
+                                }
+                              } catch (uploadErr) {
+                                console.warn("Upload serveur fallback base64:", uploadErr);
+                              }
+
+                              // 2. Fallback base64
+                              try {
+                                const dataUrl = await fileToDataUrl(file);
+                                setFormFileUrl(dataUrl);
+                              } catch (err) {
+                                console.error(err);
+                                alert("Erreur lors de la lecture du fichier PDF.");
+                              } finally {
+                                setIsUploading(false);
+                                e.target.value = "";
+                              }
                             }
-                          }
-                        }}
-                      />
-                    </label>
+                          }}
+                        />
+                      </label>
+                    </>
                   )}
                 </div>
 
@@ -497,7 +531,7 @@ export default function AdminCoursPage() {
                     >
                       {matieres.map((m) => (
                         <option key={m.id} value={m.id}>
-                          {m.code} — {m.name}
+                          {m.code} — {m.name} ({m.niveau || "L1"})
                         </option>
                       ))}
                     </select>
@@ -514,7 +548,11 @@ export default function AdminCoursPage() {
                     <div className="flex flex-wrap gap-1.5">
                       {(selectedMatiereObj.classes && selectedMatiereObj.classes.length > 0
                         ? selectedMatiereObj.classes
-                        : ["L1-MPI", "L1-SML", "L1-MIASS"]
+                        : selectedMatiereObj.niveau === "NB"
+                          ? ["NB-MPI", "NB-SML", "NB-MIASS"]
+                          : selectedMatiereObj.niveau === "L2"
+                            ? ["L2-MPI", "L2-SML", "L2-MIASS"]
+                            : ["L1-MPI", "L1-SML", "L1-MIASS"]
                       ).map((cls) => (
                         <span
                           key={cls}

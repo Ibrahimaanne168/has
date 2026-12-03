@@ -1056,14 +1056,6 @@ function InscriptionContent() {
                   </div>
                   <div className="flex items-center justify-between gap-4 py-3.5">
                     <span className="text-[#5a6a80] dark:text-[#AAB4C0]">
-                      Matricule officiel
-                    </span>
-                    <span className="font-mono font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
-                      {createdUser?.matricule}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-4 py-3.5">
-                    <span className="text-[#5a6a80] dark:text-[#AAB4C0]">
                       Filière et Niveau
                     </span>
                     <span className="font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] text-right">

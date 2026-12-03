@@ -11,7 +11,6 @@ import {
   AlertCircle,
   RefreshCw,
   Mail,
-  Phone,
   GraduationCap,
   Calendar,
   Send,
@@ -474,16 +473,6 @@ export default function AdminInscriptionsPage() {
                       <div className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] space-y-0.5">
                         <p className="font-medium text-[#42526a] dark:text-[#F5F7FA] truncate">{c.email}</p>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
-                          {c.matricule && <span className="font-mono">{c.matricule}</span>}
-                          {c.matricule && <span>·</span>}
-                          {c.telephone && (
-                            <>
-                              <a href={`tel:${c.telephone}`} className="hover:underline text-[#0e2643] dark:text-cyan-300 font-medium">
-                                {c.telephone}
-                              </a>
-                              <span>·</span>
-                            </>
-                          )}
                           <span>
                             {new Date(c.created_at).toLocaleDateString("fr-FR", {
                               day: "2-digit",

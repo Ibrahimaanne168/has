@@ -51,31 +51,26 @@ export function DriveRecordingsBanner({
     return (
       <>
         <div
-          className={`bg-gradient-to-r from-blue-50 via-indigo-50/50 to-orange-50/40 dark:from-[#111c2e] dark:via-[#151D27] dark:to-[#221711] border border-blue-200/80 dark:border-[#2b4465] rounded-xl p-3.5 sm:p-4 shadow-xs transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${className}`}
+          className={`bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[16px] p-3.5 sm:p-4 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${className}`}
         >
           <div className="flex items-start gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-white dark:bg-[#1a293d] border border-blue-200 dark:border-[#35537d] flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-9 h-9 rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] flex items-center justify-center shrink-0">
               <GoogleDriveIcon className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0f2744] dark:text-cyan-400">
-                  {isProf ? "Dépôt des Cours Enregistrés" : `Replays & Absences — ${userDrive.badge}`}
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0e2643] dark:text-[#AAB4C0]">
+                  {isProf ? "Cours enregistrés" : `Replays — ${userDrive.badge}`}
                 </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-semibold">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#AAB4C0] font-semibold">
                   Google Drive
                 </span>
               </div>
-              <h4 className="font-serif text-sm font-bold text-slate-900 dark:text-[#F5F7FA] truncate mt-0.5">
+              <h4 className="font-serif text-sm font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate mt-0.5">
                 {isProf
-                  ? "Enregistrements vidéo des cours en direct"
-                  : `Vidéothèque officielle — ${userDrive.label}`}
+                  ? "Enregistrements vidéo des cours"
+                  : `Vidéothèque — ${userDrive.label}`}
               </h4>
-              <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0] line-clamp-1">
-                {isProf
-                  ? "Déposez vos enregistrements Meet pour les étudiants absents (L1 & L2)."
-                  : `Accédez à l'intégralité des enregistrements vidéo de ${userDrive.label} pour réviser ou rattraper un cours manqué.`}
-              </p>
             </div>
           </div>
 
@@ -138,47 +133,28 @@ export function DriveRecordingsBanner({
   return (
     <>
       <div
-        className={`bg-white dark:bg-[#111821] rounded-2xl border-2 border-slate-200/90 dark:border-[#263241] p-5 sm:p-6 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.06)] dark:shadow-[0_2px_12px_-2px_rgba(0,0,0,0.5)] relative overflow-hidden ${className}`}
+        className={`bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 transition-colors ${className}`}
       >
-        {/* Accent de fond subtil */}
-        <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-gradient-to-br from-blue-400/10 via-orange-400/10 to-transparent pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Bloc texte */}
-          <div className="space-y-2 max-w-2xl">
+          <div className="space-y-1.5 max-w-2xl">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0f2744]/10 dark:bg-[#1e3a63]/50 text-[#0f2744] dark:text-cyan-300 font-bold text-xs">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] font-semibold text-[11px]">
                 <GoogleDriveIcon className="w-3.5 h-3.5" />
-                <span>Google Drive HAS</span>
+                <span>Google Drive</span>
               </span>
-
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-100/70 dark:bg-orange-950/40 text-[#e0521c] font-black text-xs">
-                <Film className="w-3 h-3" />
-                <span>Replays &amp; Enregistrements</span>
-              </span>
-
-              {isProf ? (
-                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/40">
-                  Espace Dépôt Professeur
-                </span>
-              ) : (
-                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/40">
-                  {userDrive.badge} uniquement
+              {!isProf && (
+                <span className="text-[11px] font-semibold text-[#c2410c] dark:text-[#f69562] bg-[#fdf1eb] dark:bg-[#151D27] px-2.5 py-0.5 rounded-full">
+                  {userDrive.badge}
                 </span>
               )}
             </div>
 
-            <h3 className="font-serif text-lg sm:text-xl font-bold text-[#0f2744] dark:text-[#F5F7FA] leading-snug">
+            <h3 className="font-serif text-[17px] sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">
               {isProf
-                ? "Dépôt des Enregistrements Vidéo des Cours en Ligne"
-                : `Vidéothèque & Enregistrements — ${userDrive.label}`}
+                ? "Enregistrements vidéo des cours"
+                : `Vidéothèque — ${userDrive.label}`}
             </h3>
-
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-[#AAB4C0] leading-relaxed">
-              {isProf
-                ? "Certains étudiants sont parfois absents lors des séances en direct. Enregistrez vos cours Google Meet et déposez les vidéos dans les dossiers Drive L1 ou L2 correspondants."
-                : `Vous étiez absent ou souhaitez réécouter une explication ? Tous les enregistrements des cours en ligne de votre promotion (${userDrive.label}) sont archivés sur ce dossier Google Drive officiel.`}
-            </p>
           </div>
 
           {/* Bloc d'actions */}

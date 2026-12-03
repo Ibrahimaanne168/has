@@ -34,7 +34,6 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { DriveRecordingsModal, GoogleDriveIcon } from "@/components/cours/DriveRecordingsModal";
 import { DRIVE_RECORDINGS } from "@/lib/driveLinks";
 import { UserRole } from "@/lib/types";
-import { SessionTimer } from "@/components/cours/SessionTimer";
 
 interface NavItem {
   label: string;
@@ -60,7 +59,6 @@ export function DashboardLayout({
   role,
   userName,
   userEmail,
-  matriculeOrTitle,
   userNiveau,
   pageTitle,
   pageSubtitle,
@@ -279,13 +277,6 @@ export function DashboardLayout({
         ? "Ibrahima Anne"
         : userName;
 
-  const displayMatricule =
-    isAdminSession && currentAdminInfo
-      ? currentAdminInfo.matricule
-      : role === "etudiant" && (matriculeOrTitle === "ADM001" || !matriculeOrTitle)
-        ? "ETU001"
-        : matriculeOrTitle;
-
   const displayEmail =
     isAdminSession && currentAdminInfo
       ? currentAdminInfo.email
@@ -300,11 +291,6 @@ export function DashboardLayout({
         <div className="font-serif text-[15px] font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate mt-0.5">
           {displayUserName}
         </div>
-        {displayMatricule && (
-          <div className="text-[11px] font-mono font-semibold text-[#e0511b] dark:text-[#f69562] truncate mt-0.5">
-            {displayMatricule}
-          </div>
-        )}
       </div>
 
       <nav className="space-y-1">
@@ -342,12 +328,6 @@ export function DashboardLayout({
           );
         })}
       </nav>
-
-      {/* Timer compact intégré au menu */}
-      <SessionTimer
-        niveau={role === "etudiant" ? timerNiveau : "GENERAL"}
-        variant="compact"
-      />
 
       {/* Widget Enregistrements Drive — Masqué pour les Nouveaux Bacheliers */}
       {!isNB && (
@@ -420,12 +400,6 @@ export function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
-      {/* Alerte urgente uniquement si <= 5 jours avant fermeture */}
-      <SessionTimer
-        niveau={role === "etudiant" ? timerNiveau : "GENERAL"}
-        variant="banner"
-        onlyWhenUrgent
-      />
       <NotificationBanner />
 
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-[#e6ebf2] dark:border-[#263241] transition-colors">
@@ -467,7 +441,9 @@ export function DashboardLayout({
 
               <div className="hidden md:flex flex-col text-right mr-1">
                 <span className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">{displayUserName}</span>
-                <span className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">{displayMatricule || displayEmail}</span>
+                {displayEmail && (
+                  <span className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">{displayEmail}</span>
+                )}
               </div>
 
               {getRoleBadge()}

@@ -25,7 +25,6 @@ import { Button } from "@/components/ui/Button";
 import { ChatMessage, ChatSalon, UserRole, Professeur } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 import { getStoredProfesseurs } from "@/lib/academicStorage";
-import { WaterRippleBackground } from "./WaterRippleBackground";
 import { TelegramVoiceNote } from "./TelegramVoiceNote";
 
 interface ChatRoomProps {
@@ -679,20 +678,20 @@ export function ChatRoom({
     }
   };
 
-  // Styles visuels des bulles WhatsApp avec coins arrondis élégants
+  // Styles visuels sobres et ergonomiques des bulles
   const getBubbleStyles = (role: UserRole, isMe: boolean) => {
     if (isMe) {
       return {
-        bubble: "bg-[#0f2744] dark:bg-[#e0521c] text-white rounded-2xl sm:rounded-[22px] rounded-br-xs shadow-[0_2px_8px_rgba(15,39,68,0.18)] dark:shadow-[0_2px_12px_rgba(224,82,28,0.25)]",
-        name: "text-orange-200 dark:text-orange-100",
-        avatar: "bg-[#0f2744] dark:bg-[#e0521c] text-white border-2 border-white dark:border-[#151D27]",
+        bubble: "bg-[#0e2643] dark:bg-[#e0511b] text-white rounded-[18px] rounded-br-[4px]",
+        name: "text-[#5a6a80] dark:text-[#AAB4C0]",
+        avatar: "bg-[#0e2643] dark:bg-[#e0511b] text-white border border-[#e6ebf2] dark:border-[#263241]",
         accent: "#ffffff",
       };
     }
 
     if (role === "admin") {
       return {
-        bubble: "bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] border border-purple-200 dark:border-purple-900/50 rounded-2xl sm:rounded-[22px] rounded-bl-xs shadow-[0_2px_8px_rgba(147,51,234,0.06)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)]",
+        bubble: "bg-[#f5f7fa] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] border border-[#e6ebf2] dark:border-purple-900/50 rounded-[18px] rounded-bl-[4px]",
         name: "text-purple-700 dark:text-purple-400 font-bold",
         avatar: "bg-purple-600 text-white",
         accent: "#7e22ce",
@@ -701,19 +700,19 @@ export function ChatRoom({
 
     if (role === "professeur") {
       return {
-        bubble: "bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] border border-blue-200/90 dark:border-[#263241] rounded-2xl sm:rounded-[22px] rounded-bl-xs shadow-[0_2px_8px_rgba(15,39,68,0.06)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)]",
-        name: "text-[#0f2744] dark:text-sky-400 font-bold",
-        avatar: "bg-[#0f2744] dark:bg-sky-700 text-white",
-        accent: "#0f2744",
+        bubble: "bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] border border-[#dce4ef] dark:border-[#263241] rounded-[18px] rounded-bl-[4px]",
+        name: "text-[#0e2643] dark:text-sky-400 font-bold",
+        avatar: "bg-[#0e2643] dark:bg-sky-700 text-white",
+        accent: "#0e2643",
       };
     }
 
     // etudiant
     return {
-      bubble: "bg-white dark:bg-[#151D27] text-slate-800 dark:text-[#F5F7FA] border border-slate-200/90 dark:border-[#263241] rounded-2xl sm:rounded-[22px] rounded-bl-xs shadow-[0_2px_6px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)]",
-      name: "text-[#e0521c] dark:text-[#ff7539] font-bold",
-      avatar: "bg-[#e0521c] text-white",
-      accent: "#e0521c",
+      bubble: "bg-[#f5f7fa] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] rounded-bl-[4px]",
+      name: "text-[#e0511b] dark:text-[#ff7539] font-bold",
+      avatar: "bg-[#e0511b] text-white",
+      accent: "#e0511b",
     };
   };
 
@@ -815,17 +814,17 @@ export function ChatRoom({
           </div>
         </div>
 
-        {/* Boutons d'actions WhatsApp (Recherche, plein écran, fermer) */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        {/* Boutons d'actions */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setIsSearchOpen((prev) => !prev)}
             title="Rechercher dans la conversation"
-            className={`p-2 rounded-full transition-colors cursor-pointer ${
-              isSearchOpen ? "bg-[#0f2744] dark:bg-[#e0521c] text-white" : "text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-200/60 dark:hover:bg-[#151D27]"
+            className={`w-9 h-9 rounded-[10px] flex items-center justify-center transition-colors cursor-pointer ${
+              isSearchOpen ? "bg-[#0e2643] dark:bg-[#e0511b] text-white" : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27]"
             }`}
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-4 h-4" strokeWidth={1.8} />
           </button>
 
           {isPopup && (
@@ -833,9 +832,9 @@ export function ChatRoom({
               type="button"
               onClick={() => setIsFullscreen((prev) => !prev)}
               title={isFullscreen ? "Réduire la fenêtre" : "Plein écran"}
-              className="p-2 text-slate-600 dark:text-[#AAB4C0] hover:text-slate-900 dark:hover:text-[#F5F7FA] hover:bg-slate-200/60 dark:hover:bg-[#151D27] rounded-full transition-colors hidden sm:flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] rounded-[10px] transition-colors hidden sm:flex items-center justify-center cursor-pointer"
             >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              {isFullscreen ? <Minimize2 className="w-4 h-4" strokeWidth={1.8} /> : <Maximize2 className="w-4 h-4" strokeWidth={1.8} />}
             </button>
           )}
 
@@ -845,13 +844,13 @@ export function ChatRoom({
                 type="button"
                 onClick={handleClearAllMessages}
                 title="Supprimer tous les messages enregistrés dans les salons"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors cursor-pointer"
               >
-                <Trash2 className="w-3 h-3 text-rose-500" />
-                <span>Purger les messages</span>
+                <Trash2 className="w-3 h-3 text-rose-500" strokeWidth={1.8} />
+                <span className="hidden sm:inline">Purger</span>
               </button>
-              <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-                <ShieldCheck className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+              <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+                <ShieldCheck className="w-3 h-3 text-amber-600 dark:text-amber-400" strokeWidth={1.8} />
                 Modérateur
               </span>
             </div>
@@ -862,9 +861,9 @@ export function ChatRoom({
               type="button"
               onClick={onClose}
               title="Fermer"
-              className="p-2 text-slate-400 dark:text-[#687585] hover:text-slate-700 dark:hover:text-[#F5F7FA] hover:bg-slate-200/70 dark:hover:bg-[#151D27] rounded-full transition-colors ml-1 cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center text-[#5a6a80] dark:text-[#687585] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] rounded-[10px] transition-colors ml-0.5 cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" strokeWidth={1.8} />
             </button>
           )}
         </div>
@@ -872,21 +871,21 @@ export function ChatRoom({
 
       {/* Barre de recherche toggleable */}
       {isSearchOpen && (
-        <div className="px-4 py-2 bg-slate-100/90 dark:bg-[#151D27] border-b border-slate-200 dark:border-[#263241] flex items-center gap-2 z-20">
-          <Search className="w-4 h-4 text-slate-400 dark:text-[#687585] shrink-0" />
+        <div className="px-4 py-2.5 bg-white dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241] flex items-center gap-2 z-20">
+          <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] shrink-0" strokeWidth={1.8} />
           <input
             type="text"
             placeholder="Rechercher dans les messages..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 bg-transparent text-xs text-slate-800 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585] focus:outline-none"
+            className="flex-1 bg-transparent text-xs text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#8a98ab] dark:placeholder-[#687585] focus:outline-none"
             autoFocus
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="text-xs text-slate-400 dark:text-[#687585] hover:text-slate-600 dark:hover:text-[#F5F7FA] cursor-pointer"
+              className="text-xs font-semibold text-[#5a6a80] dark:text-[#687585] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] cursor-pointer"
             >
               Effacer
             </button>
@@ -894,31 +893,28 @@ export function ChatRoom({
         </div>
       )}
 
-      {/* ─── Zone centrale avec fond fixe et liste défilante indépendante ── */}
-      <div className="relative flex-1 min-h-0 overflow-hidden bg-white">
-        {/* Fond blanc fixe avec les ondulations concentriques de gouttes d'eau (ne bouge jamais) */}
-        <WaterRippleBackground />
-
-        {/* Contenu des messages qui défile indépendamment par-dessus le fond fixe */}
+      {/* ─── Zone centrale propre sur fond blanc ──────────────────────────── */}
+      <div className="relative flex-1 min-h-0 overflow-hidden bg-white dark:bg-[#111821]">
+        {/* Contenu des messages */}
         <div
           ref={messagesContainerRef}
-          className="absolute inset-0 overflow-y-auto p-4 sm:p-6 space-y-4 z-10"
+          className="absolute inset-0 overflow-y-auto p-4 sm:p-5 space-y-4 z-10 bg-white dark:bg-[#111821]"
           onClick={() => setSelectedMsgId(null)}
         >
           {isLoading ? (
-            <div className="h-96 flex flex-col items-center justify-center text-slate-400 gap-3">
-              <div className="animate-spin rounded-full h-9 w-9 border-b-2 border-[#0f2744]"></div>
-              <span className="text-xs font-medium text-slate-500">Chargement de la conversation…</span>
+            <div className="h-80 flex flex-col items-center justify-center text-[#5a6a80] gap-3">
+              <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#e6ebf2] border-t-[#0e2643] dark:border-t-[#e0511b]"></div>
+              <span className="text-xs font-medium text-[#5a6a80]">Chargement de la conversation…</span>
             </div>
           ) : filteredMessages.length === 0 ? (
-            <div className="h-96 flex flex-col items-center justify-center text-center p-8 max-w-md mx-auto space-y-3">
-              <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#0f2744]/10 to-[#e0521c]/10 dark:from-white/10 dark:to-[#e0521c]/20 flex items-center justify-center text-[#0f2744] dark:text-[#F5F7FA] shadow-inner">
-                <Sparkles className="w-7 h-7 text-[#e0521c]" />
+            <div className="h-80 flex flex-col items-center justify-center text-center p-8 max-w-md mx-auto space-y-3">
+              <div className="w-12 h-12 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] flex items-center justify-center text-[#0e2643] dark:text-[#F5F7FA]">
+                <Sparkles className="w-6 h-6 text-[#e0511b]" strokeWidth={1.8} />
               </div>
-              <h3 className="font-serif text-lg font-bold text-[#0f2744] dark:text-[#F5F7FA]">
+              <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">
                 {searchQuery ? "Aucun message trouvé" : "Salon de discussion ouvert"}
               </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-xs text-[#5a6a80] leading-relaxed">
                 {searchQuery
                   ? "Aucun message ne correspond à votre recherche. Essayez un autre mot-clé."
                   : "Partagez vos questions, réponses ou notes vocales avec la communauté étudiante et le corps enseignant."}
@@ -1033,8 +1029,8 @@ export function ChatRoom({
                         <div className="break-words">
                           <p className="whitespace-pre-wrap">{msg.content}</p>
                           {isMe && (
-                            <div className="flex items-center justify-end text-[9px] text-orange-200 mt-1">
-                              <span className="font-bold text-emerald-300 tracking-wider">Lu</span>
+                            <div className="flex items-center justify-end text-[9px] text-white/75 mt-1">
+                              <span className="font-semibold tracking-wide">Lu</span>
                             </div>
                           )}
                         </div>
@@ -1043,7 +1039,7 @@ export function ChatRoom({
                       {/* Menu de modération pour administrateurs */}
                       {selectedMsgId === msg.id && (isAdmin || currentUser.role === "admin") && (
                         <div
-                          className={`absolute ${isMe ? "right-0" : "left-0"} top-full mt-1.5 z-50 bg-white dark:bg-[#151D27] rounded-xl shadow-2xl border border-slate-200 dark:border-[#263241] overflow-hidden min-w-[150px] animate-in fade-in zoom-in-95`}
+                          className={`absolute ${isMe ? "right-0" : "left-0"} top-full mt-1.5 z-50 bg-white dark:bg-[#151D27] rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden min-w-[160px]`}
                           onClick={(e) => e.stopPropagation()}
                         >
                           <button
@@ -1069,15 +1065,15 @@ export function ChatRoom({
         </div>
       </div>
 
-      {/* ─── Barre de saisie inférieure (WhatsApp / Telegram) ──────────────── */}
-      <div className="p-3 sm:p-4 bg-slate-50/95 dark:bg-[#111821]/95 backdrop-blur-md border-t border-slate-200/90 dark:border-[#263241] shrink-0 z-20">
+      {/* ─── Barre de saisie inférieure sur fond blanc propre ──────────────── */}
+      <div className="p-3 sm:p-4 bg-white dark:bg-[#111821] border-t border-[#e6ebf2] dark:border-[#263241] shrink-0 z-20">
         {isRecording ? (
-          /* Enregistreur vocal professionnel façon Telegram */
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-red-50/90 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 rounded-2xl shadow-sm animate-in fade-in duration-150">
+          /* Enregistreur vocal */
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-red-50/90 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 rounded-[16px]">
             <div className="flex items-center gap-3">
               <span className="w-3 h-3 rounded-full bg-red-600 animate-ping shrink-0" />
               <div className="flex items-center gap-2">
-                <Mic className="w-4 h-4 text-red-600 dark:text-red-400 animate-pulse" />
+                <Mic className="w-4 h-4 text-red-600 dark:text-red-400 animate-pulse" strokeWidth={1.8} />
                 <span className="font-mono text-xs font-bold text-red-700 dark:text-red-300">
                   {Math.floor(recordingSeconds / 60)}:
                   {(recordingSeconds % 60).toString().padStart(2, "0")}
@@ -1103,17 +1099,17 @@ export function ChatRoom({
               <button
                 type="button"
                 onClick={handleCancelRecording}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#AAB4C0] hover:text-red-700 dark:hover:text-rose-300 hover:bg-red-100 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
+                className="min-h-[36px] px-3 py-1.5 rounded-[10px] text-xs font-semibold text-[#5a6a80] dark:text-[#AAB4C0] hover:text-red-700 dark:hover:text-rose-300 hover:bg-red-100 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="button"
                 onClick={handleStopAndSendRecording}
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold shadow-md hover:bg-red-700 transition-transform active:scale-95 cursor-pointer"
+                className="min-h-[36px] flex items-center gap-1.5 px-4 py-1.5 rounded-[12px] bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition-colors cursor-pointer"
               >
-                <Send className="w-3.5 h-3.5" />
-                <span>Envoyer la note vocale</span>
+                <Send className="w-3.5 h-3.5" strokeWidth={1.8} />
+                <span>Envoyer</span>
               </button>
             </div>
           </div>
@@ -1134,21 +1130,21 @@ export function ChatRoom({
                     if (newMessage.trim()) handleSendMessage();
                   }
                 }}
-                className="w-full rounded-2xl border border-slate-200/90 dark:border-[#263241] bg-white dark:bg-[#151D27] px-4 py-3 text-sm text-slate-900 dark:text-[#F5F7FA] placeholder-slate-400 dark:placeholder-[#687585] focus:border-[#0f2744] dark:focus:border-[#e0521c] focus:ring-2 focus:ring-[#0f2744]/15 dark:focus:ring-[#e0521c]/20 transition-all shadow-xs"
+                className="w-full min-h-[44px] rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] px-4 py-2.5 text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80] dark:placeholder-[#687585] focus:border-[#6093cb] focus:bg-white dark:focus:bg-[#151D27] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 transition-colors"
               />
             </div>
 
-            {/* Bouton Enregistrement Vocal façon Telegram */}
+            {/* Bouton Enregistrement Vocal */}
             <button
               type="button"
               onClick={handleStartRecording}
-              title="Enregistrer un message vocal (façon Telegram)"
-              className="flex items-center justify-center w-11 h-11 rounded-2xl bg-white dark:bg-[#151D27] border border-slate-200 dark:border-[#263241] text-[#0f2744] dark:text-[#F5F7FA] hover:bg-orange-50 dark:hover:bg-orange-950/30 hover:text-[#e0521c] hover:border-orange-200 dark:hover:border-orange-900/50 shadow-xs transition-all active:scale-95 shrink-0 cursor-pointer"
+              title="Enregistrer un message vocal"
+              className="flex items-center justify-center w-11 h-11 rounded-[14px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0e2643] dark:text-[#F5F7FA] hover:bg-[#eef2f7] dark:hover:bg-orange-950/30 hover:text-[#e0511b] transition-colors shrink-0 cursor-pointer"
             >
-              <Mic className="w-5 h-5" />
+              <Mic className="w-4 h-4" strokeWidth={1.8} />
             </button>
 
-            {/* Bouton Envoyer WhatsApp */}
+            {/* Bouton Envoyer */}
             <button
               type="submit"
               disabled={!newMessage.trim() || isSending}
@@ -1160,16 +1156,16 @@ export function ChatRoom({
                 }
               }}
               title="Envoyer le message"
-              className="flex items-center justify-center w-11 h-11 rounded-2xl bg-[#0f2744] dark:bg-[#e0521c] text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#163860] dark:hover:bg-[#f06129] active:scale-95 shadow-md transition-all shrink-0 cursor-pointer"
+              className="flex items-center justify-center w-11 h-11 rounded-[14px] bg-[#0e2643] dark:bg-[#e0511b] text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#17365d] dark:hover:bg-[#f06129] transition-colors shrink-0 cursor-pointer"
             >
-              <Send className="w-4 h-4 text-[#e0521c] dark:text-white" />
+              <Send className="w-4 h-4 text-white" strokeWidth={1.8} />
             </button>
           </form>
         )}
 
-        <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-[#687585] mt-2 px-1">
-          <span>Touche Entrée pour envoyer • Cliquez sur le micro 🎙 pour une note vocale</span>
-          <span className="hidden sm:inline font-mono">Halil Académie Scientifique • Live Chat</span>
+        <div className="flex items-center justify-between text-[11px] text-[#8a98ab] dark:text-[#687585] mt-2 px-1">
+          <span>Touche Entrée pour envoyer · Cliquez sur le micro pour une note vocale</span>
+          <span className="hidden sm:inline font-mono">Halil Académie Scientifique</span>
         </div>
       </div>
     </div>

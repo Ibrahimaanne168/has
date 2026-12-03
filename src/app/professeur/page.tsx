@@ -32,6 +32,7 @@ import { Cours, Message, SeanceEDT } from "@/lib/types";
 import { ProfEmailVerificationBanner } from "@/components/professeur/ProfEmailVerificationBanner";
 import { ProfMeetModal } from "@/components/professeur/ProfMeetModal";
 import { DriveRecordingsBanner } from "@/components/cours/DriveRecordingsBanner";
+import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
 
 export default function ProfesseurDashboard() {
   const { prof } = useCurrentProfesseur();
@@ -175,6 +176,8 @@ export default function ProfesseurDashboard() {
       <div className="space-y-6">
         {/* Bannière de certification de l'adresse email officielle */}
         <ProfEmailVerificationBanner />
+
+        <NouveauxBacheliersTimer />
 
         {/* Grille des statistiques — Style unifié Page 22 (sans icônes dans les tuiles KPI) */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">

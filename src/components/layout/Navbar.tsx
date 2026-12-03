@@ -37,11 +37,10 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md transition-all duration-200 ${
-          scrolled
+        className={`sticky top-0 z-40 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md transition-all duration-200 ${scrolled
             ? "shadow-[0_1px_2px_rgba(13,27,47,0.06)] border-b border-[#e6ebf2] dark:border-[#263241]"
             : "border-b border-[#e6ebf2]/80 dark:border-[#263241]/80"
-        }`}
+          }`}
       >
         <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16">
@@ -141,81 +140,83 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Menu plein écran mobile et tablette (fidèle à la maquette) */}
+      {/* Menu mobile et tablette à demi-page avec écritures sobres */}
       {mobileMenuOpen && (
         <div
-          className="lg:hidden fixed inset-x-0 top-14 sm:top-16 bottom-0 z-50 bg-white dark:bg-[#111821] flex flex-col justify-between px-6 pt-8 pb-8 overflow-y-auto transition-colors"
+          className="lg:hidden fixed inset-x-0 top-14 sm:top-16 bottom-0 z-50 bg-[#081729]/45 backdrop-blur-[1px] flex flex-col justify-start"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) close();
+          }}
           role="dialog"
           aria-modal="true"
           aria-label="Menu principal"
         >
-          <nav className="flex flex-col gap-5 max-w-md w-full mx-auto">
-            <Link
-              href="/#presentation"
-              onClick={close}
-              className="font-serif text-[26px] sm:text-[30px] font-bold text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14] transition-colors py-1 min-h-[44px] flex items-center"
-            >
-              {t("nav_presentation")}
-            </Link>
-            <Link
-              href="/#matieres"
-              onClick={close}
-              className="font-serif text-[26px] sm:text-[30px] font-bold text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14] transition-colors py-1 min-h-[44px] flex items-center"
-            >
-              {t("nav_matieres")}
-            </Link>
-            <Link
-              href="/marketplace"
-              onClick={close}
-              className="flex items-center justify-between gap-3 py-1 min-h-[44px] group"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-[#d84a14] shrink-0" />
-                <span className="font-serif text-[26px] sm:text-[30px] font-bold text-[#c2410c] dark:text-[#f27237] leading-tight">
-                  {language === "en" ? "Marketplace and Booklets" : "Marketplace et Fascicules"}
+          <div className="bg-white dark:bg-[#111821] border-b border-[#e6ebf2] dark:border-[#263241] rounded-b-[20px] max-h-[55dvh] overflow-y-auto px-5 py-4">
+            <nav className="flex flex-col divide-y divide-[#f1f5f9] dark:divide-[#1e293b] max-w-md w-full mx-auto">
+              <Link
+                href="/#presentation"
+                onClick={close}
+                className="text-sm font-semibold text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14] transition-colors py-2.5 min-h-[40px] flex items-center"
+              >
+                {t("nav_presentation")}
+              </Link>
+              <Link
+                href="/#matieres"
+                onClick={close}
+                className="text-sm font-semibold text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14] transition-colors py-2.5 min-h-[40px] flex items-center"
+              >
+                {t("nav_matieres")}
+              </Link>
+              <Link
+                href="/marketplace"
+                onClick={close}
+                className="flex items-center justify-between gap-3 py-2.5 min-h-[40px]"
+              >
+                <span className="text-sm font-semibold text-[#c2410c] dark:text-[#f27237]">
+                  {language === "en" ? "Marketplace & Booklets" : "Marketplace & Fascicules"}
                 </span>
-              </div>
-              <span className="px-2.5 py-1 rounded-full bg-[#e0511b]/10 dark:bg-[#e0511b]/20 text-[#c2410c] dark:text-[#f27237] text-[11px] font-bold shrink-0">
-                {t("nav_badge_pdf")}
-              </span>
-            </Link>
-            <Link
-              href="/#mot-directeur"
-              onClick={close}
-              className="font-serif text-[26px] sm:text-[30px] font-bold text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14] transition-colors py-1 min-h-[44px] flex items-center"
-            >
-              {t("hero_cta_director")}
-            </Link>
-            <Link
-              href="/#contact"
-              onClick={close}
-              className="font-serif text-[26px] sm:text-[30px] font-bold text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14] transition-colors py-1 min-h-[44px] flex items-center"
-            >
-              {t("nav_contact")}
-            </Link>
-          </nav>
+                <span className="px-2 py-0.5 rounded-full bg-[#e0511b]/10 dark:bg-[#e0511b]/20 text-[#c2410c] dark:text-[#f27237] text-[10px] font-bold shrink-0">
+                  {t("nav_badge_pdf")}
+                </span>
+              </Link>
+              <Link
+                href="/#mot-directeur"
+                onClick={close}
+                className="text-sm font-semibold text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14] transition-colors py-2.5 min-h-[40px] flex items-center"
+              >
+                {t("hero_cta_director")}
+              </Link>
+              <Link
+                href="/#contact"
+                onClick={close}
+                className="text-sm font-semibold text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14] transition-colors py-2.5 min-h-[40px] flex items-center"
+              >
+                {t("nav_contact")}
+              </Link>
+            </nav>
 
-          <div className="pt-8 mt-8 border-t border-[#e6ebf2] dark:border-[#263241] flex flex-col gap-3 max-w-md w-full mx-auto">
-            <Link href="/inscription" onClick={close} className="block w-full">
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full justify-center min-h-[48px] border-[#0e2643]/25 text-[#0e2643] dark:border-[#263241] dark:text-[#F5F7FA]"
-                leftIcon={<UserPlus className="w-4 h-4" strokeWidth={1.8} />}
-              >
-                {t("nav_inscription")}
-              </Button>
-            </Link>
-            <Link href="/connexion" onClick={close} className="block w-full">
-              <Button
-                variant="primary"
-                size="lg"
-                className="w-full justify-center min-h-[48px]"
-                leftIcon={<LogIn className="w-4 h-4" strokeWidth={1.8} />}
-              >
-                {language === "en" ? "Student Portal Login" : "Connexion à l'ENT"}
-              </Button>
-            </Link>
+            <div className="pt-3 mt-2 border-t border-[#e6ebf2] dark:border-[#263241] grid grid-cols-2 gap-2.5 max-w-md w-full mx-auto">
+              <Link href="/inscription" onClick={close} className="block w-full">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full justify-center min-h-[42px] text-xs border-[#e6ebf2] text-[#0e2643] dark:border-[#263241] dark:text-[#F5F7FA]"
+                  leftIcon={<UserPlus className="w-3.5 h-3.5" strokeWidth={1.8} />}
+                >
+                  {t("nav_inscription")}
+                </Button>
+              </Link>
+              <Link href="/connexion" onClick={close} className="block w-full">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="w-full justify-center min-h-[42px] text-xs"
+                  leftIcon={<LogIn className="w-3.5 h-3.5" strokeWidth={1.8} />}
+                >
+                  {language === "en" ? "Portal Login" : "Connexion"}
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       )}
