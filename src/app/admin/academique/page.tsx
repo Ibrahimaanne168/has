@@ -642,13 +642,10 @@ export default function AdminAcademiquePage() {
 
         {/* Modal Créer Matière */}
         {matiereModal && (
-          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-lg w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Ajouter une matière</h3>
-                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">Intitulé et sélection des classes concernées</p>
-                </div>
+          <div className="fixed inset-0 z-[90] bg-[#081729]/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+            <div className="bg-white dark:bg-[#111821] rounded-[20px] max-w-lg w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3 shrink-0">
+                <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Ajouter une matière</h3>
                 <button
                   onClick={() => setMatiereModal(false)}
                   className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
@@ -657,16 +654,10 @@ export default function AdminAcademiquePage() {
                 </button>
               </div>
 
-              <form onSubmit={handleCreateMatiere} className="p-5 overflow-y-auto space-y-4">
-                {/* Code matière attribué automatiquement */}
-                <div className="flex items-center justify-between p-3.5 bg-[#f5f7fa] dark:bg-[#151D27] rounded-[12px] border border-[#e6ebf2] dark:border-[#263241]">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5a6a80] dark:text-[#AAB4C0] block mb-0.5">Code attribué</span>
-                    <span className="font-mono text-base font-bold text-[#e0511b]">{autoMatiereCode}</span>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
-                    Automatique
-                  </span>
+              <form onSubmit={handleCreateMatiere} className="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-3.5">
+                <div className="flex items-center justify-between px-3.5 py-2.5 bg-[#f5f7fa] dark:bg-[#151D27] rounded-[12px] border border-[#e6ebf2] dark:border-[#263241]">
+                  <span className="text-xs font-semibold text-[#5a6a80] dark:text-[#AAB4C0]">Code</span>
+                  <span className="font-mono text-sm font-bold text-[#e0511b]">{autoMatiereCode}</span>
                 </div>
 
                 {/* Nom de la matière */}
@@ -894,13 +885,10 @@ export default function AdminAcademiquePage() {
 
         {/* Modal Modifier Matière */}
         {editMatiereModal && (
-          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-lg w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Modifier la matière</h3>
-                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">Intitulé et classes concernées</p>
-                </div>
+          <div className="fixed inset-0 z-[90] bg-[#081729]/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+            <div className="bg-white dark:bg-[#111821] rounded-[20px] max-w-lg w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3 shrink-0">
+                <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Modifier la matière</h3>
                 <button
                   onClick={() => setEditMatiereModal(false)}
                   className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
@@ -909,14 +897,10 @@ export default function AdminAcademiquePage() {
                 </button>
               </div>
 
-              <form onSubmit={handleSaveEditMatiere} className="p-5 overflow-y-auto space-y-4">
-                {/* Code matière */}
-                <div className="flex items-center justify-between p-3.5 bg-[#f5f7fa] dark:bg-[#151D27] rounded-[12px] border border-[#e6ebf2] dark:border-[#263241]">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5a6a80] dark:text-[#AAB4C0] block mb-0.5">Code matière</span>
-                    <span className="font-mono text-base font-bold text-[#e0511b]">{autoMatiereCode}</span>
-                  </div>
-                  <span className="text-xs text-[#8a98ab] dark:text-[#687585] font-medium">Identifiant unique</span>
+              <form onSubmit={handleSaveEditMatiere} className="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-3.5">
+                <div className="flex items-center justify-between px-3.5 py-2.5 bg-[#f5f7fa] dark:bg-[#151D27] rounded-[12px] border border-[#e6ebf2] dark:border-[#263241]">
+                  <span className="text-xs font-semibold text-[#5a6a80] dark:text-[#AAB4C0]">Code</span>
+                  <span className="font-mono text-sm font-bold text-[#e0511b]">{autoMatiereCode}</span>
                 </div>
 
                 <Input

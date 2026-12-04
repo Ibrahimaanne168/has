@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     const supabaseAdmin = createAdminClient();
     const { data, error } = await supabaseAdmin.storage
       .from("cours-supports")
-      .createSignedUploadUrl(uniqueFileName);
+      .createSignedUploadUrl(uniqueFileName, { upsert: true });
 
     if (error || !data?.signedUrl) {
       return NextResponse.json(

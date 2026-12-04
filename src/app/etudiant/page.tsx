@@ -400,6 +400,7 @@ export default function EtudiantDashboard() {
         <PdfViewerModal
           isOpen={!!viewingCourse}
           onClose={() => setViewingCourse(null)}
+          courseId={viewingCourse?.id}
           fileUrl={viewingCourse?.file_url || null}
           fileName={viewingCourse?.file_name}
           title={viewingCourse?.title || "Support de cours"}

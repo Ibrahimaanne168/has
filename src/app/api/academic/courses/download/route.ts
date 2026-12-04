@@ -277,9 +277,11 @@ export async function GET(request: NextRequest) {
     let isFallback = false;
 
     // Pour les gros fichiers (> 4 Mo) sur Supabase Storage public, rediriger vers le CDN Supabase (évite la limite 4,5 Mo de Vercel)
-    if (!isPreview && isSupabasePublic && fileUrl && (!pdfBuffer || pdfBuffer.length > 4 * 1024 * 1024)) {
+    if (isSupabasePublic && fileUrl && (!pdfBuffer || pdfBuffer.length > 4 * 1024 * 1024)) {
       const cleanBase = fileUrl.split("?")[0];
-      return NextResponse.redirect(`${cleanBase}?download=${encodeURIComponent(safeFileName)}`);
+      return NextResponse.redirect(
+        isPreview ? cleanBase : `${cleanBase}?download=${encodeURIComponent(safeFileName)}`
+      );
     }
 
     // Si introuvable, essayer les fichiers de secours sur disque

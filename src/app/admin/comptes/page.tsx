@@ -687,9 +687,9 @@ export default function AdminComptesPage() {
 
         {/* Modal Création / Édition */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-2xl w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
+          <div className="fixed inset-0 z-[90] bg-[#081729]/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+            <div className="bg-white dark:bg-[#111821] rounded-[20px] max-w-2xl w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3 shrink-0">
                 <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
                   {editUser ? `Modifier ${editUser.full_name}` : "Ajouter un compte"}
                 </h3>
@@ -701,34 +701,28 @@ export default function AdminComptesPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="p-5 overflow-y-auto space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Input label="Nom complet" required placeholder="Ex. Pr. Papa Samb, Dr. Ousmane Touré..." value={formName} onChange={(e) => setFormName(e.target.value)} />
+              <form onSubmit={handleSubmit} className="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <Input label="Nom complet" required placeholder="Ex. Pr. Papa Samb" value={formName} onChange={(e) => setFormName(e.target.value)} />
                   <Input label="Email académique" type="email" required placeholder="nom.prenom@has.sn" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <Input
-                      label="Identifiant / Login"
-                      required
-                      placeholder="Ex: mamour, ibou, papa..."
-                      value={formUsername}
-                      onChange={(e) => setFormUsername(e.target.value)}
-                    />
-                    <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">Identifiant utilisé pour se connecter à l&apos;espace.</p>
-                  </div>
-                  <div className="space-y-1">
-                    <Input
-                      label={editUser ? "Nouveau mot de passe (optionnel)" : "Mot de passe"}
-                      type="text"
-                      required={!editUser}
-                      placeholder={editUser ? "Laisser vide pour conserver" : "Ex: professeur, Has2026!..."}
-                      value={formPassword}
-                      onChange={(e) => setFormPassword(e.target.value)}
-                    />
-                    <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">Mot de passe de connexion de l&apos;utilisateur.</p>
-                  </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <Input
+                    label="Identifiant / Login"
+                    required
+                    placeholder="Ex: mamour, ibou..."
+                    value={formUsername}
+                    onChange={(e) => setFormUsername(e.target.value)}
+                  />
+                  <Input
+                    label={editUser ? "Nouveau mot de passe (optionnel)" : "Mot de passe"}
+                    type="text"
+                    required={!editUser}
+                    placeholder={editUser ? "Laisser vide pour conserver" : "Mot de passe"}
+                    value={formPassword}
+                    onChange={(e) => setFormPassword(e.target.value)}
+                  />
                 </div>
 
                 <div className="space-y-1.5">

@@ -64,30 +64,22 @@ export function DriveRecordingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-[90] bg-[#081729]/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5"
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-[#111821] w-full max-w-2xl rounded-t-[24px] sm:rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden max-h-[90dvh] flex flex-col"
+        className="bg-white dark:bg-[#111821] w-full max-w-2xl rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden max-h-[85dvh] flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* En-tête */}
-        <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-start justify-between gap-3">
-          <div className="space-y-1 min-w-0">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] text-[11px] font-semibold">
-              <GoogleDriveIcon className="w-3.5 h-3.5" />
-              <span>Google Drive Officiel</span>
-            </div>
-            <h2 className="font-serif text-lg sm:text-xl font-bold text-[#0e2643] dark:text-[#F5F7FA]">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <GoogleDriveIcon className="w-5 h-5 shrink-0" />
+            <h2 className="font-serif text-base sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
               {isProf
-                ? "Dépôt des Enregistrements de Cours"
-                : `Enregistrements et Replays — Licence ${preferredNiveau === "L2" ? "2" : "1"}`}
+                ? "Dossiers Google Drive"
+                : `Replays Drive — Licence ${preferredNiveau === "L2" ? "2" : "1"}`}
             </h2>
-            <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] max-w-xl leading-relaxed">
-              {isProf
-                ? "Déposez vos enregistrements vidéo des cours en ligne pour permettre aux étudiants absents de rattraper leurs séances."
-                : `Retrouvez tous les enregistrements vidéo des cours en ligne de votre promotion (${DRIVE_RECORDINGS[preferredNiveau].label}) sur Google Drive.`}
-            </p>
           </div>
 
           <button
@@ -100,23 +92,7 @@ export function DriveRecordingsModal({
         </div>
 
         {/* Contenu */}
-        <div className="p-5 overflow-y-auto space-y-4">
-          {/* Note informative */}
-          <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 rounded-[14px] p-3.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" strokeWidth={1.8} />
-            <div className="space-y-1">
-              <p className="font-semibold">
-                {isProf
-                  ? "Consigne de dépôt pour les enseignants :"
-                  : `Accès promotionnel réservé (${DRIVE_RECORDINGS[preferredNiveau].label}) :`}
-              </p>
-              <p className="text-amber-800/90 dark:text-amber-300/80 text-[11px] leading-relaxed">
-                {isProf
-                  ? "Après chaque cours sur Google Meet, téléchargez l'enregistrement ou importez-le directement dans le dossier Drive de la promotion (L1 ou L2). Nommez idéalement le fichier : DATE_MATIERE_TITRE.mp4 (ex: 2026-10-19_Analyse_Chapitre1.mp4)."
-                  : `Ce dossier contient exclusivement les cours enregistrés de votre promotion (${DRIVE_RECORDINGS[preferredNiveau].label}). Cliquez sur le bouton ci-dessous pour ouvrir Google Drive et visionner les séances passées.`}
-              </p>
-            </div>
-          </div>
+        <div className="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-3.5">
 
           {/* Grille des 2 dossiers L1 & L2 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -146,15 +122,10 @@ export function DriveRecordingsModal({
                       )}
                     </div>
 
-                    <div>
-                      <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">
+                      <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] mt-2">
                         {folder.label}
                       </h3>
-                      <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] mt-1 leading-relaxed">
-                        {folder.description}
-                      </p>
                     </div>
-                  </div>
 
                   <div className="pt-4 mt-4 border-t border-[#e6ebf2] dark:border-[#263241] flex flex-col gap-2">
                     <a
@@ -198,11 +169,7 @@ export function DriveRecordingsModal({
         </div>
 
         {/* Pied de boîte */}
-        <div className="px-5 py-3.5 bg-[#f5f7fa] dark:bg-[#151D27] border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3 text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
-          <div className="flex items-center gap-2">
-            <Film className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
-            <span>Accès sécurisé réservé aux membres de HAS</span>
-          </div>
+        <div className="px-4 sm:px-5 py-3 bg-[#f5f7fa] dark:bg-[#151D27] border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-end gap-3 text-xs shrink-0">
           <button
             onClick={onClose}
             className="min-h-[38px] px-4 py-1.5 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0e2643] dark:text-[#F5F7FA] font-semibold text-xs hover:bg-[#eef2f7] dark:hover:bg-[#1c2836] transition-colors cursor-pointer"

@@ -1353,16 +1353,13 @@ export default function AdminEDTPage() {
 
         {/* ── MODAL D'AJOUT DE LIGNE D'HORAIRES ──────────────────────── */}
         {addLineModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#081729]/60 backdrop-blur-[2px]">
-            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241]">
+          <div className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-[#081729]/60 backdrop-blur-[2px]">
+            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[20px] w-full max-w-md max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl">
+              <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] shrink-0">
                 <div>
                   <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">
-                    Ajouter une ligne d&apos;horaires
+                    Ajouter un créneau
                   </h3>
-                  <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5">
-                    Grille {activeNiveau === "NB" ? "Nouveaux Bacheliers" : `Licence ${activeNiveau === "L2" ? "2" : "1"}`}
-                  </p>
                 </div>
                 <button
                   type="button"
@@ -1373,7 +1370,7 @@ export default function AdminEDTPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleAddLine} className="p-5 overflow-y-auto space-y-4">
+              <form onSubmit={handleAddLine} className="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-3.5">
                 {/* Raccourcis rapides */}
                 <div>
                   <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5">
@@ -1427,11 +1424,6 @@ export default function AdminEDTPage() {
                   </div>
                 </div>
 
-                <div className="p-3 bg-[#f5f7fa] dark:bg-[#151D27] rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] text-xs text-[#0e2643] dark:text-blue-200 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#0e2643] dark:text-[#6093cb] shrink-0" strokeWidth={1.8} />
-                  <span>Cette tranche apparaîtra immédiatement du Lundi au Dimanche sur la grille.</span>
-                </div>
-
                 <div className="flex justify-end gap-2.5 pt-3 border-t border-[#e6ebf2] dark:border-[#263241]">
                   <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={() => setAddLineModalOpen(false)}>
                     Annuler
@@ -1447,21 +1439,16 @@ export default function AdminEDTPage() {
 
         {/* ── MODAL D'AJOUT / MODIFICATION DE COURS (PROMO VERROUILLÉE) ──── */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#081729]/60 backdrop-blur-[2px]">
-            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241]">
-                <div className="min-w-0">
+          <div className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-[#081729]/60 backdrop-blur-[2px]">
+            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[20px] w-full max-w-lg max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl">
+              <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
                   <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">
                     {editingSeance ? "Modifier le cours" : "Ajouter un cours"}
                   </h3>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0e2643] dark:bg-[#e0511b] text-white">
-                      {activeNiveau === "NB" ? "Nouveaux Bacheliers (NB)" : `Licence ${activeNiveau === "L2" ? "2 (L2)" : "1 (L1)"}`}
-                    </span>
-                    <span className="text-xs text-[#5a6a80]">
-                      Promotion définie
-                    </span>
-                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#0e2643] dark:bg-[#e0511b] text-white">
+                    {activeNiveau}
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -1472,18 +1459,13 @@ export default function AdminEDTPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleSaveModal} className="p-5 overflow-y-auto space-y-4">
+              <form onSubmit={handleSaveModal} className="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-3.5">
 
-                {/* 1. Matière avec sélection intelligente */}
+                {/* 1. Matière */}
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
-                      Matière au programme ({activeNiveau}) <span className="text-[#e0511b]">*</span>
-                    </label>
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                      Filières et prof pré-remplis
-                    </span>
-                  </div>
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5">
+                    Matière ({activeNiveau}) <span className="text-[#e0511b]">*</span>
+                  </label>
 
                   {/* Sélecteur déroulant des matières du niveau */}
                   <select
@@ -1533,14 +1515,9 @@ export default function AdminEDTPage() {
 
                 {/* 2. Enseignant libre */}
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
-                      Nom de l&apos;enseignant <span className="text-[#e0511b]">*</span>
-                    </label>
-                    <span className="text-[10px] text-[#8a98ab]">
-                      Modifiable
-                    </span>
-                  </div>
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mb-1.5">
+                    Enseignant <span className="text-[#e0511b]">*</span>
+                  </label>
                   <input
                     type="text"
                     required

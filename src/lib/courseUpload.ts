@@ -31,9 +31,6 @@ export async function uploadCoursePdf(file: File): Promise<string> {
 
         const putRes = await fetch(signData.signedUrl, {
           method: "PUT",
-          headers: {
-            "x-upsert": "true",
-          },
           body: fd,
         });
 

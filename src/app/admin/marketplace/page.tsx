@@ -709,22 +709,17 @@ export default function AdminMarketplacePage() {
         {/* MODAL SIMPLIFIÉ D'AJOUT / MODIFICATION (100% MOBILE-FRIENDLY)   */}
         {/* ============================================================== */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 bg-[#081729]/65 backdrop-blur-[2px] flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4">
-            <div className="w-full sm:max-w-xl bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-h-[92dvh] sm:max-h-[90vh] flex flex-col border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
+          <div className="fixed inset-0 z-[90] bg-[#081729]/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+            <div className="w-full sm:max-w-xl bg-white dark:bg-[#111821] rounded-[20px] max-h-[85dvh] flex flex-col border border-[#e6ebf2] dark:border-[#263241] overflow-hidden shadow-2xl">
               {/* En-tête modal fixe */}
-              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3 shrink-0">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-[10px] bg-[#eef2f7] dark:bg-[#151D27] text-[#e0511b] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-[10px] bg-[#eef2f7] dark:bg-[#151D27] text-[#e0511b] flex items-center justify-center shrink-0">
                     <ShoppingBag className="w-4 h-4" strokeWidth={1.8} />
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="font-serif text-base sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
-                      {editingItem ? "Modifier le document" : "Ajouter un document au Marketplace"}
-                    </h3>
-                    <p className="text-[11px] text-[#5a6a80]">
-                      Renseignez le titre, le prix et le numéro WhatsApp pour les commandes.
-                    </p>
-                  </div>
+                  <h3 className="font-serif text-base sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] truncate">
+                    {editingItem ? "Modifier le document" : "Ajouter au Marketplace"}
+                  </h3>
                 </div>
 
                 <button
@@ -737,7 +732,7 @@ export default function AdminMarketplacePage() {
               </div>
 
               {/* Formulaire scrollable */}
-              <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4">
+              <form onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3.5">
                 {/* 1. Titre du document */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
@@ -801,7 +796,6 @@ export default function AdminMarketplacePage() {
                     onChange={(e) => setFormWhatsApp(e.target.value)}
                     className="w-full min-h-[44px] px-3.5 text-sm font-mono font-bold text-emerald-700 dark:text-emerald-400 rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
                   />
-                  <p className="text-[11px] text-[#5a6a80]">Le bouton « Acheter » ouvrira directement une discussion WhatsApp vers ce numéro.</p>
                 </div>
 
                 {/* 4. Vignette / Image de couverture (Bouton photo tactile pour téléphone) */}

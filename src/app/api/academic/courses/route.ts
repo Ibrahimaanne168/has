@@ -57,19 +57,25 @@ async function readCoursesFromSupabaseStorage(): Promise<{ ok: boolean; courses:
 /**
  * Écrit le registre cloud complet de cours dans Supabase Storage.
  */
-async function writeCoursesToSupabaseStorage(courses: Cours[]): Promise<void> {
+async function writeCoursesToSupabaseStorage(courses: Cours[]): Promise<boolean> {
   try {
     const supabaseAdmin = createAdminClient();
     const jsonBuffer = Buffer.from(JSON.stringify(courses, null, 2), "utf-8");
-    await supabaseAdmin.storage
+    const { error } = await supabaseAdmin.storage
       .from("cours-supports")
       .upload(MANIFEST_STORAGE_KEY, jsonBuffer, {
         contentType: "application/json",
         cacheControl: "0",
         upsert: true,
       });
+    if (error) {
+      console.warn("Erreur sauvegarde Supabase Storage courses manifest:", error.message);
+      return false;
+    }
+    return true;
   } catch (err) {
     console.warn("Info sauvegarde Supabase Storage courses manifest:", err);
+    return false;
   }
 }
 

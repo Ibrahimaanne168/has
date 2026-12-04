@@ -1254,9 +1254,9 @@ export default function AdminEtudiantsPage() {
         {/* MODAL : FICHE DÉTAILLÉE D'UN ÉTUDIANT                                      */}
         {/* ========================================================================= */}
         {studentDetailsModal && (
-          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="bg-white dark:bg-[#111821] rounded-t-[24px] sm:rounded-[20px] max-w-lg w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[90dvh] flex flex-col overflow-hidden">
-              <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241]">
+          <div className="fixed inset-0 z-[90] bg-[#081729]/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+            <div className="bg-white dark:bg-[#111821] rounded-[20px] max-w-lg w-full border border-[#e6ebf2] dark:border-[#263241] max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl">
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-11 h-11 rounded-[12px] bg-[#0e2643] text-white flex items-center justify-center font-serif font-bold text-sm shrink-0">
                     {studentDetailsModal.full_name

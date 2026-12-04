@@ -56,6 +56,7 @@ export default function ProfesseurCoursPage() {
   const [formMatiereId, setFormMatiereId] = useState("");
   const [formPdfName, setFormPdfName] = useState("");
   const [formPdfUrl, setFormPdfUrl] = useState("");
+  const [formClasses, setFormClasses] = useState<string[]>([]);
 
   const reloadData = () => {
     setCourses(getStoredCourses());
@@ -101,7 +102,17 @@ export default function ProfesseurCoursPage() {
     setEditingCourse(null);
     setFormTitle("");
     setFormDescription("");
-    setFormMatiereId(profMatieres[0]?.id || matieres[0]?.id || "");
+    const defaultMat = profMatieres[0] || matieres[0];
+    setFormMatiereId(defaultMat?.id || "");
+    setFormClasses(
+      defaultMat?.classes && defaultMat.classes.length > 0
+        ? defaultMat.classes
+        : defaultMat?.niveau === "NB"
+          ? ["NB-MPI", "NB-SML", "NB-MIASS"]
+          : defaultMat?.niveau === "L2"
+            ? ["L2-MPI", "L2-SML", "L2-MIASS"]
+            : ["L1-MPI", "L1-SML", "L1-MIASS"]
+    );
     setFormPdfName("");
     setFormPdfUrl("");
     setModalOpen(true);
@@ -122,9 +133,35 @@ export default function ProfesseurCoursPage() {
       ) ||
       matieres.find((m) => course.matiere?.code && m.code.toUpperCase() === course.matiere.code.toUpperCase());
     setFormMatiereId(matchedMat?.id || course.matiere_id);
+    const existingClasses =
+      course.classes && course.classes.length > 0
+        ? course.classes
+        : matchedMat?.classes && matchedMat.classes.length > 0
+          ? matchedMat.classes
+          : course.classe?.code
+            ? [course.classe.code]
+            : ["L1-MPI", "L1-SML", "L1-MIASS"];
+    setFormClasses(existingClasses);
     setFormPdfName(course.file_name || "");
     setFormPdfUrl(course.file_url || "");
     setModalOpen(true);
+  };
+
+  const handleMatiereChange = (nextMatId: string) => {
+    setFormMatiereId(nextMatId);
+    const mat = matieres.find((m) => String(m.id) === String(nextMatId));
+    if (mat) {
+      if (mat.classes && mat.classes.length > 0) setFormClasses(mat.classes);
+      else if (mat.niveau === "NB") setFormClasses(["NB-MPI", "NB-SML", "NB-MIASS"]);
+      else if (mat.niveau === "L2") setFormClasses(["L2-MPI", "L2-SML", "L2-MIASS"]);
+      else setFormClasses(["L1-MPI", "L1-SML", "L1-MIASS"]);
+    }
+  };
+
+  const toggleFormClasse = (code: string) => {
+    setFormClasses((prev) =>
+      prev.includes(code) ? (prev.length > 1 ? prev.filter((c) => c !== code) : prev) : [...prev, code]
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -146,7 +183,7 @@ export default function ProfesseurCoursPage() {
     const resolvedPdfName = formPdfName || `${formTitle.toLowerCase().replace(/[^a-z0-9]/g, "-")}.pdf`;
 
     // Classes cibles garanties (si la matière n'a pas de classes, on met les classes du niveau pour que tous les étudiants le voient)
-    let targetClasses = matiere?.classes || [];
+    let targetClasses = formClasses.length > 0 ? formClasses : (matiere?.classes || []);
     if (!targetClasses || targetClasses.length === 0) {
       if (matiere?.niveau === "NB") {
         targetClasses = ["NB-MPI", "NB-SML", "NB-MIASS"];
@@ -159,13 +196,13 @@ export default function ProfesseurCoursPage() {
 
     const primaryClasse = resolveCoursePrimaryClasse(targetClasses, classes);
 
-    const matiereLevel =
-      matiere?.niveau ||
-      (targetClasses.some((tc) => tc.toUpperCase().includes("NB"))
-        ? "NB"
-        : targetClasses.some((tc) => tc.toUpperCase().includes("L2"))
-          ? "L2"
-          : "L1");
+    const matiereLevel = targetClasses.some((tc) => tc.toUpperCase().includes("NB"))
+      ? "NB"
+      : targetClasses.some((tc) => tc.toUpperCase().includes("L2"))
+        ? "L2"
+        : targetClasses.some((tc) => tc.toUpperCase().includes("L1"))
+          ? "L1"
+          : matiere?.niveau || "L1";
     const completeMatiere = matiere ? { ...matiere, niveau: matiereLevel, classes: targetClasses } : undefined;
 
     const defaultSupportUrl =
@@ -250,6 +287,13 @@ export default function ProfesseurCoursPage() {
   // Fonction infaillible pour déterminer si un cours appartient au professeur connecté
   const isMyCourse = (c: Cours): boolean => {
     if (!c) return false;
+    const isAdminAccount = Boolean(
+      prof.matricule?.startsWith("ADM") ||
+      prof.email?.toLowerCase().includes("ibou") ||
+      prof.email?.toLowerCase().includes("halil") ||
+      prof.email?.toLowerCase().includes("direction")
+    );
+    if (isAdminAccount) return true;
     const profIdMatch = Boolean(prof.id && (c.professeur_id === prof.id || c.professeur?.id === prof.id));
     const profMatriculeMatch = Boolean(
       prof.matricule &&
@@ -527,9 +571,9 @@ export default function ProfesseurCoursPage() {
 
         {/* Modal Création / Édition */}
         {modalOpen && (
-          <div className="fixed inset-0 z-50 bg-[#081729]/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] max-w-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3">
+          <div className="fixed inset-0 z-[90] bg-[#081729]/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+            <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[20px] max-w-2xl w-full max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-3 shrink-0">
                 <h3 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">
                   {editingCourse ? "Modifier le cours" : "Publier un cours"}
                 </h3>
@@ -541,16 +585,13 @@ export default function ProfesseurCoursPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="p-5 overflow-y-auto space-y-4">
+              <form onSubmit={handleSubmit} className="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-3.5">
                 {/* Zone dépôt fichier PDF */}
-                <div className="p-5 rounded-[16px] border border-dashed border-[#cfd8e3] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#151D27] flex flex-col items-center gap-2 text-center">
-                  <Upload className="w-7 h-7 text-[#0e2643] dark:text-[#e0511b]" strokeWidth={1.7} />
-                  <p className="text-xs sm:text-sm font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
-                    Déposer le document du cours (PDF uniquement)
-                  </p>
-                  <p className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0]">
-                    Le document est sauvegardé sur le serveur et rendu accessible à vos étudiants.
-                  </p>
+                <div className="p-3.5 rounded-[14px] border border-dashed border-[#cfd8e3] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#151D27] flex flex-col items-center gap-2 text-center">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                    <Upload className="w-4 h-4 text-[#0e2643] dark:text-[#e0511b]" strokeWidth={1.8} />
+                    <span>Document PDF</span>
+                  </div>
 
                   {isUploading ? (
                     <div className="flex items-center gap-2 px-3 py-1.5 rounded-[10px] bg-[#eef2f7] dark:bg-[#1a2431] border border-[#e6ebf2] dark:border-[#263241] text-xs font-semibold text-[#0e2643] dark:text-[#F5F7FA] mt-1">
@@ -609,7 +650,7 @@ export default function ProfesseurCoursPage() {
                 </div>
 
                 <Input
-                  label="Titre du cours (défini automatiquement par le PDF)"
+                  label="Titre du cours"
                   required
                   placeholder="Ex. Analyse 1 — Suites et Limites"
                   value={formTitle}
@@ -624,7 +665,7 @@ export default function ProfesseurCoursPage() {
                   <select
                     required
                     value={formMatiereId}
-                    onChange={(e) => setFormMatiereId(e.target.value)}
+                    onChange={(e) => handleMatiereChange(e.target.value)}
                     className="w-full min-h-[44px] text-xs sm:text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
                   >
                     {profMatieres.length > 0 && profMatieres.length < matieres.length ? (
@@ -655,36 +696,62 @@ export default function ProfesseurCoursPage() {
                     )}
                   </select>
 
-                  {/* Affichage automatique des classes concernées par cette matière */}
-                  {currentSelectedMatiere && (
-                    <div className="p-3 bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] flex items-center justify-between flex-wrap gap-2">
-                      <span className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] font-medium">
-                        Classes cibles automatiques :
+                  {/* Classes cibles (cliquables pour cibler NB / L1 / L2 directement) */}
+                  <div className="p-3 bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] font-semibold">
+                        Classes concernées
                       </span>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {(currentSelectedMatiere.classes || []).length > 0 ? (
-                          currentSelectedMatiere.classes?.map((cCode) => (
-                            <Badge key={cCode} variant="primary" size="sm">
-                              {cCode}
-                            </Badge>
-                          ))
-                        ) : (
-                          <Badge variant="neutral" size="sm">
-                            {currentSelectedMatiere.niveau ? `Niveau ${currentSelectedMatiere.niveau}` : "Toutes les promotions"}
-                          </Badge>
-                        )}
+                      <div className="flex items-center gap-1">
+                        {(["NB", "L1", "L2"] as const).map((niv) => {
+                          const group = [`${niv}-MPI`, `${niv}-SML`, `${niv}-MIASS`];
+                          const isAll = group.every((g) => formClasses.includes(g));
+                          return (
+                            <button
+                              key={niv}
+                              type="button"
+                              onClick={() => setFormClasses(group)}
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-colors ${
+                                isAll
+                                  ? "bg-[#e0511b] text-white"
+                                  : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#0e2643] dark:text-[#AAB4C0]"
+                              }`}
+                            >
+                              {niv}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
-                  )}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {["NB-MPI", "NB-SML", "NB-MIASS", "L1-MPI", "L1-SML", "L1-MIASS", "L2-MPI", "L2-SML", "L2-MIASS"].map((cCode) => {
+                        const active = formClasses.includes(cCode);
+                        return (
+                          <button
+                            key={cCode}
+                            type="button"
+                            onClick={() => toggleFormClasse(cCode)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
+                              active
+                                ? "bg-[#0e2643] dark:bg-[#1E4976] text-white"
+                                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+                            }`}
+                          >
+                            {cCode}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Description académique (optionnelle)</label>
+                  <label className="block text-xs font-semibold text-[#0d1b2f] dark:text-[#F5F7FA]">Description (optionnelle)</label>
                   <textarea
-                    rows={3}
+                    rows={2}
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
-                    placeholder="Objectifs pédagogiques, prérequis et consignes de travail..."
+                    placeholder="Notes ou consignes..."
                     className="block w-full rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] p-3 text-xs sm:text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80] dark:placeholder-[#687585] focus:border-[#6093cb] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 transition-colors"
                   />
                 </div>
@@ -729,6 +796,7 @@ export default function ProfesseurCoursPage() {
         <PdfViewerModal
           isOpen={!!viewingCourse}
           onClose={() => setViewingCourse(null)}
+          courseId={viewingCourse?.id}
           fileUrl={viewingCourse?.file_url || null}
           fileName={viewingCourse?.file_name}
           title={viewingCourse?.title || "Support de cours"}

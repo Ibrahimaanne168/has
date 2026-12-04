@@ -519,7 +519,7 @@ export function DashboardLayout({
         <main className="flex-1 min-w-0 flex flex-col">
           {pageTitle ? (
             <>
-              <div className="relative overflow-hidden bg-[#0e2643] dark:bg-[#081729] px-5 sm:px-8 lg:px-10 pt-5 sm:pt-6 lg:pt-6 pb-10 sm:pb-11 lg:pb-13">
+              <div className="relative z-0 overflow-hidden bg-[#0e2643] dark:bg-[#081729] px-5 sm:px-8 lg:px-10 pt-5 sm:pt-6 lg:pt-6 pb-10 sm:pb-11 lg:pb-13">
                 <ConcentricCircles className="absolute -top-10 -right-10 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] lg:w-[400px] lg:h-[400px] opacity-95" />
                 <div className="relative z-10 max-w-[1060px] mx-auto">
                   {/* Barre actions PC intégrée au bandeau marine */}
@@ -550,8 +550,8 @@ export function DashboardLayout({
                   )}
                 </div>
               </div>
-              <div className="relative z-10 -mt-5 lg:-mt-7 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] lg:rounded-t-[30px] px-4 sm:px-6 lg:px-10 pt-6 lg:pt-8 pb-12 flex-1 transition-colors">
-                <div className="max-w-[1060px] mx-auto animate-fade-up">{children}</div>
+              <div className="relative -mt-5 lg:-mt-7 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] lg:rounded-t-[30px] px-4 sm:px-6 lg:px-10 pt-6 lg:pt-8 pb-12 flex-1 transition-colors">
+                <div className="max-w-[1060px] mx-auto">{children}</div>
               </div>
             </>
           ) : (
@@ -569,7 +569,7 @@ export function DashboardLayout({
                   <LogOut className="w-[18px] h-[18px]" strokeWidth={1.8} />
                 </button>
               </div>
-              <div className="max-w-[1060px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 animate-fade-up">
+              <div className="max-w-[1060px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-6">
                 {children}
               </div>
             </div>
