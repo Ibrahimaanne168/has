@@ -65,6 +65,13 @@ body {
   transition: background-color 200ms ease, color 200ms ease;
 }
 
+/* Réduction générale de 15 % sur PC (>= 1024 px) sans affecter mobile/tablette */
+@media (min-width: 1024px) {
+  html {
+    font-size: 85%;
+  }
+}
+
 h1, h2, h3, h4, .font-academic {
   font-family: var(--font-serif);
 }

@@ -60,13 +60,13 @@ export function ContactSection() {
       id="contact"
       className="py-14 sm:py-24 bg-white dark:bg-[#0B0F14] border-t border-[#e6ebf2] dark:border-[#263241] transition-colors"
     >
-      <div className="max-w-[540px] lg:max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="lg:grid lg:grid-cols-[340px_1fr] lg:items-start lg:gap-16">
+      <div className="max-w-[540px] lg:max-w-[1060px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="lg:grid lg:grid-cols-[300px_1fr] lg:items-start lg:gap-12">
           <div className="hidden lg:block pt-2 space-y-4">
-            <h2 className="font-serif text-[42px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
+            <h2 className="font-serif text-[36px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
               {t("nav_contact")}
             </h2>
-            <p className="text-[16px] text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">
+            <p className="text-[14px] text-[#5a6a80] dark:text-[#AAB4C0] leading-relaxed">
               Une question sur les cours, l&apos;inscription ou les fascicules ? Écrivez directement à notre équipe.
             </p>
             <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-xs font-semibold text-[#0e2643] dark:text-[#F5F7FA]">

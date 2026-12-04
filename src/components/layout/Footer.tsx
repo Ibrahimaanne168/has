@@ -9,7 +9,7 @@ export function Footer() {
 
   return (
     <footer className="bg-[#0e2643] dark:bg-[#070b10] border-t border-white/10 dark:border-[#263241] transition-colors">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 py-8 lg:py-7">
+      <div className="max-w-[1060px] mx-auto px-5 sm:px-8 lg:px-10 py-8 lg:py-6">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#e6ebf2]/75">
           {/* Logo + Nom */}
           <div className="flex items-center gap-3">

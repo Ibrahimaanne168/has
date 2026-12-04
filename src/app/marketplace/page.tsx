@@ -95,13 +95,13 @@ export default function MarketplacePage() {
 
       <main className="flex-1">
         {/* Bandeau marine sobre avec cercles concentriques PC */}
-        <section className="bg-[#0e2643] text-white py-10 sm:py-14 lg:py-16 relative overflow-hidden">
+        <section className="bg-[#0e2643] text-white py-10 sm:py-14 lg:py-13 relative overflow-hidden">
           <div aria-hidden="true" className="hidden lg:block pointer-events-none select-none absolute inset-0 overflow-hidden">
-            <span className="absolute right-[-120px] top-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full border border-white/[0.08]" />
-            <span className="absolute right-[-220px] top-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full border border-[#e0511b]/35" />
+            <span className="absolute right-[-100px] top-1/2 -translate-y-1/2 w-[420px] h-[420px] rounded-full border border-white/[0.08]" />
+            <span className="absolute right-[-185px] top-1/2 -translate-y-1/2 w-[590px] h-[590px] rounded-full border border-[#e0511b]/35" />
           </div>
 
-          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
+          <div className="max-w-[1060px] mx-auto px-5 sm:px-8 lg:px-10 relative z-10">
             <div className="flex items-center gap-2 text-xs lg:text-[13px] text-[#e6ebf2]/65 mb-4">
               <Link href="/" className="hover:text-white transition-colors">
                 {t("nav_presentation") === "About Us" ? "Home" : "Accueil"}
@@ -110,12 +110,12 @@ export default function MarketplacePage() {
               <span className="text-white font-medium">Marketplace et Fascicules</span>
             </div>
 
-            <div className="max-w-3xl space-y-4">
-              <h1 className="font-serif text-[28px] sm:text-[40px] lg:text-[54px] font-bold text-white tracking-tight leading-[1.08]">
+            <div className="max-w-3xl space-y-3.5">
+              <h1 className="font-serif text-[28px] sm:text-[40px] lg:text-[46px] font-bold text-white tracking-tight leading-[1.08]">
                 {t("mkt_page_title")}
               </h1>
 
-              <p className="text-[#e6ebf2]/85 text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-2xl">
+              <p className="text-[#e6ebf2]/85 text-sm sm:text-base lg:text-[15px] leading-relaxed max-w-2xl">
                 {t("mkt_page_desc")}
               </p>
 
@@ -138,7 +138,7 @@ export default function MarketplacePage() {
         </section>
 
         {/* Recherche et filtres — sur une ligne sur PC */}
-        <section className="pt-6 lg:pt-8 pb-2 max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
+        <section className="pt-6 lg:pt-7 pb-2 max-w-[1060px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col lg:flex-row lg:items-center gap-3">
             <div className="flex flex-col md:flex-row lg:flex-1 items-stretch md:items-center gap-3">
               {/* Recherche */}
@@ -227,7 +227,7 @@ export default function MarketplacePage() {
         </section>
 
         {/* Grille du catalogue */}
-        <section className="py-5 sm:py-8 max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
+        <section className="py-5 sm:py-8 max-w-[1060px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="flex items-center justify-between mb-5">
             <p className="text-xs sm:text-sm text-[#5a6a80] dark:text-[#AAB4C0]">
               <strong className="text-[#0d1b2f] dark:text-white">{filteredItems.length}</strong>{" "}
@@ -282,9 +282,9 @@ export default function MarketplacePage() {
         </section>
 
         {/* Guide pratique : Comment commander un document ? (Page 10) */}
-        <section className="py-12 sm:py-16 lg:py-20 bg-white dark:bg-[#0E131B] border-t border-[#e6ebf2] dark:border-[#263241]">
-          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
-            <h2 className="font-serif text-[26px] sm:text-[32px] lg:text-[38px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight mb-8 lg:mb-10">
+        <section className="py-12 sm:py-16 lg:py-16 bg-white dark:bg-[#0E131B] border-t border-[#e6ebf2] dark:border-[#263241]">
+          <div className="max-w-[1060px] mx-auto px-5 sm:px-8 lg:px-10">
+            <h2 className="font-serif text-[26px] sm:text-[32px] lg:text-[32px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight mb-8">
               {t("mkt_guide_title")}
             </h2>
 

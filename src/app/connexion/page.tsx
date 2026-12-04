@@ -477,7 +477,7 @@ function ConnexionForm() {
         </div>
 
         {/* Bas de feuille : lien inscription */}
-        <div className="mt-8 pt-6 border-t border-[#e6ebf2] dark:border-[#263241] space-y-3 text-center">
+        <div className="mt-6 lg:mt-5 pt-5 lg:pt-4 border-t border-[#e6ebf2] dark:border-[#263241] space-y-2.5 text-center">
           <p className="text-xs sm:text-[13px] text-[#5a6a80] dark:text-[#AAB4C0]">
             Pas encore de compte ?
           </p>

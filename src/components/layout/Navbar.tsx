@@ -42,15 +42,15 @@ export function Navbar() {
             : "border-b border-[#e6ebf2]/80 dark:border-[#263241]/80"
           }`}
       >
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
-          <div className="flex items-center justify-between h-14 sm:h-16 lg:h-[76px]">
+        <div className="max-w-[1060px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex items-center justify-between h-14 sm:h-16 lg:h-[66px]">
             {/* Logo */}
             <Link
               href="/"
-              className="flex items-center gap-2.5 lg:gap-3 min-w-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] rounded-lg"
+              className="flex items-center gap-2.5 min-w-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] rounded-lg"
               onClick={close}
             >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 lg:w-11 lg:h-11 rounded-full overflow-hidden shrink-0 bg-white ring-1 ring-[#e6ebf2] dark:ring-[#263241]">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 lg:w-9.5 lg:h-9.5 rounded-full overflow-hidden shrink-0 bg-white ring-1 ring-[#e6ebf2] dark:ring-[#263241]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/logo-has.jpg"
@@ -58,7 +58,7 @@ export function Navbar() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <span className="font-serif text-base sm:text-lg lg:text-[24px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight truncate tracking-tight">
+              <span className="font-serif text-base sm:text-lg lg:text-[20px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight truncate tracking-tight">
                 <span className="hidden sm:inline lg:hidden">Halil Académie Scientifique</span>
                 <span className="sm:hidden lg:inline">HAS</span>
               </span>

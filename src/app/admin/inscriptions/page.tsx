@@ -210,7 +210,7 @@ export default function AdminInscriptionsPage() {
               </span>
               <Clock className="w-4 h-4 text-[#d97706] dark:text-amber-400" strokeWidth={1.8} />
             </div>
-            <p className="text-[26px] lg:text-[34px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
+            <p className="text-[26px] lg:text-[29px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
               {counts.pending}
             </p>
             <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5">Nouvelles inscriptions</p>
@@ -229,7 +229,7 @@ export default function AdminInscriptionsPage() {
               </span>
               <AlertCircle className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
             </div>
-            <p className="text-[26px] lg:text-[34px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
+            <p className="text-[26px] lg:text-[29px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
               {counts.expired}
             </p>
             <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5">À revalider (+1 mois)</p>
@@ -248,7 +248,7 @@ export default function AdminInscriptionsPage() {
               </span>
               <CheckCircle2 className="w-4 h-4 text-[#0d8a53] dark:text-emerald-400" strokeWidth={1.8} />
             </div>
-            <p className="text-[26px] lg:text-[34px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
+            <p className="text-[26px] lg:text-[29px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
               {counts.validated}
             </p>
             <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5">Cotisation à jour</p>
@@ -267,7 +267,7 @@ export default function AdminInscriptionsPage() {
               </span>
               <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" strokeWidth={1.8} />
             </div>
-            <p className="text-[26px] lg:text-[34px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
+            <p className="text-[26px] lg:text-[29px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
               {counts.rejected}
             </p>
             <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5">Dossiers non retenus</p>

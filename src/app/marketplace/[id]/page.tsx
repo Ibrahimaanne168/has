@@ -228,8 +228,8 @@ export default function MarketplaceProductPage() {
     <div className="min-h-screen flex flex-col bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] transition-colors">
       <Navbar />
 
-      <main className="flex-1 py-6 sm:py-10 lg:py-12">
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 space-y-6 lg:space-y-8">
+      <main className="flex-1 py-6 sm:py-10 lg:py-10">
+        <div className="max-w-[1060px] mx-auto px-5 sm:px-8 lg:px-10 space-y-6 lg:space-y-7">
           {/* Retour au catalogue et Réf */}
           <div className="flex items-center justify-between gap-4 text-sm">
             <Link
@@ -249,12 +249,12 @@ export default function MarketplaceProductPage() {
             {/* COLONNE GAUCHE : VISUEL, INFOS, FICHIERS ET SOMMAIRE */}
             <div className="lg:col-span-6 space-y-6">
               {/* Aperçu couverture */}
-              <div className="relative rounded-[20px] lg:rounded-[24px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] p-6 sm:p-8 lg:p-10 flex items-center justify-center aspect-[4/3] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[460px]">
+              <div className="relative rounded-[20px] lg:rounded-[24px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] p-6 sm:p-8 flex items-center justify-center aspect-[4/3] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[390px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.cover_image_url}
                   alt={item.title}
-                  className="max-h-64 sm:max-h-72 lg:max-h-[380px] w-auto object-contain drop-shadow-xs"
+                  className="max-h-64 sm:max-h-72 lg:max-h-[320px] w-auto object-contain drop-shadow-xs"
                 />
                 {(discountPercent || item.badge) && (
                   <div className="absolute top-3.5 right-3.5">
@@ -267,7 +267,7 @@ export default function MarketplaceProductPage() {
 
               {/* Titre et pastilles */}
               <div className="space-y-3">
-                <h1 className="font-serif text-[28px] sm:text-[36px] lg:text-[44px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-[1.08]">
+                <h1 className="font-serif text-[28px] sm:text-[36px] lg:text-[37px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-[1.08]">
                   {item.title}
                 </h1>
 
@@ -360,7 +360,7 @@ export default function MarketplaceProductPage() {
                         {item.original_price.toLocaleString("fr-FR")} {item.currency || "FCFA"}
                       </span>
                     )}
-                    <span className="font-serif text-[30px] sm:text-[34px] lg:text-[42px] font-bold text-[#c2410c] dark:text-[#f27237] leading-none tabular-nums">
+                    <span className="font-serif text-[30px] sm:text-[34px] lg:text-[36px] font-bold text-[#c2410c] dark:text-[#f27237] leading-none tabular-nums">
                       {item.price.toLocaleString("fr-FR")} {item.currency || "FCFA"}
                     </span>
                   </div>

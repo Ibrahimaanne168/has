@@ -72,7 +72,7 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5 sm:gap-5">
           {stats.map((s) => (
             <div key={s.label} className="bg-white dark:bg-[#111821] rounded-[18px] lg:rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] p-4 sm:p-5 lg:p-6 shadow-[0_2px_10px_rgba(13,27,47,0.03)] transition-all hover:-translate-y-0.5 hover:border-[#cdd7e5] dark:hover:border-[#38495d]">
-              <div className="font-serif text-[28px] sm:text-[32px] lg:text-[42px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">{s.value}</div>
+              <div className="font-serif text-[28px] sm:text-[32px] lg:text-[36px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">{s.value}</div>
               <div className="text-[13px] lg:text-sm font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mt-2.5">{s.label}</div>
               <div className="text-[11px] lg:text-xs text-[#5a6a80] dark:text-[#687585] mt-1 truncate">{s.trend}</div>
             </div>
@@ -92,7 +92,7 @@ export default function AdminDashboard() {
               { label: "Emplois du temps", href: "/admin/edt", icon: <Calendar className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.75} /> },
             ].map((action) => (
               <Link key={action.href} href={action.href}>
-                <div className="min-h-[82px] lg:min-h-[116px] bg-white dark:bg-[#111821] p-3 lg:p-4 rounded-[14px] lg:rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 hover:bg-[#eef2f7]/50 dark:hover:bg-[#151D27] transition-all text-center flex flex-col items-center justify-center gap-2 lg:gap-2.5 cursor-pointer group shadow-[0_2px_8px_rgba(13,27,47,0.03)]">
+                <div className="min-h-[82px] lg:min-h-[96px] bg-white dark:bg-[#111821] p-3 lg:p-4 rounded-[14px] lg:rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 hover:bg-[#eef2f7]/50 dark:hover:bg-[#151D27] transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer group shadow-[0_2px_8px_rgba(13,27,47,0.03)]">
                   <span className="shrink-0 group-hover:scale-105 transition-transform">
                     {action.icon}
                   </span>

@@ -201,7 +201,7 @@ export function SplashScreen() {
       cx = W / 2;
       cy = isDesktop ? H * 0.445 : isLandscape ? H * 0.45 : H * 0.425;
       R = isDesktop
-        ? clamp(Math.min(W * 0.125, H * 0.19), 110, 168)
+        ? clamp(Math.min(W * 0.108, H * 0.162), 94, 144)
         : isLandscape
           ? clamp(Math.min(W * 0.135, H * 0.195), 68, 130)
           : clamp(Math.min(0.72 * W, 0.34 * H) / 2, 62, 128);

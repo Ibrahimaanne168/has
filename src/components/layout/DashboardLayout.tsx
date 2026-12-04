@@ -463,11 +463,11 @@ export function DashboardLayout({
       </header>
 
       <div className="flex-1 flex">
-        {/* Sidebar Desktop fixe 280 px (1024px+) */}
-        <aside className="hidden lg:flex lg:flex-col w-[280px] shrink-0 bg-white dark:bg-[#111821] border-r border-[#e6ebf2] dark:border-[#263241] sticky top-0 h-screen transition-colors">
-          <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] shrink-0">
-            <Link href="/" className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full overflow-hidden bg-white shadow-2xs ring-1 ring-[#e6ebf2] dark:ring-[#263241] flex items-center justify-center shrink-0">
+        {/* Sidebar Desktop fixe 240 px (1024px+) */}
+        <aside className="hidden lg:flex lg:flex-col w-[240px] shrink-0 bg-white dark:bg-[#111821] border-r border-[#e6ebf2] dark:border-[#263241] sticky top-0 h-screen transition-colors">
+          <div className="px-4 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] shrink-0">
+            <Link href="/" className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-full overflow-hidden bg-white shadow-2xs ring-1 ring-[#e6ebf2] dark:ring-[#263241] flex items-center justify-center shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/logo-has.jpg"
@@ -476,16 +476,16 @@ export function DashboardLayout({
                 />
               </div>
               <div className="min-w-0">
-                <span className="font-serif text-[20px] font-bold text-[#0e2643] dark:text-[#F5F7FA] block leading-none tracking-tight">
+                <span className="font-serif text-[18px] font-bold text-[#0e2643] dark:text-[#F5F7FA] block leading-none tracking-tight">
                   HAS
                 </span>
-                <span className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] truncate block mt-1">
+                <span className="text-[10px] text-[#5a6a80] dark:text-[#AAB4C0] truncate block mt-1">
                   Halil Académie Scientifique
                 </span>
               </div>
             </Link>
           </div>
-          <div className="flex-1 overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto p-3.5">
             {renderSidebarBody(false)}
           </div>
         </aside>
@@ -519,11 +519,11 @@ export function DashboardLayout({
         <main className="flex-1 min-w-0 flex flex-col">
           {pageTitle ? (
             <>
-              <div className="relative overflow-hidden bg-[#0e2643] dark:bg-[#081729] px-5 sm:px-8 lg:px-12 pt-5 sm:pt-6 lg:pt-7 pb-10 sm:pb-11 lg:pb-16">
-                <ConcentricCircles className="absolute -top-10 -right-10 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] lg:w-[460px] lg:h-[460px] opacity-95" />
-                <div className="relative z-10 max-w-[1200px] mx-auto">
+              <div className="relative overflow-hidden bg-[#0e2643] dark:bg-[#081729] px-5 sm:px-8 lg:px-10 pt-5 sm:pt-6 lg:pt-6 pb-10 sm:pb-11 lg:pb-13">
+                <ConcentricCircles className="absolute -top-10 -right-10 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] lg:w-[400px] lg:h-[400px] opacity-95" />
+                <div className="relative z-10 max-w-[1060px] mx-auto">
                   {/* Barre actions PC intégrée au bandeau marine */}
-                  <div className="hidden lg:flex items-center justify-end gap-2.5 mb-3">
+                  <div className="hidden lg:flex items-center justify-end gap-2.5 mb-2">
                     <ThemeToggle
                       minimal
                       className="!text-white hover:!bg-white/10 [&_svg]:!text-white"
@@ -540,23 +540,23 @@ export function DashboardLayout({
                     </button>
                   </div>
 
-                  <h1 className="font-serif text-[26px] sm:text-[32px] lg:text-[46px] xl:text-[50px] font-bold text-white leading-tight lg:leading-[1.08] tracking-tight">
+                  <h1 className="font-serif text-[26px] sm:text-[32px] lg:text-[38px] xl:text-[42px] font-bold text-white leading-tight lg:leading-[1.08] tracking-tight">
                     {pageTitle}
                   </h1>
                   {pageSubtitle && (
-                    <p className="text-sm lg:text-[16px] text-white/75 mt-1.5 lg:mt-2 max-w-2xl">
+                    <p className="text-sm lg:text-[14px] text-white/75 mt-1.5 max-w-2xl">
                       {pageSubtitle}
                     </p>
                   )}
                 </div>
               </div>
-              <div className="relative z-10 -mt-5 lg:-mt-8 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] lg:rounded-t-[32px] px-4 sm:px-6 lg:px-12 pt-6 lg:pt-10 pb-12 lg:pb-14 flex-1 transition-colors">
-                <div className="max-w-[1200px] mx-auto animate-fade-up">{children}</div>
+              <div className="relative z-10 -mt-5 lg:-mt-7 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] lg:rounded-t-[30px] px-4 sm:px-6 lg:px-10 pt-6 lg:pt-8 pb-12 flex-1 transition-colors">
+                <div className="max-w-[1060px] mx-auto animate-fade-up">{children}</div>
               </div>
             </>
           ) : (
             <div className="flex-1 flex flex-col">
-              <div className="hidden lg:flex items-center justify-end gap-2.5 px-12 pt-6">
+              <div className="hidden lg:flex items-center justify-end gap-2.5 px-10 pt-5">
                 <ThemeToggle minimal />
                 {getRoleBadge()}
                 <button
@@ -569,7 +569,7 @@ export function DashboardLayout({
                   <LogOut className="w-[18px] h-[18px]" strokeWidth={1.8} />
                 </button>
               </div>
-              <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-12 py-6 animate-fade-up">
+              <div className="max-w-[1060px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 animate-fade-up">
                 {children}
               </div>
             </div>

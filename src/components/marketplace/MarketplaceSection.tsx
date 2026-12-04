@@ -34,13 +34,13 @@ export function MarketplaceSection() {
       id="marketplace"
       className="py-16 sm:py-24 bg-[#f5f7fa] dark:bg-[#0B0F14] border-b border-[#e6ebf2] dark:border-[#263241] transition-colors"
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div className="max-w-[1060px] mx-auto px-5 sm:px-8 lg:px-10">
         {/* En-tête simple sans étiquette en majuscules */}
-        <div className="max-w-2xl mb-8 sm:mb-10">
-          <h2 className="font-serif text-[26px] sm:text-[36px] lg:text-[42px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
+        <div className="max-w-2xl mb-8 sm:mb-9">
+          <h2 className="font-serif text-[26px] sm:text-[36px] lg:text-[36px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
             {t("mkt_sec_title")}
           </h2>
-          <p className="mt-3 text-[#5a6a80] dark:text-[#AAB4C0] text-sm sm:text-base lg:text-[17px] leading-relaxed">
+          <p className="mt-3 text-[#5a6a80] dark:text-[#AAB4C0] text-sm sm:text-base lg:text-[15px] leading-relaxed">
             {t("mkt_sec_desc")}
           </p>
         </div>

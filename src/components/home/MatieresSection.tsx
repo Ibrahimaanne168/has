@@ -56,7 +56,7 @@ const DISCIPLINE_ORDER = ["maths", "physique", "info", "chimie", "economie"];
 
 export function MatieresSection() {
   const { t, language } = useLanguage();
-  const [activeSpace, setActiveSpace] = useState<"NB" | "L1" | "L2">("NB");
+  const [activeSpace, setActiveSpace] = useState<"L1" | "L2">("L1");
   const [matieres, setMatieres] = useState<Matiere[]>(MOCK_MATIERES);
 
   useEffect(() => {
@@ -74,9 +74,8 @@ export function MatieresSection() {
       const cls = (m.classes || []).map((c) => c.toUpperCase());
       const isNB = niv === "NB" || cls.some((c) => c.startsWith("NB"));
       const isL2 = niv === "L2" || cls.some((c) => c.startsWith("L2"));
-      if (activeSpace === "NB") return isNB;
-      if (activeSpace === "L2") return isL2 && !isNB;
-      return !isNB && !isL2;
+      if (isNB) return false;
+      return activeSpace === "L2" ? isL2 : !isL2;
     });
 
     const buckets = new Map<string, DisciplineGroup>();
@@ -100,37 +99,24 @@ export function MatieresSection() {
       id="matieres"
       className="py-16 sm:py-24 bg-white dark:bg-[#0E131B] border-b border-[#e6ebf2] dark:border-[#263241] transition-colors"
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
-          <h2 className="font-serif text-[26px] sm:text-[36px] lg:text-[42px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
+      <div className="max-w-[1060px] mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-9">
+          <h2 className="font-serif text-[26px] sm:text-[36px] lg:text-[36px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
             {isEn ? "Our Subjects" : "Nos Matières"}
           </h2>
 
-          {/* Sélecteur NB / L1 / L2 */}
+          {/* Sélecteur L1 / L2 */}
           <div
             role="tablist"
             aria-label="Niveau universitaire"
-            className="grid grid-cols-3 sm:inline-grid p-1 rounded-[14px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] w-full sm:w-auto"
+            className="grid grid-cols-2 sm:inline-grid p-1 rounded-[14px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] w-full sm:w-auto"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeSpace === "NB"}
-              onClick={() => setActiveSpace("NB")}
-              className={`min-h-[44px] px-3 sm:px-5 rounded-[10px] text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
-                activeSpace === "NB"
-                  ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
-                  : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
-              }`}
-            >
-              {isEn ? "New Bac (NB)" : "Nouveaux Bacheliers"}
-            </button>
             <button
               type="button"
               role="tab"
               aria-selected={activeSpace === "L1"}
               onClick={() => setActiveSpace("L1")}
-              className={`min-h-[44px] px-3 sm:px-5 rounded-[10px] text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
+              className={`min-h-[44px] px-4 sm:px-6 rounded-[10px] text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
                 activeSpace === "L1"
                   ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
                   : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"
@@ -143,7 +129,7 @@ export function MatieresSection() {
               role="tab"
               aria-selected={activeSpace === "L2"}
               onClick={() => setActiveSpace("L2")}
-              className={`min-h-[44px] px-3 sm:px-5 rounded-[10px] text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
+              className={`min-h-[44px] px-4 sm:px-6 rounded-[10px] text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
                 activeSpace === "L2"
                   ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
                   : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-[#F5F7FA]"

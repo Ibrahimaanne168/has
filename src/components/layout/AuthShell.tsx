@@ -35,22 +35,25 @@ export function AuthShell({
   children,
 }: AuthShellProps) {
   return (
-    <div className="min-h-screen flex flex-col lg:grid lg:grid-cols-[minmax(440px,46%)_1fr] bg-[#0e2643] dark:bg-[#071222] lg:bg-[#f5f7fa] lg:dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] relative overflow-x-hidden transition-colors">
+    <div className="min-h-screen flex flex-col lg:grid lg:grid-cols-[minmax(380px,44%)_1fr] bg-[#0e2643] dark:bg-[#071222] lg:bg-[#f5f7fa] lg:dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] relative overflow-x-hidden transition-colors">
       {/* Motif cercles concentriques sur mobile/tablette */}
       <ConcentricCircles className="lg:hidden absolute -top-6 -right-8 w-[340px] h-[340px] sm:w-[480px] sm:h-[480px] opacity-95" />
 
       {/* ================================================================ */}
       {/* PANNEAU GAUCHE PC — Fond marine, cercles, titre et étapes         */}
       {/* ================================================================ */}
-      <aside className="hidden lg:flex flex-col justify-between bg-[#0e2643] dark:bg-[#071222] text-white px-12 py-10 relative overflow-hidden">
-        <ConcentricCircles className="absolute -bottom-32 -right-32 w-[580px] h-[580px] opacity-90" />
+      <aside className="hidden lg:flex flex-col justify-between bg-[#0e2643] dark:bg-[#071222] text-white px-10 py-8 relative overflow-hidden">
+        <ConcentricCircles
+          variant="center"
+          className="absolute -bottom-36 -right-36 w-[520px] h-[520px] opacity-95"
+        />
 
         <div className="relative z-10">
           <Link
             href="/"
-            className="inline-flex items-center gap-3 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff] rounded-lg"
+            className="inline-flex items-center gap-2.5 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff] rounded-lg"
           >
-            <div className="w-11 h-11 rounded-full overflow-hidden bg-white ring-1 ring-white/25 shrink-0">
+            <div className="w-10 h-10 rounded-full overflow-hidden bg-white ring-1 ring-white/25 shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo-has.jpg"
@@ -58,19 +61,19 @@ export function AuthShell({
                 className="w-full h-full object-cover"
               />
             </div>
-            <span className="font-serif text-[22px] font-bold text-white leading-none tracking-tight">
+            <span className="font-serif text-[20px] font-bold text-white leading-none tracking-tight">
               HAS
             </span>
           </Link>
         </div>
 
-        <div className="relative z-10 my-auto py-8 max-w-md space-y-6">
-          <div className="space-y-3">
-            <h1 className="font-serif text-[52px] xl:text-[62px] font-bold text-white leading-[1.05] tracking-tight">
+        <div className="relative z-10 my-auto py-6 max-w-md space-y-5">
+          <div className="space-y-2.5">
+            <h1 className="font-serif text-[44px] xl:text-[52px] font-bold text-white leading-[1.06] tracking-tight">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-base xl:text-[17px] text-[#e6ebf2]/80 leading-relaxed">
+              <p className="text-sm xl:text-[15px] text-[#e6ebf2]/80 leading-relaxed">
                 {subtitle}
               </p>
             )}
@@ -168,13 +171,13 @@ export function AuthShell({
       {/* ================================================================ */}
       {/* COLONNE DROITE (Carte centrée PC / Feuille mobile)                */}
       {/* ================================================================ */}
-      <main className="relative z-10 flex-1 flex flex-col sm:items-center sm:justify-center sm:px-6 sm:pb-12 lg:p-10 lg:justify-between">
+      <main className="relative z-10 flex-1 flex flex-col sm:items-center sm:justify-center sm:px-6 sm:pb-12 lg:px-8 lg:py-5 lg:justify-between">
         {/* Barre supérieure discrète sur PC */}
         <div className="hidden lg:flex w-full items-center justify-end gap-2">
           <ThemeToggle minimal />
           <Link
             href="/"
-            className="min-h-[44px] px-3.5 inline-flex items-center text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-white transition-colors rounded-[12px] hover:bg-[#eef2f7] dark:hover:bg-[#151D27] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
+            className="min-h-[40px] px-3 inline-flex items-center text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-white transition-colors rounded-[12px] hover:bg-[#eef2f7] dark:hover:bg-[#151D27] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
           >
             Accueil
           </Link>
@@ -195,12 +198,12 @@ export function AuthShell({
           </div>
 
           {/* Feuille claire arrondie en haut sur mobile, carte centrée sur tablette/PC */}
-          <div className="flex-1 sm:flex-initial bg-white dark:bg-[#111821] rounded-t-[28px] sm:rounded-[24px] sm:border sm:border-white/15 lg:border-[#e6ebf2] dark:border-[#263241] shadow-[0_8px_32px_rgba(7,22,42,0.22)] lg:shadow-[0_12px_36px_rgba(13,27,47,0.06)] px-6 pt-7 pb-9 sm:p-8 lg:p-9 flex flex-col justify-between transition-colors">
+          <div className="flex-1 sm:flex-initial bg-white dark:bg-[#111821] rounded-t-[28px] sm:rounded-[24px] sm:border sm:border-white/15 lg:border-[#e6ebf2] dark:border-[#263241] shadow-[0_8px_32px_rgba(7,22,42,0.22)] lg:shadow-[0_12px_36px_rgba(13,27,47,0.06)] px-6 pt-7 pb-9 sm:p-8 lg:p-7 flex flex-col justify-between transition-colors">
             {children}
           </div>
         </div>
 
-        <div className="hidden lg:block h-6" aria-hidden="true" />
+        <div className="hidden lg:block h-2" aria-hidden="true" />
       </main>
     </div>
   );
