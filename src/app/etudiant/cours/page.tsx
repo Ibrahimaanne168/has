@@ -19,7 +19,7 @@ import { MOCK_MATIERES } from "@/lib/data/mock-data";
 import { useCurrentUser } from "@/lib/useCurrentUser";
 import { getStoredCourses, syncCoursesWithServer, getStoredMatieres, isCourseConcernedForStudent, normalizeClasseCode } from "@/lib/academicStorage";
 import { Cours, Matiere } from "@/lib/types";
-import { downloadOrOpenDocument } from "@/lib/fileDownload";
+import { downloadOrOpenDocument, getCourseDownloadUrl } from "@/lib/fileDownload";
 import { PdfViewerModal } from "@/components/ui/PdfViewerModal";
 import { getStoredMarketplaceOrders } from "@/lib/marketplaceStorage";
 import { MarketplaceOrder } from "@/lib/types";
@@ -362,10 +362,7 @@ export default function EtudiantCoursPage() {
                           type="button"
                           onClick={(e) => {
                             const name = c.file_name || `${(c.title || "cours").replace(/[/\\?%*:|"<>]/g, "_")}.pdf`;
-                            const proxyUrl = c.id
-                              ? `/api/academic/courses/download?id=${encodeURIComponent(c.id)}&name=${encodeURIComponent(name)}`
-                              : `/api/academic/courses/download?url=${encodeURIComponent(c.file_url!)}&name=${encodeURIComponent(name)}`;
-                            downloadOrOpenDocument(proxyUrl, name, e);
+                            downloadOrOpenDocument(getCourseDownloadUrl(c, name), name, e);
                           }}
                           title="Télécharger une copie PDF"
                           className="w-9 h-9 inline-flex items-center justify-center bg-[#f5f7fa] dark:bg-[#1E293B] hover:bg-[#eef2f7] text-[#42526a] dark:text-[#AAB4C0] rounded-[10px] transition-colors cursor-pointer border border-[#e6ebf2] dark:border-[#263241]"

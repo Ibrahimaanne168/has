@@ -50,10 +50,11 @@ async function findCourseById(id: string): Promise<Cours | null> {
   // 3. Chercher dans la table 'cours' de Supabase
   try {
     const supabaseAdmin = createAdminClient();
+    const normalizedDbId = id.startsWith("cr-db-") ? id.replace(/^cr-db-/, "") : id;
     const { data: row } = await supabaseAdmin
       .from("cours")
       .select("*")
-      .eq("id", id)
+      .eq("id", normalizedDbId)
       .maybeSingle();
 
     if (row) {
@@ -63,7 +64,7 @@ async function findCourseById(id: string): Promise<Cours | null> {
         description: row.description || null,
         matiere_id: String(row.matiere_id || "1"),
         professeur_id: row.professeur_id || "",
-        file_url: row.file_url || null,
+        file_url: row.file_url || row.lien_externe || null,
         file_name: row.file_name || `${row.titre || "cours"}.pdf`,
         file_type: "application/pdf",
         file_size_bytes: row.file_size_bytes || null,
@@ -116,9 +117,10 @@ async function getPdfBuffer(fileUrl: string | null | undefined): Promise<Buffer 
     // Si le téléchargement via SDK échoue, fetch serveur HTTP direct (pas de restriction CORS côté serveur)
     try {
       const response = await fetch(fileUrl);
-      if (response.ok) {
+      const cType = (response.headers.get("content-type") || "").toLowerCase();
+      if (response.ok && !cType.includes("text/html") && !cType.includes("application/json")) {
         const ab = await response.arrayBuffer();
-        return Buffer.from(ab);
+        if (ab.byteLength > 0) return Buffer.from(ab);
       }
     } catch (fetchErr) {
       console.warn("Info fetch HTTP direct storage:", fetchErr);
@@ -146,9 +148,10 @@ async function getPdfBuffer(fileUrl: string | null | undefined): Promise<Buffer 
   if (fileUrl.startsWith("http://") || fileUrl.startsWith("https://")) {
     try {
       const response = await fetch(fileUrl);
-      if (response.ok) {
+      const cType = (response.headers.get("content-type") || "").toLowerCase();
+      if (response.ok && !cType.includes("text/html") && !cType.includes("application/json")) {
         const ab = await response.arrayBuffer();
-        return Buffer.from(ab);
+        if (ab.byteLength > 0) return Buffer.from(ab);
       }
     } catch {}
   }
@@ -250,19 +253,38 @@ export async function GET(request: NextRequest) {
     if (courseId) {
       course = await findCourseById(courseId);
       if (course) {
-        fileUrl = course.file_url || fileUrl;
-        fileName = course.file_name || `${course.title}.pdf`;
+        const resolvedCourseUrl = course.file_url || "";
+        fileUrl =
+          resolvedCourseUrl && !resolvedCourseUrl.includes("default-cours.pdf")
+            ? resolvedCourseUrl
+            : rawUrl || resolvedCourseUrl || fileUrl;
+        fileName = course.file_name || rawName || `${course.title}.pdf`;
         courseTitle = course.title || courseTitle;
         matiereName = course.matiere?.name || "";
         profName = course.professeur?.full_name || "";
       }
     }
 
+    const safeFileName = sanitizeFileName(fileName);
+    const isSupabasePublic = Boolean(
+      fileUrl &&
+      fileUrl.includes("supabase.co/storage/v1/object/public/") &&
+      !fileUrl.includes("default-cours.pdf")
+    );
+
     // Récupérer le buffer réel du PDF
     let pdfBuffer: Buffer | null = await getPdfBuffer(fileUrl);
+    let isFallback = false;
+
+    // Pour les gros fichiers (> 4 Mo) sur Supabase Storage public, rediriger vers le CDN Supabase (évite la limite 4,5 Mo de Vercel)
+    if (!isPreview && isSupabasePublic && fileUrl && (!pdfBuffer || pdfBuffer.length > 4 * 1024 * 1024)) {
+      const cleanBase = fileUrl.split("?")[0];
+      return NextResponse.redirect(`${cleanBase}?download=${encodeURIComponent(safeFileName)}`);
+    }
 
     // Si introuvable, essayer les fichiers de secours sur disque
     if (!pdfBuffer) {
+      isFallback = true;
       const fallbackPaths = [
         path.join(process.cwd(), "public", "uploads", "courses", "default-cours.pdf"),
         path.join(process.cwd(), "public", "documents", "cours.pdf"),
@@ -277,10 +299,10 @@ export async function GET(request: NextRequest) {
 
     // Si toujours rien, générer un vrai document certifié HAS
     if (!pdfBuffer) {
+      isFallback = true;
       pdfBuffer = generateFallbackCoursePdf(courseTitle, matiereName, profName);
     }
 
-    const safeFileName = sanitizeFileName(fileName);
     const disposition = isPreview
       ? `inline; filename="${safeFileName}"; filename*=UTF-8''${encodeURIComponent(safeFileName)}`
       : `attachment; filename="${safeFileName}"; filename*=UTF-8''${encodeURIComponent(safeFileName)}`;
@@ -291,7 +313,7 @@ export async function GET(request: NextRequest) {
         "Content-Type": "application/pdf",
         "Content-Disposition": disposition,
         "Content-Length": pdfBuffer.length.toString(),
-        "Cache-Control": "public, max-age=3600, s-maxage=3600",
+        "Cache-Control": isFallback || courseId ? "no-store, max-age=0" : "public, max-age=300",
         "Access-Control-Allow-Origin": "*",
       },
     });

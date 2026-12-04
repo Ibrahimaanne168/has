@@ -30,6 +30,7 @@ const STORAGE_KEYS = {
   MEET_LINKS: "has_meet_links_v2",
   STUDENTS: "has_academic_students_v1",
   DELETED_ACCOUNTS: "has_academic_deleted_accounts_v1",
+  DELETED_COURSES: "has_academic_deleted_courses_v1",
   DELETED_SEANCES: "has_academic_deleted_seances_v1",
 };
 
@@ -86,12 +87,48 @@ function setStorageItem<T>(key: string, value: T): void {
   }
 }
 
-// === GESTION DES COURS & CHAPITRES (ADMINISTRATION & PROFESSEURS) ===
-export function getStoredCourses(): Cours[] {
-  return getStorageItem<Cours[]>(STORAGE_KEYS.COURS, []);
+function getDeletedCourseIds(): Set<string> {
+  return new Set(getStorageItem<string[]>(STORAGE_KEYS.DELETED_COURSES, []));
 }
 
-export function saveCourse(course: Cours): void {
+function setDeletedCourseMark(id: string, deleted: boolean): void {
+  if (typeof window === "undefined" || !id) return;
+  const set = getDeletedCourseIds();
+  if (deleted) set.add(id);
+  else set.delete(id);
+  try {
+    localStorage.setItem(STORAGE_KEYS.DELETED_COURSES, JSON.stringify(Array.from(set)));
+  } catch { }
+}
+
+/**
+ * Résout la classe principale correspondant aux classes cibles d'un cours
+ * sans retomber par erreur sur L1-MPI quand il s'agit d'un cours NB ou L2.
+ */
+export function resolveCoursePrimaryClasse(
+  targetClasses: string[],
+  availableClasses: Classe[] = []
+): Classe {
+  const pool = [...availableClasses, ...MOCK_CLASSES];
+  const matched = pool.find((c) =>
+    targetClasses.some((tc) => normalizeClasseCode(tc) === normalizeClasseCode(c.code))
+  );
+  if (matched) return matched;
+
+  const hasNB = targetClasses.some((tc) => normalizeClasseCode(tc).startsWith("NB"));
+  const hasL2 = targetClasses.some((tc) => normalizeClasseCode(tc).startsWith("L2"));
+  const niveau: "NB" | "L2" | "L1" = hasNB ? "NB" : hasL2 ? "L2" : "L1";
+  return MOCK_CLASSES.find((c) => c.niveau === niveau) || MOCK_CLASSES[0];
+}
+
+// === GESTION DES COURS & CHAPITRES (ADMINISTRATION & PROFESSEURS) ===
+export function getStoredCourses(): Cours[] {
+  const deletedIds = getDeletedCourseIds();
+  return getStorageItem<Cours[]>(STORAGE_KEYS.COURS, []).filter((c) => c && c.id && !deletedIds.has(c.id));
+}
+
+function upsertCourseInLocalStorage(course: Cours): boolean {
+  setDeletedCourseMark(course.id, false);
   const courses = getStoredCourses();
   const isNew = !courses.some((c) => c.id === course.id);
   const index = courses.findIndex((c) => c.id === course.id);
@@ -102,9 +139,6 @@ export function saveCourse(course: Cours): void {
   }
   setStorageItem(STORAGE_KEYS.COURS, courses);
 
-  // Synchronisation serveur et Supabase immédiate pour visibilité sur tous les appareils
-  pushCourseToServer(course);
-
   if (isNew) {
     sendLocalNotification({
       type: "cours",
@@ -114,24 +148,47 @@ export function saveCourse(course: Cours): void {
       tag: `cours-${course.id}`,
     });
   }
+  return isNew;
+}
+
+export function saveCourse(course: Cours): void {
+  upsertCourseInLocalStorage(course);
+  // Synchronisation serveur et Supabase immédiate pour visibilité sur tous les appareils
+  void pushCourseToServer(course);
+}
+
+export async function saveCourseAndSync(course: Cours): Promise<{ synced: boolean; error?: string }> {
+  upsertCourseInLocalStorage(course);
+  const res = await pushCourseToServer(course);
+  return { synced: res.ok, error: res.error };
 }
 
 export function deleteCourse(id: string): void {
+  setDeletedCourseMark(id, true);
   const courses = getStoredCourses().filter((c) => c.id !== id);
   setStorageItem(STORAGE_KEYS.COURS, courses);
-  pushCourseDeletionToServer(id);
+  void pushCourseDeletionToServer(id);
 }
 
-export async function pushCourseToServer(course: Cours): Promise<void> {
-  if (typeof window === "undefined") return;
+export async function pushCourseToServer(course: Cours): Promise<{ ok: boolean; error?: string }> {
+  if (typeof window === "undefined") return { ok: false, error: "Client indisponible" };
   try {
-    await fetch("/api/academic/courses", {
+    const res = await fetch("/api/academic/courses", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ course }),
     });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      const msg = errData.error || `Erreur serveur (${res.status})`;
+      console.warn("Échec pushCourseToServer:", msg);
+      return { ok: false, error: msg };
+    }
+    return { ok: true };
   } catch (err) {
-    console.warn("Info pushCourseToServer:", err);
+    const msg = err instanceof Error ? err.message : "Erreur réseau";
+    console.warn("Info pushCourseToServer:", msg);
+    return { ok: false, error: msg };
   }
 }
 
@@ -158,19 +215,31 @@ export async function syncCoursesWithServer(): Promise<Cours[]> {
     if (!res.ok) return getStoredCourses();
     const data = await res.json();
     if (data.success && Array.isArray(data.courses)) {
+      const deletedIds = getDeletedCourseIds();
       const local = getStoredCourses();
       const map = new Map<string, Cours>();
 
       // 1. Initialiser avec les cours du serveur (source de vérité cloud multi-appareils)
       data.courses.forEach((sc: Cours) => {
-        if (sc && sc.id) map.set(sc.id, sc);
+        if (sc && sc.id && !deletedIds.has(sc.id)) {
+          map.set(sc.id, sc);
+        }
       });
 
-      // 2. Si le stockage local contenait un cours récemment ajouté non encore sur le serveur
+      // 2. Préserver les créations/modifications locales plus récentes non encore propagées
       local.forEach((lc: Cours) => {
-        if (lc && lc.id && !map.has(lc.id)) {
+        if (!lc || !lc.id || deletedIds.has(lc.id)) return;
+        const existing = map.get(lc.id);
+        if (!existing) {
           map.set(lc.id, lc);
-          pushCourseToServer(lc);
+          void pushCourseToServer(lc);
+        } else {
+          const localTime = new Date(lc.updated_at || lc.created_at || 0).getTime();
+          const serverTime = new Date(existing.updated_at || existing.created_at || 0).getTime();
+          if (localTime > serverTime) {
+            map.set(lc.id, lc);
+            void pushCourseToServer(lc);
+          }
         }
       });
 
@@ -775,7 +844,11 @@ export function getAccessibleSalons(
 
   // === GESTION DES CLASSES (PERSISTÉ EN LOCALSTORAGE) ===
   export function getStoredClasses(): Classe[] {
-    return getStorageItem<Classe[]>(STORAGE_KEYS.CLASSES, MOCK_CLASSES);
+    const stored = getStorageItem<Classe[]>(STORAGE_KEYS.CLASSES, MOCK_CLASSES);
+    const missing = MOCK_CLASSES.filter(
+      (dc) => !stored.some((c) => c.id === dc.id || normalizeClasseCode(c.code) === normalizeClasseCode(dc.code))
+    );
+    return missing.length > 0 ? [...stored, ...missing] : stored;
   }
 
   export function saveClasse(cls: Classe): void {
@@ -797,33 +870,44 @@ export function getAccessibleSalons(
   // === GESTION DES MATIÈRES (PERSISTÉ EN LOCALSTORAGE AVEC CLASSES CONCERNÉES ET PROFESSEUR) ===
   export function getStoredMatieres(): Matiere[] {
     const list = getStorageItem<Matiere[]>(STORAGE_KEYS.MATIERES, MOCK_MATIERES);
-    // Synchroniser automatiquement avec les matières officielles de référence si manquantes
+    const inferNiveauFromClasses = (clsList?: string[] | null): "NB" | "L2" | "L1" => {
+      const normalized = (clsList || []).map((c) => normalizeClasseCode(c));
+      if (normalized.some((c) => c.startsWith("NB"))) return "NB";
+      if (normalized.some((c) => c.startsWith("L2"))) return "L2";
+      return "L1";
+    };
+
+    // Synchroniser automatiquement avec les matières officielles de référence si manquantes (en distinguant le niveau NB vs L1/L2)
     const missingDefaults = MOCK_MATIERES.filter(
-      (dm) => !list.some((m) => m.id === dm.id || m.name.toLowerCase() === dm.name.toLowerCase())
+      (dm) =>
+        !list.some(
+          (m) =>
+            m.id === dm.id ||
+            (m.name.toLowerCase() === dm.name.toLowerCase() &&
+              (m.niveau || inferNiveauFromClasses(m.classes)) === (dm.niveau || "L1"))
+        )
     );
     const fullList = missingDefaults.length > 0 ? [...list, ...missingDefaults] : list;
     const profs = getStoredProfesseurs();
 
     return fullList.map((m, idx) => {
-      const defaultM = MOCK_MATIERES.find((dm) => dm.id === m.id || dm.name.toLowerCase() === m.name.toLowerCase());
+      const mNiveau = m.niveau || inferNiveauFromClasses(m.classes);
+      const defaultM =
+        MOCK_MATIERES.find((dm) => dm.id === m.id) ||
+        MOCK_MATIERES.find(
+          (dm) => dm.name.toLowerCase() === m.name.toLowerCase() && (dm.niveau || "L1") === mNiveau
+        ) ||
+        MOCK_MATIERES.find((dm) => dm.name.toLowerCase() === m.name.toLowerCase());
       const code = m.code?.startsWith("MAT") ? m.code : (defaultM?.code || `MAT${String(idx + 1).padStart(3, "0")}`);
       const classes = m.classes && m.classes.length > 0 ? m.classes : (defaultM?.classes || ["L1-MPI"]);
-      const niveau = defaultM?.niveau || m.niveau || (classes.some((c) => c.startsWith("L2")) ? "L2" : "L1");
+      const resolvedNiveau = m.niveau || defaultM?.niveau || inferNiveauFromClasses(classes);
 
       // Respecter strictement le professeur choisi explicitement sur la matière
-      const mNiveau =
-        m.niveau ||
-        ((m.classes || []).some((c) => c.startsWith("NB"))
-          ? "NB"
-          : (m.classes || []).some((c) => c.startsWith("L2"))
-            ? "L2"
-            : "L1");
       const defaultByLevel = MOCK_MATIERES.find(
         (dm) =>
           dm.id === m.id ||
-          (dm.name.toLowerCase() === m.name.toLowerCase() && (dm.niveau || "L1") === mNiveau)
+          (dm.name.toLowerCase() === m.name.toLowerCase() && (dm.niveau || "L1") === resolvedNiveau)
       );
-      const resolvedNiveau = defaultByLevel?.niveau || mNiveau;
       const targetProfId = m.professeur_id !== undefined ? m.professeur_id : defaultByLevel?.professeur_id;
       let assignedProf = targetProfId ? profs.find((p) => p.id === targetProfId) : undefined;
       if (!assignedProf && m.professeur_id === undefined) {
@@ -964,7 +1048,17 @@ export function getAccessibleSalons(
 
     const matNiveau = (course.matiere?.niveau || "").toUpperCase();
     const clsNiveau = (course.classe?.niveau || "").toUpperCase();
-    const explicitNiveau = matNiveau || clsNiveau;
+    const courseExplicitClasses = (course.classes || []).map(normalizeClasseCode).filter(Boolean);
+    const classesNiveau = courseExplicitClasses.some((c) => c.startsWith("NB"))
+      ? "NB"
+      : courseExplicitClasses.some((c) => c.startsWith("L2"))
+        ? "L2"
+        : courseExplicitClasses.some((c) => c.startsWith("L1"))
+          ? "L1"
+          : "";
+
+    // Priorité au niveau de la matière, puis aux classes explicites du cours, puis seulement au fallback classe.niveau
+    const explicitNiveau = matNiveau || classesNiveau || clsNiveau;
 
     // 0. Cloisonnement strict du niveau explicite (un cours L1/L2 ne doit jamais fuiter dans NB et inversement)
     if (explicitNiveau && explicitNiveau !== targetNiveau) {
@@ -983,7 +1077,7 @@ export function getAccessibleSalons(
     if (normalizedClasses.length > 0) {
       if (
         targetNiveau === "NB" &&
-        matNiveau !== "NB" &&
+        explicitNiveau !== "NB" &&
         normalizedClasses.some((c) => c.startsWith("L1") || c.startsWith("L2"))
       ) {
         return false;

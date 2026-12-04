@@ -10,10 +10,9 @@ export const dynamic = "force-dynamic";
 const DATA_FILE = path.join(process.cwd(), "public", "uploads", "courses-data.json");
 const MANIFEST_STORAGE_KEY = "courses-manifest.json";
 
-// Cache mémoire serveur haute performance (évite la saturation de la bande passante Supabase Egress)
+// Cache mémoire serveur de secours uniquement si le stockage cloud est momentanément indisponible
 let memoryCourses: Cours[] | null = null;
-let lastCoursesFetchTime = 0;
-const COURSES_CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes de mise en cache serveur
+const memoryDeletedIds = new Set<string>();
 
 async function readCoursesFromFile(): Promise<Cours[]> {
   try {
@@ -37,7 +36,7 @@ async function writeCoursesToFile(courses: Cours[]): Promise<void> {
 /**
  * Lit le registre cloud complet de cours depuis Supabase Storage (sans limite de taille).
  */
-async function readCoursesFromSupabaseStorage(): Promise<Cours[]> {
+async function readCoursesFromSupabaseStorage(): Promise<{ ok: boolean; courses: Cours[] }> {
   try {
     const supabaseAdmin = createAdminClient();
     const { data: fileBlob, error } = await supabaseAdmin.storage
@@ -47,12 +46,12 @@ async function readCoursesFromSupabaseStorage(): Promise<Cours[]> {
     if (!error && fileBlob) {
       const text = await fileBlob.text();
       const parsed = JSON.parse(text);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) return { ok: true, courses: parsed };
     }
   } catch (err) {
     console.warn("Info lecture Supabase Storage courses manifest:", err);
   }
-  return [];
+  return { ok: false, courses: [] };
 }
 
 /**
@@ -66,7 +65,7 @@ async function writeCoursesToSupabaseStorage(courses: Cours[]): Promise<void> {
       .from("cours-supports")
       .upload(MANIFEST_STORAGE_KEY, jsonBuffer, {
         contentType: "application/json",
-        cacheControl: "60",
+        cacheControl: "0",
         upsert: true,
       });
   } catch (err) {
@@ -144,44 +143,37 @@ async function readCoursesFromSupabaseTable(): Promise<Cours[]> {
 }
 
 /**
- * GET: Récupère TOUS les cours sans en supprimer aucun ("ne supprime aucun cours mis").
- * Fusionne en temps réel Supabase Cloud Storage + Disque local + Table Supabase + Cache mémoire.
+ * GET: Récupère TOUS les cours sans cache périmé afin que les nouveaux cours (notamment NB)
+ * et les modifications soient visibles immédiatement sur tous les appareils.
  */
 export async function GET() {
   try {
-    // Si déjà en mémoire vive récente, servir immédiatement sans re-télécharger depuis Supabase Storage
-    if (memoryCourses && (Date.now() - lastCoursesFetchTime < COURSES_CACHE_TTL_MS)) {
-      return NextResponse.json({
-        success: true,
-        courses: memoryCourses,
-        count: memoryCourses.length,
-      });
-    }
-
     const map = new Map<string, Cours>();
 
     // 1. Lire depuis Supabase Cloud Storage (source cloud maîtresse)
-    const cloudCourses = await readCoursesFromSupabaseStorage();
-    cloudCourses.forEach((c) => {
-      if (c && c.id) map.set(c.id, c);
+    const cloud = await readCoursesFromSupabaseStorage();
+    cloud.courses.forEach((c) => {
+      if (c && c.id && !memoryDeletedIds.has(c.id)) map.set(c.id, c);
     });
 
-    // 2. Lire depuis le fichier persistant serveur local
+    // 2. Lire depuis le fichier persistant serveur local si cloud indisponible ou vide
     const fileCourses = await readCoursesFromFile();
-    fileCourses.forEach((c) => {
-      if (c && c.id && !map.has(c.id)) map.set(c.id, c);
-    });
+    if (!cloud.ok || cloud.courses.length === 0) {
+      fileCourses.forEach((c) => {
+        if (c && c.id && !memoryDeletedIds.has(c.id) && !map.has(c.id)) map.set(c.id, c);
+      });
+    }
 
     // 3. Lire depuis la table 'cours' de Supabase
     const dbCourses = await readCoursesFromSupabaseTable();
     dbCourses.forEach((c) => {
-      if (c && c.id && !map.has(c.id)) map.set(c.id, c);
+      if (c && c.id && !memoryDeletedIds.has(c.id) && !map.has(c.id)) map.set(c.id, c);
     });
 
-    // 4. Lire depuis le cache mémoire serveur
-    if (memoryCourses && memoryCourses.length > 0) {
+    // 4. Secours mémoire uniquement si le cloud n'a pas pu être lu
+    if (!cloud.ok && memoryCourses && memoryCourses.length > 0) {
       memoryCourses.forEach((c) => {
-        if (c && c.id && !map.has(c.id)) map.set(c.id, c);
+        if (c && c.id && !memoryDeletedIds.has(c.id) && !map.has(c.id)) map.set(c.id, c);
       });
     }
 
@@ -190,18 +182,19 @@ export async function GET() {
     );
 
     memoryCourses = allCourses;
-    lastCoursesFetchTime = Date.now();
 
-    // Sauvegarde en miroir si le fichier local n'était pas à jour
-    if (fileCourses.length !== allCourses.length) {
-      writeCoursesToFile(allCourses).catch(() => {});
-    }
-
-    return NextResponse.json({
-      success: true,
-      courses: allCourses,
-      count: allCourses.length,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        courses: allCourses,
+        count: allCourses.length,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+        },
+      }
+    );
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Erreur récupération cours";
     console.error("Erreur GET /api/academic/courses:", err);
@@ -228,27 +221,30 @@ export async function POST(request: NextRequest) {
     // 1. Lire cours existants depuis cloud + local
     const map = new Map<string, Cours>();
 
-    const cloudCourses = await readCoursesFromSupabaseStorage();
-    cloudCourses.forEach((c) => {
-      if (c && c.id) map.set(c.id, c);
+    const cloud = await readCoursesFromSupabaseStorage();
+    cloud.courses.forEach((c) => {
+      if (c && c.id && !memoryDeletedIds.has(c.id)) map.set(c.id, c);
     });
 
     const fileCourses = await readCoursesFromFile();
-    fileCourses.forEach((c) => {
-      if (c && c.id && !map.has(c.id)) map.set(c.id, c);
-    });
+    if (!cloud.ok || cloud.courses.length === 0) {
+      fileCourses.forEach((c) => {
+        if (c && c.id && !memoryDeletedIds.has(c.id) && !map.has(c.id)) map.set(c.id, c);
+      });
+    }
 
-    if (memoryCourses) {
+    if (!cloud.ok && memoryCourses) {
       memoryCourses.forEach((c) => {
-        if (c && c.id && !map.has(c.id)) map.set(c.id, c);
+        if (c && c.id && !memoryDeletedIds.has(c.id) && !map.has(c.id)) map.set(c.id, c);
       });
     }
 
     // 2. Ajouter ou mettre à jour les nouveaux cours
     itemsToSave.forEach((c) => {
-      // S'assurer que le file_url ne soit jamais nul ni ne pointe sur un lien cassé
+      memoryDeletedIds.delete(c.id);
       const safeCourse: Cours = {
         ...c,
+        updated_at: c.updated_at || new Date().toISOString(),
         file_url: c.file_url || "https://dcjfjhwdfnyiwfagfcwx.supabase.co/storage/v1/object/public/cours-supports/default-cours.pdf",
       };
       map.set(c.id, safeCourse);
@@ -290,8 +286,10 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "ID du cours requis" }, { status: 400 });
     }
 
-    const cloudCourses = await readCoursesFromSupabaseStorage();
-    const updatedList = cloudCourses.filter((c) => c.id !== id);
+    memoryDeletedIds.add(id);
+    const cloud = await readCoursesFromSupabaseStorage();
+    const baseList = cloud.ok && cloud.courses.length > 0 ? cloud.courses : await readCoursesFromFile();
+    const updatedList = baseList.filter((c) => c.id !== id);
 
     memoryCourses = updatedList;
     await writeCoursesToSupabaseStorage(updatedList);

@@ -93,7 +93,7 @@ export function PdfViewerModal({
   };
 
   const handleDownload = () => {
-    const targetUrl = blobUrl || fileUrl;
+    const targetUrl = fileUrl || blobUrl;
     if (!targetUrl) return;
     downloadOrOpenDocument(targetUrl, downloadName);
   };

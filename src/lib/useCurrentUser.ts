@@ -95,9 +95,14 @@ export function useCurrentUser() {
           const matricule = dbProfile?.matricule || meta.matricule || "ETU001";
           const filiereCode = meta.filiere || "MPI";
           const metaClasseUpper = String(meta.classe || "").toUpperCase();
-          // Lire le niveau depuis les metadata Supabase, sinon depuis meta.classe ou le cache localStorage (utile pour les NB)
+          const dbClasseNiveau = dbProfile?.classe_id
+            ? MOCK_CLASSES.find((c) => c.id === dbProfile.classe_id)?.niveau || ""
+            : "";
+          const dbNiveauRaw = ((dbProfile as { niveau?: string } | null)?.niveau || dbClasseNiveau || "").toUpperCase();
+          // Lire le niveau depuis les metadata Supabase, sinon depuis la table profiles ou le cache localStorage (utile pour les NB)
           let niveau =
             meta.niveau ||
+            (dbNiveauRaw.includes("NB") ? "NB" : dbNiveauRaw.startsWith("L2") ? "L2" : "") ||
             (metaClasseUpper.includes("NB")
               ? "NB"
               : metaClasseUpper.startsWith("L2")

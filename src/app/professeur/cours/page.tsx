@@ -27,15 +27,16 @@ import { useCurrentProfesseur } from "@/lib/useCurrentProfesseur";
 import { Cours, Classe, Matiere } from "@/lib/types";
 import {
   getStoredCourses,
-  saveCourse,
+  saveCourseAndSync,
   deleteCourse,
   getStoredClasses,
   getStoredMatieres,
   syncCoursesWithServer,
-  fileToDataUrl,
+  resolveCoursePrimaryClasse,
 } from "@/lib/academicStorage";
+import { uploadCoursePdf } from "@/lib/courseUpload";
 import { PdfViewerModal } from "@/components/ui/PdfViewerModal";
-import { downloadOrOpenDocument } from "@/lib/fileDownload";
+import { downloadOrOpenDocument, getCourseDownloadUrl } from "@/lib/fileDownload";
 
 export default function ProfesseurCoursPage() {
   const { prof } = useCurrentProfesseur();
@@ -48,6 +49,7 @@ export default function ProfesseurCoursPage() {
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [formTitle, setFormTitle] = useState("");
   const [formDescription, setFormDescription] = useState("");
@@ -109,19 +111,25 @@ export default function ProfesseurCoursPage() {
     setEditingCourse(course);
     setFormTitle(course.title);
     setFormDescription(course.description || "");
-    const matchedMat = matieres.find(
-      (m) =>
-        String(m.id) === String(course.matiere_id) ||
-        (course.matiere?.code && m.code.toUpperCase() === course.matiere.code.toUpperCase())
-    );
+    const cNiveau = (course.matiere?.niveau || "").toUpperCase();
+    const matchedMat =
+      matieres.find((m) => String(m.id) === String(course.matiere_id)) ||
+      matieres.find(
+        (m) =>
+          course.matiere?.code &&
+          m.code.toUpperCase() === course.matiere.code.toUpperCase() &&
+          (!cNiveau || (m.niveau || "L1").toUpperCase() === cNiveau)
+      ) ||
+      matieres.find((m) => course.matiere?.code && m.code.toUpperCase() === course.matiere.code.toUpperCase());
     setFormMatiereId(matchedMat?.id || course.matiere_id);
     setFormPdfName(course.file_name || "");
     setFormPdfUrl(course.file_url || "");
     setModalOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUploading || isSaving) return;
     if (!formTitle.trim()) {
       alert("Veuillez renseigner un titre pour ce cours.");
       return;
@@ -149,15 +157,13 @@ export default function ProfesseurCoursPage() {
       }
     }
 
-    const primaryClasse = classes.find((c) =>
-      targetClasses.some((tc) => tc.replace(/[\s-_]/g, "").toUpperCase() === c.code.replace(/[\s-_]/g, "").toUpperCase())
-    ) || classes[0];
+    const primaryClasse = resolveCoursePrimaryClasse(targetClasses, classes);
 
     const matiereLevel =
       matiere?.niveau ||
       (targetClasses.some((tc) => tc.toUpperCase().includes("NB"))
         ? "NB"
-        : matiere?.code?.includes("2")
+        : targetClasses.some((tc) => tc.toUpperCase().includes("L2"))
           ? "L2"
           : "L1");
     const completeMatiere = matiere ? { ...matiere, niveau: matiereLevel, classes: targetClasses } : undefined;
@@ -165,55 +171,68 @@ export default function ProfesseurCoursPage() {
     const defaultSupportUrl =
       "https://dcjfjhwdfnyiwfagfcwx.supabase.co/storage/v1/object/public/cours-supports/default-cours.pdf";
 
-    if (editingCourse) {
-      const updated: Cours = {
-        ...editingCourse,
-        title: formTitle,
-        description: formDescription,
-        matiere_id: matiere?.id || formMatiereId,
-        classe_id: primaryClasse?.id,
-        classes: targetClasses,
-        file_url: formPdfUrl || editingCourse.file_url || defaultSupportUrl,
-        file_name: resolvedPdfName,
-        file_type: "application/pdf",
-        external_url: null,
-        matiere: completeMatiere,
-        classe: primaryClasse,
-        updated_at: new Date().toISOString(),
-      };
-      saveCourse(updated);
-      setSuccessMsg("Le cours (document PDF) a été mis à jour avec succès.");
-    } else {
-      const newCourse: Cours = {
-        id: `cr-${Date.now()}`,
-        title: formTitle,
-        description: formDescription,
-        matiere_id: matiere?.id || formMatiereId,
-        classe_id: primaryClasse?.id,
-        classes: targetClasses,
-        professeur_id: prof.id,
-        file_url: formPdfUrl || defaultSupportUrl,
-        file_name: resolvedPdfName,
-        file_type: "application/pdf",
-        file_size_bytes: 1024 * 1024 * 2,
-        external_url: null,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        matiere: completeMatiere,
-        classe: primaryClasse,
-        professeur: {
-          ...prof,
-          role: "professeur" as const,
-          classe_id: null,
-        } as import("@/lib/types").Profile,
-        is_favorite: false,
-      };
-      saveCourse(newCourse);
-      setSuccessMsg("Le cours a été publié avec succès pour toutes les classes concernées !");
+    setIsSaving(true);
+    try {
+      const coursePayload: Cours = editingCourse
+        ? {
+            ...editingCourse,
+            title: formTitle,
+            description: formDescription,
+            matiere_id: matiere?.id || formMatiereId,
+            classe_id: primaryClasse?.id,
+            classes: targetClasses,
+            file_url: formPdfUrl || editingCourse.file_url || defaultSupportUrl,
+            file_name: resolvedPdfName,
+            file_type: "application/pdf",
+            external_url: null,
+            matiere: completeMatiere,
+            classe: primaryClasse,
+            updated_at: new Date().toISOString(),
+          }
+        : {
+            id: `cr-${Date.now()}`,
+            title: formTitle,
+            description: formDescription,
+            matiere_id: matiere?.id || formMatiereId,
+            classe_id: primaryClasse?.id,
+            classes: targetClasses,
+            professeur_id: prof.id,
+            file_url: formPdfUrl || defaultSupportUrl,
+            file_name: resolvedPdfName,
+            file_type: "application/pdf",
+            file_size_bytes: 1024 * 1024 * 2,
+            external_url: null,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            matiere: completeMatiere,
+            classe: primaryClasse,
+            professeur: {
+              ...prof,
+              role: "professeur" as const,
+              classe_id: null,
+            } as import("@/lib/types").Profile,
+            is_favorite: false,
+          };
+
+      const syncResult = await saveCourseAndSync(coursePayload);
+      if (!syncResult.synced) {
+        alert(
+          `Attention : enregistré localement mais la synchronisation serveur a échoué (${syncResult.error || "erreur réseau"}). Réessayez.`
+        );
+      } else {
+        setSuccessMsg(
+          editingCourse
+            ? "Le cours (document PDF) a été mis à jour et synchronisé avec succès."
+            : "Le cours a été publié avec succès pour toutes les classes concernées !"
+        );
+      }
+
+      reloadData();
+      setModalOpen(false);
+      setTimeout(() => setSuccessMsg(null), 4000);
+    } finally {
+      setIsSaving(false);
     }
-    reloadData();
-    setModalOpen(false);
-    setTimeout(() => setSuccessMsg(null), 4000);
   };
 
   const handleDelete = (courseId: string) => {
@@ -465,13 +484,10 @@ export default function ProfesseurCoursPage() {
                             </button>
                             <button
                               type="button"
-                              onClick={(e) =>
-                                downloadOrOpenDocument(
-                                  c.file_url!,
-                                  c.file_name || `${c.title}.pdf`,
-                                  e
-                                )
-                              }
+                              onClick={(e) => {
+                                const name = c.file_name || `${c.title}.pdf`;
+                                downloadOrOpenDocument(getCourseDownloadUrl(c, name), name, e);
+                              }}
                               title="Télécharger le support PDF"
                               className="w-9 h-9 inline-flex items-center justify-center rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] cursor-pointer"
                             >
@@ -561,48 +577,29 @@ export default function ProfesseurCoursPage() {
                           className="hidden"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
-                            if (file) {
-                              if (!file.name.toLowerCase().endsWith(".pdf")) {
-                                alert("Veuillez sélectionner un fichier PDF uniquement.");
-                                e.target.value = "";
-                                return;
-                              }
-                              setIsUploading(true);
+                            if (!file) return;
+                            if (!file.name.toLowerCase().endsWith(".pdf")) {
+                              alert("Veuillez sélectionner un fichier PDF uniquement.");
+                              e.target.value = "";
+                              return;
+                            }
+                            setIsUploading(true);
+                            try {
+                              const uploadedUrl = await uploadCoursePdf(file);
                               setFormPdfName(file.name);
+                              setFormPdfUrl(uploadedUrl);
                               const cleanTitle = file.name.replace(/\.pdf$/i, "").replace(/[-_]/g, " ").trim();
                               setFormTitle((prev) => (prev.trim() ? prev : cleanTitle));
-
-                              // 1. Upload serveur permanent
-                              try {
-                                const fd = new FormData();
-                                fd.append("file", file);
-                                const res = await fetch("/api/academic/courses/upload", {
-                                  method: "POST",
-                                  body: fd,
-                                });
-                                if (res.ok) {
-                                  const data = await res.json();
-                                  if (data.success && data.fileUrl) {
-                                    setFormPdfUrl(data.fileUrl);
-                                    setIsUploading(false);
-                                    e.target.value = "";
-                                    return;
-                                  }
-                                }
-                              } catch (uploadErr) {
-                                console.warn("Upload serveur fallback base64:", uploadErr);
-                              }
-
-                              // 2. Fallback base64
-                              try {
-                                const base64 = await fileToDataUrl(file);
-                                setFormPdfUrl(base64);
-                              } catch {
-                                setFormPdfUrl(URL.createObjectURL(file));
-                              } finally {
-                                setIsUploading(false);
-                                e.target.value = "";
-                              }
+                            } catch (err) {
+                              console.error(err);
+                              alert(
+                                err instanceof Error
+                                  ? err.message
+                                  : "Erreur lors du téléversement du fichier PDF."
+                              );
+                            } finally {
+                              setIsUploading(false);
+                              e.target.value = "";
                             }
                           }}
                         />
@@ -696,8 +693,8 @@ export default function ProfesseurCoursPage() {
                   <Button type="button" variant="outline" size="sm" className="min-h-[42px]" onClick={() => setModalOpen(false)}>
                     Annuler
                   </Button>
-                  <Button type="submit" variant="accent" size="sm" className="min-h-[42px]" leftIcon={<Save className="w-3.5 h-3.5" strokeWidth={1.8} />}>
-                    {editingCourse ? "Enregistrer" : "Publier"}
+                  <Button type="submit" variant="accent" size="sm" className="min-h-[42px]" disabled={isUploading || isSaving} leftIcon={<Save className="w-3.5 h-3.5" strokeWidth={1.8} />}>
+                    {isUploading ? "Téléversement..." : isSaving ? "Enregistrement..." : editingCourse ? "Enregistrer" : "Publier"}
                   </Button>
                 </div>
               </form>
