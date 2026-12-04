@@ -56,14 +56,14 @@ export default function EtudiantCommuniquesPage() {
               placeholder="Rechercher une annonce..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 transition-colors"
+              className="w-full min-h-[46px] lg:min-h-[50px] pl-11 pr-4 py-2 text-sm border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] lg:rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 transition-colors"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setFilterImportant(!filterImportant)}
-            className={`min-h-[46px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[14px] text-xs font-semibold border transition-colors cursor-pointer ${filterImportant
+            className={`min-h-[46px] lg:min-h-[50px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[14px] lg:rounded-[12px] text-xs font-semibold border transition-colors cursor-pointer ${filterImportant
               ? "bg-[#e0511b] border-[#e0511b] text-white"
               : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0]"
               }`}
@@ -101,7 +101,7 @@ export default function EtudiantCommuniquesPage() {
               return (
                 <div
                   key={item.id}
-                  className={`bg-white dark:bg-[#111821] rounded-[18px] border p-5 transition-colors ${item.is_important
+                  className={`bg-white dark:bg-[#111821] rounded-[20px] border p-5 lg:p-6 shadow-[0_2px_10px_rgba(13,27,47,0.03)] transition-colors ${item.is_important
                     ? "border-amber-300/80 dark:border-amber-500/40 border-l-4 border-l-[#e0511b]"
                     : "border-[#e6ebf2] dark:border-[#263241]"
                     }`}

@@ -69,8 +69,8 @@ export default function ProfesseurChatPage() {
           </button>
         </div>
 
-        {/* Grille des salons pour professeurs — Page 30 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* Grille des salons pour professeurs */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4 lg:gap-5">
           {salons.map((salon) => {
             const isSelected = activeSalonId === salon.id;
 
@@ -78,7 +78,7 @@ export default function ProfesseurChatPage() {
               <div
                 key={salon.id}
                 onClick={() => handleOpenRoom(salon.id)}
-                className={`group cursor-pointer rounded-[18px] p-5 transition-all duration-200 hover:-translate-y-0.5 border bg-white dark:bg-[#111821] flex flex-col justify-between ${
+                className={`group cursor-pointer rounded-[20px] p-5 lg:p-6 shadow-[0_2px_10px_rgba(13,27,47,0.03)] transition-all duration-200 hover:-translate-y-0.5 border bg-white dark:bg-[#111821] flex flex-col justify-between ${
                   isSelected
                     ? "border-[#0e2643] dark:border-[#e0511b] ring-2 ring-[#0e2643]/15 dark:ring-[#e0511b]/20"
                     : "border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/40 dark:hover:border-[#e0511b]/50"

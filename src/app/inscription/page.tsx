@@ -531,12 +531,46 @@ function InscriptionContent() {
     },
   };
 
+  const sidebarStepNumber =
+    step === "auth" || step === "identity"
+      ? 1
+      : step === "otp"
+        ? 2
+        : step === "credentials"
+          ? 3
+          : 4;
+
+  const sidebarSteps = [
+    {
+      number: 1,
+      title: "Identité",
+      desc: "Méthode d'accès, nom, filière et niveau",
+    },
+    {
+      number: 2,
+      title: "Code reçu par email",
+      desc: "Vérification de votre adresse électronique",
+    },
+    {
+      number: 3,
+      title: "Mot de passe",
+      desc: "Choix de votre login ENT et sécurisation",
+    },
+    {
+      number: 4,
+      title: "Validation par l'administration",
+      desc: "Examen du dossier et activation du compte",
+    },
+  ];
+
   return (
     <>
       <AuthShell
         maxWidthClass="sm:max-w-[520px]"
         title={stepHeader[step].title}
         subtitle={stepHeader[step].subtitle}
+        sidebarSteps={sidebarSteps}
+        activeStep={sidebarStepNumber}
         headerExtra={
           <div
             role="progressbar"
@@ -601,7 +635,7 @@ function InscriptionContent() {
                   type="button"
                   onClick={handleGoogleOAuth}
                   disabled={oauthLoading}
-                  className="w-full h-12 px-4 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7]/60 hover:bg-[#eef2f7] dark:bg-[#151D27] dark:hover:bg-[#1c2633] text-[#0d1b2f] dark:text-[#F5F7FA] text-sm font-semibold flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
+                  className="w-full h-12 lg:h-[50px] px-4 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7]/60 hover:bg-[#eef2f7] dark:bg-[#151D27] dark:hover:bg-[#1c2633] text-[#0d1b2f] dark:text-[#F5F7FA] text-sm font-semibold flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
                 >
                   {oauthLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.8} />
@@ -639,7 +673,7 @@ function InscriptionContent() {
                     variant="accent"
                     size="lg"
                     rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
-                    className="w-full min-h-[48px]"
+                    className="w-full min-h-[48px] lg:min-h-[52px]"
                   >
                     Continuer avec l&apos;e-mail
                   </Button>
@@ -733,7 +767,7 @@ function InscriptionContent() {
                       onChange={(e) =>
                         setFiliere(e.target.value as "MPI" | "SML" | "MIASS")
                       }
-                      className="w-full h-12 px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-sm font-medium text-[#0d1b2f] dark:text-[#F5F7FA] focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/35 cursor-pointer"
+                      className="w-full h-12 lg:h-[50px] px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-sm font-medium text-[#0d1b2f] dark:text-[#F5F7FA] focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/35 cursor-pointer"
                     >
                       <option value="MPI">MPI</option>
                       <option value="SML">SML</option>
@@ -754,7 +788,7 @@ function InscriptionContent() {
                       onChange={(e) =>
                         setNiveau(e.target.value as "L1" | "L2" | "NB")
                       }
-                      className="w-full h-12 px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-sm font-medium text-[#0d1b2f] dark:text-[#F5F7FA] focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/35 cursor-pointer"
+                      className="w-full h-12 lg:h-[50px] px-3.5 rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-[#eef2f7] dark:bg-[#151D27] text-sm font-medium text-[#0d1b2f] dark:text-[#F5F7FA] focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/35 cursor-pointer"
                     >
                       <option value="L1">Licence 1 (L1)</option>
                       <option value="L2">Licence 2 (L2)</option>
@@ -769,7 +803,7 @@ function InscriptionContent() {
                   size="lg"
                   isLoading={isLoading}
                   rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
-                  className="w-full min-h-[48px] mt-2"
+                  className="w-full min-h-[48px] lg:min-h-[52px] mt-2"
                 >
                   Continuer
                 </Button>
@@ -822,7 +856,7 @@ function InscriptionContent() {
                     disabled={code2FA.length !== 6}
                     isLoading={isLoading}
                     rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
-                    className="w-full min-h-[48px]"
+                    className="w-full min-h-[48px] lg:min-h-[52px]"
                   >
                     Vérifier le code
                   </Button>
@@ -878,7 +912,7 @@ function InscriptionContent() {
                       onChange={(e) =>
                         setUsername(e.target.value.replace(/\s/g, "").toLowerCase())
                       }
-                      className={`w-full h-12 pl-10 pr-10 text-sm border rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80]/65 dark:placeholder-[#687585] focus:bg-white dark:focus:bg-[#1a2431] focus:outline-none focus:ring-2 transition-colors ${usernameStatus === "available"
+                      className={`w-full h-12 lg:h-[50px] pl-10 pr-10 text-sm border rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80]/65 dark:placeholder-[#687585] focus:bg-white dark:focus:bg-[#1a2431] focus:outline-none focus:ring-2 transition-colors ${usernameStatus === "available"
                         ? "border-emerald-500 focus:ring-emerald-400/35"
                         : usernameStatus === "taken" || usernameStatus === "invalid"
                           ? "border-red-400 focus:ring-red-400/35"
@@ -1021,7 +1055,7 @@ function InscriptionContent() {
                   isLoading={isLoading}
                   disabled={!isPasswordValid || password !== confirmPassword}
                   rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
-                  className="w-full min-h-[48px] mt-1"
+                  className="w-full min-h-[48px] lg:min-h-[52px] mt-1"
                 >
                   Valider et envoyer ma demande
                 </Button>

@@ -302,19 +302,7 @@ export default function ProfesseurCoursPage() {
       pageTitle="Cours et chapitres"
       pageSubtitle="Consultez le catalogue officiel et gérez vos propres supports pédagogiques."
     >
-      <div className="space-y-4">
-        <div className="flex justify-end">
-          <Button
-            variant="accent"
-            size="md"
-            onClick={openCreateModal}
-            className="w-full sm:w-auto min-h-[46px]"
-            leftIcon={<PlusCircle className="w-4 h-4" strokeWidth={1.8} />}
-          >
-            Publier un nouveau cours
-          </Button>
-        </div>
-
+      <div className="space-y-4 lg:space-y-5">
         {/* Message de succès */}
         {successMsg && (
           <div className="p-4 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/90 dark:border-emerald-800/40 flex items-center gap-3">
@@ -323,13 +311,13 @@ export default function ProfesseurCoursPage() {
           </div>
         )}
 
-        {/* Barre de filtres — Page 27 */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        {/* Onglets + Bouton Publier alignés sur PC */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => setFilterMode("all")}
-              className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${filterMode === "all"
+              className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${filterMode === "all"
                 ? "bg-[#0e2643] dark:bg-[#1a385c] text-white"
                 : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
                 }`}
@@ -340,7 +328,7 @@ export default function ProfesseurCoursPage() {
             <button
               type="button"
               onClick={() => setFilterMode("mine")}
-              className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${filterMode === "mine"
+              className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${filterMode === "mine"
                 ? "bg-[#e0511b] text-white"
                 : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
                 }`}
@@ -350,28 +338,39 @@ export default function ProfesseurCoursPage() {
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <input
-              type="text"
-              placeholder="Rechercher par titre, matière..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1 min-h-[46px] px-4 py-2 text-sm border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
-            />
+          <Button
+            variant="accent"
+            size="md"
+            onClick={openCreateModal}
+            className="w-full lg:w-auto min-h-[46px] lg:min-h-[50px] shrink-0"
+            leftIcon={<PlusCircle className="w-4 h-4" strokeWidth={1.8} />}
+          >
+            Publier un nouveau cours
+          </Button>
+        </div>
 
-            <select
-              value={selectedMatiereFilter}
-              onChange={(e) => setSelectedMatiereFilter(e.target.value)}
-              className="min-h-[46px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full sm:w-auto"
-            >
-              <option value="all">Toutes les matières</option>
-              {matieres.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.code} — {m.name} ({m.niveau || "L1"})
-                </option>
-              ))}
-            </select>
-          </div>
+        {/* Barre de recherche et filtre */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 lg:gap-3">
+          <input
+            type="text"
+            placeholder="Rechercher par titre, matière..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="flex-1 min-h-[46px] lg:min-h-[50px] px-4 py-2 text-sm border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] lg:rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+          />
+
+          <select
+            value={selectedMatiereFilter}
+            onChange={(e) => setSelectedMatiereFilter(e.target.value)}
+            className="min-h-[46px] lg:min-h-[50px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] lg:rounded-[12px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full sm:w-auto"
+          >
+            <option value="all">Toutes les matières</option>
+            {matieres.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.code} — {m.name} ({m.niveau || "L1"})
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Grille des cours avec couleur distincte pour vos publications */}
@@ -388,7 +387,7 @@ export default function ProfesseurCoursPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-5">
             {displayedCourses.map((c) => {
               const isMine = isMyCourse(c);
               const displayClasses =
@@ -401,7 +400,7 @@ export default function ProfesseurCoursPage() {
               return (
                 <Card
                   key={c.id}
-                  className={`flex flex-col overflow-hidden rounded-[18px] transition-colors bg-white dark:bg-[#111821] ${isMine
+                  className={`flex flex-col overflow-hidden rounded-[20px] shadow-[0_2px_10px_rgba(13,27,47,0.03)] transition-colors bg-white dark:bg-[#111821] ${isMine
                     ? "border-[1.5px] border-[#e0511b] dark:border-[#e0511b]"
                     : "border border-[#e6ebf2] dark:border-[#263241]"
                     }`}

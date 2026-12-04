@@ -100,9 +100,9 @@ export function MatieresSection() {
       id="matieres"
       className="py-16 sm:py-24 bg-white dark:bg-[#0E131B] border-b border-[#e6ebf2] dark:border-[#263241] transition-colors"
     >
-      <div className="max-w-[1120px] mx-auto px-5 sm:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
-          <h2 className="font-serif text-[26px] sm:text-[36px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
+          <h2 className="font-serif text-[26px] sm:text-[36px] lg:text-[42px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
             {isEn ? "Our Subjects" : "Nos Matières"}
           </h2>
 
@@ -155,11 +155,11 @@ export function MatieresSection() {
         </div>
 
         {/* Cartes par discipline avec les matières de la base de données */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-4 sm:gap-6">
           {groupedList.map((group) => (
             <div
               key={group.key}
-              className="animate-fade-up bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] p-5 sm:p-6 shadow-[0_1px_2px_rgba(13,27,47,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0e2643]/25 dark:hover:border-[#38495d]"
+              className="animate-fade-up bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[20px] p-5 sm:p-6 lg:p-7 shadow-[0_2px_10px_rgba(13,27,47,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#cdd7e5] dark:hover:border-[#38495d]"
             >
               <div className="flex items-center justify-between gap-3 mb-4">
                 <h3 className="font-serif text-[20px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-snug">

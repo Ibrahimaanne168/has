@@ -18,12 +18,12 @@ import { DRIVE_RECORDINGS, DriveFolderInfo } from "@/lib/driveLinks";
 export function GoogleDriveIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 87.3 78" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8H0c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
-      <path d="M43.65 25 29.9 1.2C28.55 2 27.4 3.1 26.6 4.5L1.2 48.55C.4 49.95 0 51.5 0 53.05h27.5z" fill="#00ac47"/>
-      <path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 10.1z" fill="#ea4335"/>
-      <path d="M43.65 25 57.4 1.2C56.05.4 54.5 0 52.9 0H34.4c-1.6 0-3.15.4-4.5 1.2z" fill="#00832d"/>
-      <path d="M59.8 53.05H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.4 4.5-1.2z" fill="#2684fc"/>
-      <path d="M73.4 26.5 60.7 4.5c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25l16.15 28.05h27.5c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
+      <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8H0c0 1.55.4 3.1 1.2 4.5z" fill="#0066da" />
+      <path d="M43.65 25 29.9 1.2C28.55 2 27.4 3.1 26.6 4.5L1.2 48.55C.4 49.95 0 51.5 0 53.05h27.5z" fill="#00ac47" />
+      <path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 10.1z" fill="#ea4335" />
+      <path d="M43.65 25 57.4 1.2C56.05.4 54.5 0 52.9 0H34.4c-1.6 0-3.15.4-4.5 1.2z" fill="#00832d" />
+      <path d="M59.8 53.05H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.4 4.5-1.2z" fill="#2684fc" />
+      <path d="M73.4 26.5 60.7 4.5c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25l16.15 28.05h27.5c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00" />
     </svg>
   );
 }
@@ -81,7 +81,7 @@ export function DriveRecordingsModal({
             <h2 className="font-serif text-lg sm:text-xl font-bold text-[#0e2643] dark:text-[#F5F7FA]">
               {isProf
                 ? "Dépôt des Enregistrements de Cours"
-                : `Enregistrements & Replays — Licence ${preferredNiveau === "L2" ? "2" : "1"}`}
+                : `Enregistrements et Replays — Licence ${preferredNiveau === "L2" ? "2" : "1"}`}
             </h2>
             <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0] max-w-xl leading-relaxed">
               {isProf
@@ -127,11 +127,10 @@ export function DriveRecordingsModal({
               return (
                 <div
                   key={folder.niveau}
-                  className={`rounded-[16px] border p-4 flex flex-col justify-between transition-colors ${
-                    isUserNiveau && !isProf
-                      ? "bg-[#f5f7fa] dark:bg-[#151D27] border-[#0e2643] dark:border-[#e0511b] ring-2 ring-[#0e2643]/10 dark:ring-[#e0511b]/20"
-                      : "bg-white dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241]"
-                  }`}
+                  className={`rounded-[16px] border p-4 flex flex-col justify-between transition-colors ${isUserNiveau && !isProf
+                    ? "bg-[#f5f7fa] dark:bg-[#151D27] border-[#0e2643] dark:border-[#e0511b] ring-2 ring-[#0e2643]/10 dark:ring-[#e0511b]/20"
+                    : "bg-white dark:bg-[#151D27] border-[#e6ebf2] dark:border-[#263241]"
+                    }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -162,11 +161,10 @@ export function DriveRecordingsModal({
                       href={folder.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[12px] font-semibold text-xs transition-colors cursor-pointer ${
-                        folder.niveau === "L1"
-                          ? "bg-[#0e2643] hover:bg-[#17365d] text-white"
-                          : "bg-[#e0511b] hover:bg-[#c84418] text-white"
-                      }`}
+                      className={`w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[12px] font-semibold text-xs transition-colors cursor-pointer ${folder.niveau === "L1"
+                        ? "bg-[#0e2643] hover:bg-[#17365d] text-white"
+                        : "bg-[#e0511b] hover:bg-[#c84418] text-white"
+                        }`}
                     >
                       <GoogleDriveIcon className="w-4 h-4" />
                       <span>

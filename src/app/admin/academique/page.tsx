@@ -501,68 +501,70 @@ export default function AdminAcademiquePage() {
               </div>
 
               {/* Tableau Desktop */}
-              <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241]">
-                      {["Code", "Intitulé de la matière", "Enseignant", "Classes concernées", "Actions"].map((h) => (
-                        <th key={h} className="text-left text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] uppercase tracking-wider px-4 py-3">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#e6ebf2] dark:divide-[#263241]">
-                    {filteredMatieres.map((m) => {
-                      const mLevel = getMatiereLevel(m);
-                      const displayClasses = m.classes && m.classes.length > 0 ? m.classes : [`${mLevel}-MPI`];
-                      const profItem = m.professeur || profs.find((p) => p.id === m.professeur_id);
-                      return (
-                        <tr key={m.id} className="hover:bg-slate-50/50 dark:hover:bg-[#151D27]/50">
-                          <td className="px-4 py-3 font-mono text-xs font-bold text-[#e0521c]">
-                            <span>{m.code}</span>
-                            <span className="ml-2 px-1.5 py-0.5 rounded bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] font-sans text-[10px] font-semibold">
-                              {mLevel}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-sm font-medium text-slate-900 dark:text-[#F5F7FA] max-w-xs">{m.name}</td>
-                          <td className="px-4 py-3">
-                            {profItem ? (
-                              <div className="flex flex-col">
-                                <span className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA]">{profItem.full_name}</span>
-                                <span className="text-[10px] text-[#e0521c] font-semibold">{profItem.specialite}</span>
+              <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_2px_10px_rgba(13,27,47,0.03)] overflow-hidden">
+                <div className="overflow-x-auto max-h-[72vh]">
+                  <table className="w-full text-sm">
+                    <thead className="sticky top-0 z-10 bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241]">
+                      <tr>
+                        {["Code", "Intitulé de la matière", "Enseignant", "Classes concernées", "Actions"].map((h) => (
+                          <th key={h} className="text-left text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] uppercase tracking-wider px-5 py-3.5">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#e6ebf2] dark:divide-[#263241]">
+                      {filteredMatieres.map((m) => {
+                        const mLevel = getMatiereLevel(m);
+                        const displayClasses = m.classes && m.classes.length > 0 ? m.classes : [`${mLevel}-MPI`];
+                        const profItem = m.professeur || profs.find((p) => p.id === m.professeur_id);
+                        return (
+                          <tr key={m.id} className="group hover:bg-slate-50/70 dark:hover:bg-[#151D27]/60 transition-colors">
+                            <td className="px-5 py-3.5 font-mono text-xs font-bold text-[#e0521c]">
+                              <span>{m.code}</span>
+                              <span className="ml-2 px-1.5 py-0.5 rounded bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA] font-sans text-[10px] font-semibold">
+                                {mLevel}
+                              </span>
+                            </td>
+                            <td className="px-5 py-3.5 text-sm font-medium text-slate-900 dark:text-[#F5F7FA] max-w-xs">{m.name}</td>
+                            <td className="px-5 py-3.5">
+                              {profItem ? (
+                                <div className="flex flex-col">
+                                  <span className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA]">{profItem.full_name}</span>
+                                  <span className="text-[10px] text-[#e0521c] font-semibold">{profItem.specialite}</span>
+                                </div>
+                              ) : (
+                                <span className="text-xs text-slate-400 dark:text-[#687585] italic">Non assigné</span>
+                              )}
+                            </td>
+                            <td className="px-5 py-3.5">
+                              <div className="flex flex-wrap gap-1 max-w-xs">
+                                {displayClasses.map((cCode) => (
+                                  <span
+                                    key={cCode}
+                                    className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold text-white ${
+                                      cCode.startsWith("NB")
+                                        ? "bg-emerald-600 dark:bg-emerald-700"
+                                        : mLevel === "L2"
+                                        ? "bg-[#e0521c]"
+                                        : "bg-[#0f2744] dark:bg-[#1E4976]"
+                                    }`}
+                                  >
+                                    {cCode}
+                                  </span>
+                                ))}
                               </div>
-                            ) : (
-                              <span className="text-xs text-slate-400 dark:text-[#687585] italic">Non assigné</span>
-                            )}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex flex-wrap gap-1 max-w-xs">
-                              {displayClasses.map((cCode) => (
-                                <span
-                                  key={cCode}
-                                  className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold text-white ${
-                                    cCode.startsWith("NB")
-                                      ? "bg-emerald-600 dark:bg-emerald-700"
-                                      : mLevel === "L2"
-                                      ? "bg-[#e0521c]"
-                                      : "bg-[#0f2744] dark:bg-[#1E4976]"
-                                  }`}
-                                >
-                                  {cCode}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-1">
-                              <button onClick={() => openEditMatiere(m)} className="p-1.5 text-slate-400 dark:text-[#AAB4C0] hover:text-[#0f2744] dark:hover:text-[#F5F7FA] hover:bg-blue-50 dark:hover:bg-[#151D27] rounded-lg cursor-pointer" title="Modifier"><Edit2 className="w-4 h-4" /></button>
-                              <button onClick={() => setDeleteConfirm({ id: m.id, type: "matiere", name: m.name })} className="p-1.5 text-slate-400 dark:text-[#AAB4C0] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg cursor-pointer" title="Supprimer"><Trash2 className="w-4 h-4" /></button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                            </td>
+                            <td className="px-5 py-3.5">
+                              <div className="flex items-center gap-1 lg:opacity-65 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity">
+                                <button onClick={() => openEditMatiere(m)} className="p-1.5 text-slate-400 dark:text-[#AAB4C0] hover:text-[#0f2744] dark:hover:text-[#F5F7FA] hover:bg-blue-50 dark:hover:bg-[#151D27] rounded-lg cursor-pointer" title="Modifier"><Edit2 className="w-4 h-4" /></button>
+                                <button onClick={() => setDeleteConfirm({ id: m.id, type: "matiere", name: m.name })} className="p-1.5 text-slate-400 dark:text-[#AAB4C0] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg cursor-pointer" title="Supprimer"><Trash2 className="w-4 h-4" /></button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           );

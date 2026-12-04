@@ -77,7 +77,7 @@ export default function EtudiantChatPage() {
         </div>
 
         {/* Grille des Salons — cloisonnée à l'espace de l'étudiant */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4 lg:gap-5">
           {salons.map((salon) => {
             const isSelected = activeSalonId === salon.id;
 
@@ -85,7 +85,7 @@ export default function EtudiantChatPage() {
               <div
                 key={salon.id}
                 onClick={() => handleOpenRoom(salon.id)}
-                className={`group cursor-pointer rounded-[18px] p-5 transition-colors border bg-white dark:bg-[#111821] flex flex-col justify-between ${
+                className={`group cursor-pointer rounded-[20px] p-5 lg:p-6 shadow-[0_2px_10px_rgba(13,27,47,0.03)] transition-colors border bg-white dark:bg-[#111821] flex flex-col justify-between ${
                   isSelected
                     ? "border-[#0e2643] dark:border-[#e0511b] ring-2 ring-[#0e2643]/15 dark:ring-[#e0511b]/20"
                     : "border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/40 dark:hover:border-[#e0511b]/50"

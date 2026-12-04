@@ -173,7 +173,7 @@ export function NouveauxBacheliersTimer({
   // -------------------------------------------------------------
   return (
     <div
-      className={`animate-fade-up rounded-[18px] p-4 sm:p-5 text-white border transition-all duration-200 ${isAlertRed
+      className={`animate-fade-up rounded-[18px] lg:rounded-[20px] p-4 sm:p-5 lg:p-6 text-white border shadow-[0_4px_16px_rgba(14,38,67,0.12)] transition-all duration-200 ${isAlertRed
           ? "bg-[#7f1d1d] border-rose-400/50"
           : "bg-[#0e2643] border-[#e0511b]/45"
         } ${className}`}
@@ -226,7 +226,7 @@ export function NouveauxBacheliersTimer({
                   <span className={`text-base font-bold ${isAlertRed ? "text-amber-300" : "text-[#e0511b]"}`}>:</span>
                 )}
                 <div
-                  className={`flex flex-col items-center justify-center min-w-[52px] sm:min-w-[58px] py-2 px-2 rounded-[12px] border ${item.accent
+                  className={`flex flex-col items-center justify-center min-w-[52px] sm:min-w-[58px] lg:min-w-[66px] py-2 lg:py-2.5 px-2 rounded-[12px] border ${item.accent
                       ? isAlertRed
                         ? "bg-rose-500/25 border-rose-300/40"
                         : "bg-[#e0511b]/20 border-[#e0511b]/60"
@@ -234,7 +234,7 @@ export function NouveauxBacheliersTimer({
                     }`}
                 >
                   <span
-                    className={`font-mono text-lg sm:text-xl font-bold leading-none ${item.accent
+                    className={`font-mono text-lg sm:text-xl lg:text-2xl font-bold leading-none tabular-nums ${item.accent
                         ? isAlertRed
                           ? "text-amber-200"
                           : "text-[#ff9c73]"

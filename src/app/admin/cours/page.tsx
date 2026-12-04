@@ -231,18 +231,6 @@ export default function AdminCoursPage() {
       pageSubtitle="Publiez et organisez les supports de cours officiels par classe."
     >
       <div className="space-y-5">
-        <div className="flex justify-end">
-          <Button
-            variant="accent"
-            size="md"
-            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
-            onClick={openCreateModal}
-            className="w-full sm:w-auto min-h-[46px]"
-          >
-            Publier un cours
-          </Button>
-        </div>
-
         {successMsg && (
           <div className="p-4 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/50 flex items-center gap-3">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.8} />
@@ -250,8 +238,8 @@ export default function AdminCoursPage() {
           </div>
         )}
 
-        {/* Barre de recherche et filtre — Page 27 */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        {/* Barre de recherche, filtres et bouton Publier */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
             <input
@@ -259,14 +247,14 @@ export default function AdminCoursPage() {
               placeholder="Rechercher un cours..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+              className="w-full min-h-[46px] lg:min-h-[50px] pl-11 pr-4 py-2 text-sm bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] lg:rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
           </div>
 
           <select
             value={selectedMatiere}
             onChange={(e) => setSelectedMatiere(e.target.value)}
-            className="min-h-[46px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full sm:w-auto"
+            className="min-h-[46px] lg:min-h-[50px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] lg:rounded-[12px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full lg:w-auto"
           >
             <option value="all">Toutes les matières ({matieres.length})</option>
             {matieres.map((m) => (
@@ -279,7 +267,7 @@ export default function AdminCoursPage() {
           <select
             value={selectedClasse}
             onChange={(e) => setSelectedClasse(e.target.value)}
-            className="min-h-[46px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full sm:w-auto"
+            className="min-h-[46px] lg:min-h-[50px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] lg:rounded-[12px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 w-full lg:w-auto"
           >
             <option value="all">Toutes les classes</option>
             {classes.map((c) => (
@@ -288,6 +276,16 @@ export default function AdminCoursPage() {
               </option>
             ))}
           </select>
+
+          <Button
+            variant="accent"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+            onClick={openCreateModal}
+            className="w-full lg:w-auto min-h-[46px] lg:min-h-[50px] shrink-0"
+          >
+            Publier un cours
+          </Button>
         </div>
 
         {/* Liste des cours ou état vide */}
@@ -318,9 +316,9 @@ export default function AdminCoursPage() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4 sm:gap-5">
             {filtered.map((c) => (
-              <Card key={c.id} className="flex flex-col justify-between overflow-hidden bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px]">
+              <Card key={c.id} className="flex flex-col justify-between overflow-hidden bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[20px] shadow-[0_2px_10px_rgba(13,27,47,0.03)] hover:border-[#cdd7e5] dark:hover:border-[#38495d] transition-all">
                 <div className="p-5 flex-1 flex flex-col">
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     {(() => {

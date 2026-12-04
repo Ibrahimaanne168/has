@@ -99,7 +99,7 @@ export default function AdminMessagesPage() {
           </div>
 
           {/* Détail */}
-          <div className="lg:col-span-7 bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6 min-h-[420px] flex flex-col">
+          <div className="lg:col-span-7 bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6 lg:p-7 shadow-[0_2px_10px_rgba(13,27,47,0.03)] min-h-[440px] flex flex-col">
             {selectedMsg ? (
               <div className="space-y-5 flex-1 flex flex-col">
                 {/* En-tête du message */}

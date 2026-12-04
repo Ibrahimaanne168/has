@@ -228,8 +228,8 @@ export default function MarketplaceProductPage() {
     <div className="min-h-screen flex flex-col bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] transition-colors">
       <Navbar />
 
-      <main className="flex-1 py-6 sm:py-10">
-        <div className="max-w-[1120px] mx-auto px-5 sm:px-8 space-y-6">
+      <main className="flex-1 py-6 sm:py-10 lg:py-12">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 space-y-6 lg:space-y-8">
           {/* Retour au catalogue et Réf */}
           <div className="flex items-center justify-between gap-4 text-sm">
             <Link
@@ -245,16 +245,16 @@ export default function MarketplaceProductPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* COLONNE GAUCHE : VISUEL, INFOS, FICHIERS ET SOMMAIRE (Page 11) */}
-            <div className="lg:col-span-7 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* COLONNE GAUCHE : VISUEL, INFOS, FICHIERS ET SOMMAIRE */}
+            <div className="lg:col-span-6 space-y-6">
               {/* Aperçu couverture */}
-              <div className="relative rounded-[20px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] p-6 sm:p-8 flex items-center justify-center aspect-[4/3] sm:aspect-[16/11]">
+              <div className="relative rounded-[20px] lg:rounded-[24px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] p-6 sm:p-8 lg:p-10 flex items-center justify-center aspect-[4/3] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[460px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.cover_image_url}
                   alt={item.title}
-                  className="max-h-64 sm:max-h-72 w-auto object-contain drop-shadow-xs"
+                  className="max-h-64 sm:max-h-72 lg:max-h-[380px] w-auto object-contain drop-shadow-xs"
                 />
                 {(discountPercent || item.badge) && (
                   <div className="absolute top-3.5 right-3.5">
@@ -267,7 +267,7 @@ export default function MarketplaceProductPage() {
 
               {/* Titre et pastilles */}
               <div className="space-y-3">
-                <h1 className="font-serif text-[28px] sm:text-[36px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
+                <h1 className="font-serif text-[28px] sm:text-[36px] lg:text-[44px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-[1.08]">
                   {item.title}
                 </h1>
 
@@ -347,9 +347,9 @@ export default function MarketplaceProductPage() {
               </button>
             </div>
 
-            {/* COLONNE DROITE : CARTE COMMANDE (Page 12) */}
-            <div id="commander-box" className="lg:col-span-5 lg:sticky lg:top-24">
-              <div className="bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] p-6 sm:p-7 shadow-[0_1px_2px_rgba(13,27,47,0.04)] space-y-5">
+            {/* COLONNE DROITE : CARTE COMMANDE */}
+            <div id="commander-box" className="lg:col-span-6 lg:sticky lg:top-28">
+              <div className="bg-white dark:bg-[#111821] rounded-[20px] lg:rounded-[24px] border border-[#e6ebf2] dark:border-[#263241] p-6 sm:p-7 lg:p-8 shadow-[0_2px_10px_rgba(13,27,47,0.04)] space-y-5">
                 <div className="space-y-1.5">
                   <p className="font-serif text-base sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">
                     {item.title}
@@ -360,7 +360,7 @@ export default function MarketplaceProductPage() {
                         {item.original_price.toLocaleString("fr-FR")} {item.currency || "FCFA"}
                       </span>
                     )}
-                    <span className="font-serif text-[30px] sm:text-[34px] font-bold text-[#c2410c] dark:text-[#f27237] leading-none tabular-nums">
+                    <span className="font-serif text-[30px] sm:text-[34px] lg:text-[42px] font-bold text-[#c2410c] dark:text-[#f27237] leading-none tabular-nums">
                       {item.price.toLocaleString("fr-FR")} {item.currency || "FCFA"}
                     </span>
                   </div>
@@ -415,40 +415,42 @@ export default function MarketplaceProductPage() {
                   </div>
                 ) : (
                   <form onSubmit={handleOrderSubmit} className="space-y-4">
-                    <div>
-                      <label htmlFor="buyer-name" className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] block mb-1.5">
-                        {t("mkt_your_full_name")} <span aria-hidden="true">*</span>
-                      </label>
-                      <input
-                        id="buyer-name"
-                        type="text"
-                        required
-                        placeholder={t("mkt_placeholder_name")}
-                        value={buyerName}
-                        onChange={(e) => setBuyerName(e.target.value)}
-                        className="w-full h-12 px-4 text-sm rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-white placeholder:text-[#5a6a80]/65 focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/30"
-                      />
-                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="buyer-name" className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] block mb-1.5">
+                          {t("mkt_your_full_name")} <span aria-hidden="true">*</span>
+                        </label>
+                        <input
+                          id="buyer-name"
+                          type="text"
+                          required
+                          placeholder={t("mkt_placeholder_name")}
+                          value={buyerName}
+                          onChange={(e) => setBuyerName(e.target.value)}
+                          className="w-full h-12 lg:h-[50px] px-4 text-sm rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-white placeholder:text-[#5a6a80]/65 focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/30"
+                        />
+                      </div>
 
-                    <div>
-                      <label htmlFor="buyer-phone" className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] block mb-1.5">
-                        {t("mkt_your_whatsapp")} <span aria-hidden="true">*</span>
-                      </label>
-                      <input
-                        id="buyer-phone"
-                        type="text"
-                        required
-                        placeholder={t("mkt_placeholder_phone")}
-                        value={buyerPhone}
-                        onChange={(e) => setBuyerPhone(e.target.value)}
-                        className="w-full h-12 px-4 text-sm rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-white placeholder:text-[#5a6a80]/65 focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/30"
-                      />
+                      <div>
+                        <label htmlFor="buyer-phone" className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] block mb-1.5">
+                          {t("mkt_your_whatsapp")} <span aria-hidden="true">*</span>
+                        </label>
+                        <input
+                          id="buyer-phone"
+                          type="text"
+                          required
+                          placeholder={t("mkt_placeholder_phone")}
+                          value={buyerPhone}
+                          onChange={(e) => setBuyerPhone(e.target.value)}
+                          className="w-full h-12 lg:h-[50px] px-4 text-sm rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-white placeholder:text-[#5a6a80]/65 focus:bg-white dark:focus:bg-[#1a2431] focus:border-[#0e2643] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/30"
+                        />
+                      </div>
                     </div>
 
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full h-12 px-6 rounded-[12px] bg-[#0e2643] hover:bg-[#16355c] dark:bg-[#d84a14] dark:hover:bg-[#e0511b] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
+                      className="w-full h-12 lg:h-[52px] px-6 rounded-[12px] bg-[#0e2643] hover:bg-[#16355c] dark:bg-[#d84a14] dark:hover:bg-[#e0511b] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
                     >
                       <WhatsAppIcon className="w-4 h-4 text-white" />
                       <span>{isSubmitting ? t("mkt_connecting_wa") : t("mkt_connect_whatsapp_btn")}</span>

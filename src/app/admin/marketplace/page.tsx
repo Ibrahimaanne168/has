@@ -359,32 +359,63 @@ export default function AdminMarketplacePage() {
       pageTitle="Marketplace des fascicules"
       pageSubtitle="Publiez et validez les documents PDF."
     >
-      <div className="space-y-4">
-        {/* Actions principales — Page 23 */}
-        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              if (items.length > 0) setGrantItemId(items[0].id);
-              setManualGrantModalOpen(true);
-            }}
-            leftIcon={<ShieldCheck className="w-4 h-4 text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} />}
-            className="w-full sm:w-auto min-h-[44px] bg-white dark:bg-[#111821]"
-          >
-            Octroyer un accès
-          </Button>
+      <div className="space-y-4 lg:space-y-5">
+        {/* Onglets + Actions alignés sur PC */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              onClick={() => setActiveTab("catalog")}
+              className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${activeTab === "catalog"
+                ? "bg-[#0e2643] text-white"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
+                }`}
+            >
+              <ShoppingBag className="w-4 h-4" strokeWidth={1.8} />
+              <span>Catalogue ({items.length})</span>
+            </button>
 
-          <Button
-            variant="accent"
-            size="sm"
-            onClick={openCreateModal}
-            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
-            className="w-full sm:w-auto min-h-[44px]"
-          >
-            <span>Ajouter</span>
-            <span className="hidden sm:inline">&nbsp;un document</span>
-          </Button>
+            <button
+              onClick={() => setActiveTab("orders")}
+              className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${activeTab === "orders"
+                ? "bg-[#0e2643] text-white"
+                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
+                }`}
+            >
+              <ShieldCheck className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
+              <span>Validations et téléchargements ({orders.length})</span>
+              {pendingOrdersCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-[#e0511b] text-white text-[10px] font-bold">
+                  {pendingOrdersCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (items.length > 0) setGrantItemId(items[0].id);
+                setManualGrantModalOpen(true);
+              }}
+              leftIcon={<ShieldCheck className="w-4 h-4 text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} />}
+              className="w-full sm:w-auto min-h-[44px] lg:min-h-[46px] bg-white dark:bg-[#111821]"
+            >
+              Octroyer un accès
+            </Button>
+
+            <Button
+              variant="accent"
+              size="sm"
+              onClick={openCreateModal}
+              leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+              className="w-full sm:w-auto min-h-[44px] lg:min-h-[46px]"
+            >
+              <span>Ajouter</span>
+              <span className="hidden sm:inline">&nbsp;un document</span>
+            </Button>
+          </div>
         </div>
 
         {/* Message de succès */}
@@ -394,36 +425,6 @@ export default function AdminMarketplacePage() {
             <span className="font-semibold">{successMsg}</span>
           </div>
         )}
-
-        {/* Onglets de navigation */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <button
-            onClick={() => setActiveTab("catalog")}
-            className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${activeTab === "catalog"
-              ? "bg-[#0e2643] text-white"
-              : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
-              }`}
-          >
-            <ShoppingBag className="w-4 h-4" strokeWidth={1.8} />
-            <span>Catalogue ({items.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("orders")}
-            className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${activeTab === "orders"
-              ? "bg-[#0e2643] text-white"
-              : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f]"
-              }`}
-          >
-            <ShieldCheck className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
-            <span>Validations et téléchargements ({orders.length})</span>
-            {pendingOrdersCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-[#e0511b] text-white text-[10px] font-bold">
-                {pendingOrdersCount}
-              </span>
-            )}
-          </button>
-        </div>
 
         {/* ============================================================== */}
         {/* ONGLET 1 : CATALOGUE DES DOCUMENTS                             */}
@@ -439,7 +440,7 @@ export default function AdminMarketplacePage() {
                   placeholder="Rechercher un document..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm rounded-[14px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+                  className="w-full min-h-[46px] lg:min-h-[50px] pl-11 pr-4 py-2 text-sm rounded-[14px] lg:rounded-[12px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
                 />
               </div>
 
@@ -465,7 +466,7 @@ export default function AdminMarketplacePage() {
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3.5 sm:gap-5">
                 {filteredItems.map((item) => {
                   const waUrl = generateWhatsAppOrderUrl(item);
                   const discountPercent =

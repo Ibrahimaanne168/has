@@ -329,8 +329,8 @@ export function DashboardLayout({
         })}
       </nav>
 
-      {/* Widget Enregistrements Drive — Masqué pour les Nouveaux Bacheliers */}
-      {!isNB && (
+      {/* Widget Enregistrements Drive — Uniquement dans le menu hamburger mobile/tablette */}
+      {!isNB && isMobile && (
         <div className="p-3.5 rounded-[14px] bg-white dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241]">
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <div className="flex items-center gap-2 min-w-0">
@@ -402,7 +402,7 @@ export function DashboardLayout({
     <div className="min-h-screen bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
       <NotificationBanner />
 
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-[#e6ebf2] dark:border-[#263241] transition-colors">
+      <header className="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-[#e6ebf2] dark:border-[#263241] transition-colors">
         <div className="px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -435,7 +435,7 @@ export function DashboardLayout({
               </Link>
             </div>
 
-            {/* Profil et Actions header */}
+            {/* Profil et Actions header mobile/tablette */}
             <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               <ThemeToggle minimal />
 
@@ -463,9 +463,29 @@ export function DashboardLayout({
       </header>
 
       <div className="flex-1 flex">
-        {/* Sidebar Desktop fixe (1024px+) */}
-        <aside className="hidden lg:block w-72 shrink-0 bg-white dark:bg-[#111821] border-r border-[#e6ebf2] dark:border-[#263241] transition-colors">
-          <div className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto p-4">
+        {/* Sidebar Desktop fixe 280 px (1024px+) */}
+        <aside className="hidden lg:flex lg:flex-col w-[280px] shrink-0 bg-white dark:bg-[#111821] border-r border-[#e6ebf2] dark:border-[#263241] sticky top-0 h-screen transition-colors">
+          <div className="px-5 py-4 border-b border-[#e6ebf2] dark:border-[#263241] shrink-0">
+            <Link href="/" className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-full overflow-hidden bg-white shadow-2xs ring-1 ring-[#e6ebf2] dark:ring-[#263241] flex items-center justify-center shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/logo-has.jpg"
+                  alt="Logo HAS"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="min-w-0">
+                <span className="font-serif text-[20px] font-bold text-[#0e2643] dark:text-[#F5F7FA] block leading-none tracking-tight">
+                  HAS
+                </span>
+                <span className="text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] truncate block mt-1">
+                  Halil Académie Scientifique
+                </span>
+              </div>
+            </Link>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4">
             {renderSidebarBody(false)}
           </div>
         </aside>
@@ -499,26 +519,59 @@ export function DashboardLayout({
         <main className="flex-1 min-w-0 flex flex-col">
           {pageTitle ? (
             <>
-              <div className="relative overflow-hidden bg-[#0e2643] dark:bg-[#081729] px-5 sm:px-8 pt-5 sm:pt-6 pb-10 sm:pb-11">
-                <ConcentricCircles className="absolute -top-10 -right-10 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] opacity-95" />
-                <div className="relative z-10 max-w-7xl mx-auto">
-                  <h1 className="font-serif text-[26px] sm:text-[32px] font-bold text-white leading-tight tracking-tight">
+              <div className="relative overflow-hidden bg-[#0e2643] dark:bg-[#081729] px-5 sm:px-8 lg:px-12 pt-5 sm:pt-6 lg:pt-7 pb-10 sm:pb-11 lg:pb-16">
+                <ConcentricCircles className="absolute -top-10 -right-10 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] lg:w-[460px] lg:h-[460px] opacity-95" />
+                <div className="relative z-10 max-w-[1200px] mx-auto">
+                  {/* Barre actions PC intégrée au bandeau marine */}
+                  <div className="hidden lg:flex items-center justify-end gap-2.5 mb-3">
+                    <ThemeToggle
+                      minimal
+                      className="!text-white hover:!bg-white/10 [&_svg]:!text-white"
+                    />
+                    {getRoleBadge()}
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      title="Déconnexion"
+                      aria-label="Déconnexion"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[12px] bg-white/10 hover:bg-white/15 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff]"
+                    >
+                      <LogOut className="w-[18px] h-[18px]" strokeWidth={1.8} />
+                    </button>
+                  </div>
+
+                  <h1 className="font-serif text-[26px] sm:text-[32px] lg:text-[46px] xl:text-[50px] font-bold text-white leading-tight lg:leading-[1.08] tracking-tight">
                     {pageTitle}
                   </h1>
                   {pageSubtitle && (
-                    <p className="text-sm text-white/75 mt-1.5 max-w-2xl">
+                    <p className="text-sm lg:text-[16px] text-white/75 mt-1.5 lg:mt-2 max-w-2xl">
                       {pageSubtitle}
                     </p>
                   )}
                 </div>
               </div>
-              <div className="relative z-10 -mt-5 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] px-4 sm:px-6 lg:px-8 pt-6 pb-12 flex-1 transition-colors">
-                <div className="max-w-7xl mx-auto animate-fade-up">{children}</div>
+              <div className="relative z-10 -mt-5 lg:-mt-8 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] lg:rounded-t-[32px] px-4 sm:px-6 lg:px-12 pt-6 lg:pt-10 pb-12 lg:pb-14 flex-1 transition-colors">
+                <div className="max-w-[1200px] mx-auto animate-fade-up">{children}</div>
               </div>
             </>
           ) : (
-            <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 animate-fade-up">
-              {children}
+            <div className="flex-1 flex flex-col">
+              <div className="hidden lg:flex items-center justify-end gap-2.5 px-12 pt-6">
+                <ThemeToggle minimal />
+                {getRoleBadge()}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  title="Déconnexion"
+                  aria-label="Déconnexion"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[12px] text-[#5a6a80] hover:text-red-600 hover:bg-red-50 dark:text-[#AAB4C0] dark:hover:text-rose-400 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-[18px] h-[18px]" strokeWidth={1.8} />
+                </button>
+              </div>
+              <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-12 py-6 animate-fade-up">
+                {children}
+              </div>
             </div>
           )}
         </main>

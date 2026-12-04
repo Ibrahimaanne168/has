@@ -153,7 +153,7 @@ export function InstallAppPrompt() {
                 {isPC ? "Installer l'app sur votre PC" : "Installer l'application HAS"}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0] truncate">
-                {isPC ? "Raccourci Bureau & fenêtre dédiée" : "Accès direct & notifications"}
+                {isPC ? "Raccourci Bureau et fenêtre dédiée" : "Accès direct et notifications"}
               </p>
             </div>
           </div>
@@ -196,7 +196,7 @@ export function InstallAppPrompt() {
                     Installer HAS sur votre PC
                   </h3>
                   <p className="text-xs text-[#5a6a80] dark:text-[#AAB4C0]">
-                    Windows &amp; Mac — Fenêtre dédiée &amp; Bureau
+                    Windows et Mac — Fenêtre dédiée et Bureau
                   </p>
                 </div>
               </div>

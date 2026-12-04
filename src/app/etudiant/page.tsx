@@ -89,7 +89,7 @@ export default function EtudiantDashboard() {
           setSeances(synced);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     window.addEventListener("has_academic_storage_updated", loadData);
     return () => window.removeEventListener("has_academic_storage_updated", loadData);
@@ -172,35 +172,35 @@ export default function EtudiantDashboard() {
 
         <NouveauxBacheliersTimer />
 
-        {/* Grille des statistiques — Style unifié Page 22 (sans icônes dans les tuiles KPI) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        {/* Grille des statistiques — fluide sur PC */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5 sm:gap-5">
           {stats.map((s) => (
-            <div key={s.label} className="bg-white dark:bg-[#111821] rounded-[16px] border border-[#e6ebf2] dark:border-[#263241] p-4 sm:p-5 transition-colors">
-              <div className="font-serif text-[28px] sm:text-[30px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none">{s.value}</div>
-              <div className="text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mt-2">{s.label}</div>
-              <div className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1 truncate">{s.sub}</div>
+            <div key={s.label} className="bg-white dark:bg-[#111821] rounded-[18px] lg:rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] p-4 sm:p-5 lg:p-6 shadow-[0_2px_10px_rgba(13,27,47,0.03)] transition-all hover:-translate-y-0.5 hover:border-[#cdd7e5] dark:hover:border-[#38495d]">
+              <div className="font-serif text-[28px] sm:text-[32px] lg:text-[42px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">{s.value}</div>
+              <div className="text-[13px] lg:text-sm font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] mt-2.5">{s.label}</div>
+              <div className="text-[11px] lg:text-xs text-[#5a6a80] dark:text-[#687585] mt-1 truncate">{s.sub}</div>
             </div>
           ))}
         </div>
 
-        {/* Actions rapides Étudiant — Grille directe 3x2 / 6 colonnes */}
-        <div className="space-y-3">
-          <h2 className="font-serif text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA]">Actions rapides</h2>
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
+        {/* Actions rapides Étudiant */}
+        <div className="space-y-3.5">
+          <h2 className="font-serif text-lg lg:text-[22px] font-bold text-[#0e2643] dark:text-[#F5F7FA]">Actions rapides</h2>
+          <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-2.5 sm:gap-3.5">
             {[
-              { label: "Cours", href: "/etudiant/cours", icon: <BookOpen className="w-[18px] h-[18px] text-[#e0511b] dark:text-[#f69562]" strokeWidth={1.8} /> },
-              { label: "Emploi du temps", href: "/etudiant/edt", icon: <Calendar className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
-              { label: "Enseignants", href: "/etudiant/professeurs", icon: <GraduationCap className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
-              { label: unreadMessagesCount > 0 ? `Messages (${unreadMessagesCount})` : "Messages", href: "/etudiant/messages", icon: <MessageSquare className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
-              { label: "Salons chat", href: "/etudiant/chat", icon: <Users className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
-              { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-[18px] h-[18px] text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.8} /> },
+              { label: "Cours", href: "/etudiant/cours", icon: <BookOpen className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-[#e0511b] dark:text-[#f69562]" strokeWidth={1.75} /> },
+              { label: "Emploi du temps", href: "/etudiant/edt", icon: <Calendar className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.75} /> },
+              { label: "Enseignants", href: "/etudiant/professeurs", icon: <GraduationCap className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.75} /> },
+              { label: unreadMessagesCount > 0 ? `Messages (${unreadMessagesCount})` : "Messages", href: "/etudiant/messages", icon: <MessageSquare className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.75} /> },
+              { label: "Salons chat", href: "/etudiant/chat", icon: <Users className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.75} /> },
+              { label: "Communiqués", href: "/etudiant/communiques", icon: <Bell className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-[#0e2643] dark:text-[#AAB4C0]" strokeWidth={1.75} /> },
             ].map((action) => (
               <Link key={action.href} href={action.href}>
-                <div className="min-h-[82px] bg-white dark:bg-[#111821] p-3 rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 hover:bg-[#eef2f7]/50 dark:hover:bg-[#151D27] transition-all text-center flex flex-col items-center justify-center gap-2 cursor-pointer group">
+                <div className="min-h-[82px] lg:min-h-[112px] bg-white dark:bg-[#111821] p-3 lg:p-4 rounded-[14px] lg:rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] hover:border-[#0e2643]/35 dark:hover:border-[#e0511b]/50 hover:bg-[#eef2f7]/50 dark:hover:bg-[#151D27] transition-all text-center flex flex-col items-center justify-center gap-2 lg:gap-2.5 cursor-pointer group shadow-[0_2px_8px_rgba(13,27,47,0.03)]">
                   <span className="shrink-0 group-hover:scale-105 transition-transform">
                     {action.icon}
                   </span>
-                  <span className="text-[12px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] leading-tight">{action.label}</span>
+                  <span className="text-[12px] lg:text-[13px] font-semibold text-[#0d1b2f] dark:text-[#F5F7FA] leading-tight">{action.label}</span>
                 </div>
               </Link>
             ))}
@@ -218,16 +218,13 @@ export default function EtudiantDashboard() {
         )}
 
         {/* Alerte officielle emploi du temps */}
-        <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] lg:rounded-[20px] p-4 sm:p-5 lg:p-6 shadow-[0_2px_10px_rgba(13,27,47,0.03)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-[12px] bg-orange-50 dark:bg-orange-950/30 text-[#e0511b] flex items-center justify-center shrink-0">
               <Calendar className="w-5 h-5" strokeWidth={1.8} />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#e0511b] mb-0.5">
-                Emploi du temps officiel
-              </p>
-              <h3 className="font-serif text-[16px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
+              <h3 className="font-serif text-[16px] lg:text-[18px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
                 {userNiveau === "NB"
                   ? "Planning fixe des cours Nouveaux Bacheliers"
                   : hasEDT
@@ -256,14 +253,9 @@ export default function EtudiantDashboard() {
         {/* ============================================================================== */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#e0521c] mb-0.5">
-                Supports officiels
-              </p>
-              <h2 className="font-serif text-xl font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                Derniers Cours &amp; Travaux Dirigés
-              </h2>
-            </div>
+            <h2 className="font-serif text-xl lg:text-[22px] font-bold text-[#0f2744] dark:text-[#F5F7FA]">
+              Derniers cours et travaux dirigés
+            </h2>
             <Link href="/etudiant/cours">
               <Button variant="ghost" size="sm" className="rounded-lg text-xs" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
                 Tous les cours
@@ -282,9 +274,9 @@ export default function EtudiantDashboard() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4 sm:gap-5">
               {courses.slice(0, 4).map((c) => (
-                <Card key={c.id} className="flex flex-col justify-between overflow-hidden rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821]">
+                <Card key={c.id} className="flex flex-col justify-between overflow-hidden rounded-[20px] shadow-[0_2px_10px_rgba(13,27,47,0.03)] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821]">
                   <div className="p-5 flex-1 flex flex-col">
                     <div className="flex items-center justify-between gap-2 mb-2.5">
                       <Badge variant="primary" size="sm" uppercase>
@@ -358,14 +350,9 @@ export default function EtudiantDashboard() {
         {/* ============================================================================== */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#e0521c] mb-0.5">
-                Information officielle
-              </p>
-              <h2 className="font-serif text-xl font-bold text-[#0f2744] dark:text-[#F5F7FA]">
-                Communiqués de l&apos;Administration
-              </h2>
-            </div>
+            <h2 className="font-serif text-xl lg:text-[22px] font-bold text-[#0f2744] dark:text-[#F5F7FA]">
+              Communiqués de l&apos;administration
+            </h2>
             <Link href="/etudiant/communiques">
               <Button variant="ghost" size="sm" className="rounded-lg text-xs" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
                 Tous les communiqués
@@ -377,7 +364,7 @@ export default function EtudiantDashboard() {
             {communiques.slice(0, 3).map((item) => (
               <div
                 key={item.id}
-                className="bg-white dark:bg-[#111821] p-5 rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-[#0e2643]/30 transition-colors"
+                className="bg-white dark:bg-[#111821] p-5 lg:p-6 rounded-[18px] lg:rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_2px_8px_rgba(13,27,47,0.03)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-[#0e2643]/30 transition-colors"
               >
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">

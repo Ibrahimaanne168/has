@@ -24,30 +24,30 @@ export function MarketplaceSection() {
     return () => window.removeEventListener("has_marketplace_storage_updated", onUpdate);
   }, []);
 
-  // Afficher en priorité les documents actifs (3 sur PC, 2+ sur mobile)
+  // Afficher en priorité les documents actifs (4 sur PC, 2+ sur mobile)
   const displayItems = items
     .filter((i) => i.is_active !== false)
-    .slice(0, 3);
+    .slice(0, 4);
 
   return (
     <section
       id="marketplace"
       className="py-16 sm:py-24 bg-[#f5f7fa] dark:bg-[#0B0F14] border-b border-[#e6ebf2] dark:border-[#263241] transition-colors"
     >
-      <div className="max-w-[1120px] mx-auto px-5 sm:px-8">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* En-tête simple sans étiquette en majuscules */}
-        <div className="max-w-xl mb-8 sm:mb-10">
-          <h2 className="font-serif text-[26px] sm:text-[36px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
+        <div className="max-w-2xl mb-8 sm:mb-10">
+          <h2 className="font-serif text-[26px] sm:text-[36px] lg:text-[42px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight">
             {t("mkt_sec_title")}
           </h2>
-          <p className="mt-3 text-[#5a6a80] dark:text-[#AAB4C0] text-sm sm:text-base leading-relaxed">
+          <p className="mt-3 text-[#5a6a80] dark:text-[#AAB4C0] text-sm sm:text-base lg:text-[17px] leading-relaxed">
             {t("mkt_sec_desc")}
           </p>
         </div>
 
-        {/* Grille 2 colonnes sur mobile / 3 sur PC */}
+        {/* Grille 2 colonnes sur mobile / fluide 4 colonnes sur PC */}
         {displayItems.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-3.5 sm:gap-6">
             {displayItems.map((item) => (
               <MarketplaceCard key={item.id} item={item} featured={item.featured} />
             ))}
@@ -80,7 +80,7 @@ export function MarketplaceSection() {
               variant="outline"
               size="lg"
               rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
-              className="w-full sm:w-auto justify-center rounded-[14px] border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] shadow-[0_1px_2px_rgba(13,27,47,0.04)]"
+              className="w-full sm:w-auto justify-center rounded-[14px] lg:min-h-[52px] border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] shadow-[0_2px_10px_rgba(13,27,47,0.04)]"
             >
               {t("mkt_sec_explore")}
             </Button>

@@ -29,7 +29,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             id={inputId}
             ref={ref}
-            className={`block w-full min-h-[48px] rounded-[12px] border text-sm transition-colors py-3 ${
+            className={`block w-full min-h-[48px] lg:min-h-[50px] rounded-[12px] border text-sm transition-colors py-3 ${
               leftIcon ? "pl-10" : "pl-4"
             } ${rightIcon ? "pr-11" : "pr-4"} ${
               error

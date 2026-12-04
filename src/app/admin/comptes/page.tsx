@@ -461,14 +461,24 @@ export default function AdminComptesPage() {
       pageSubtitle="Créez les comptes et affectez les matières aux enseignants."
     >
       <div className="space-y-4">
-        {/* Bouton Ajouter un compte — Page 26 */}
-        <div className="flex justify-end">
+        {/* Filtres + Bouton Ajouter un compte */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
+            <input
+              type="text"
+              placeholder="Rechercher par nom ou email..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full min-h-[46px] lg:min-h-[50px] pl-11 pr-4 py-2 text-sm bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] dark:placeholder-[#687585] rounded-[14px] lg:rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+            />
+          </div>
           <Button
             variant="accent"
             size="md"
             onClick={openCreate}
             leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
-            className="w-full sm:w-auto min-h-[46px]"
+            className="w-full lg:w-auto min-h-[46px] lg:min-h-[50px] shrink-0"
           >
             Ajouter un compte
           </Button>
@@ -481,18 +491,8 @@ export default function AdminComptesPage() {
           </div>
         )}
 
-        {/* Filtres — recherche + pills séparées */}
-        <div className="space-y-3">
-          <div className="relative w-full">
-            <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
-            <input
-              type="text"
-              placeholder="Rechercher par nom ou email..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] dark:placeholder-[#687585] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
-            />
-          </div>
+        {/* Onglets de rôles */}
+        <div>
           <div className="flex gap-2 w-full overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {(["all", "professeur", "etudiant", "admin"] as const).map((r) => (
               <button
@@ -584,13 +584,13 @@ export default function AdminComptesPage() {
         </div>
 
         {/* Table Desktop des utilisateurs */}
-        <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_2px_10px_rgba(13,27,47,0.03)] overflow-hidden">
+          <div className="overflow-x-auto max-h-[72vh]">
             <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241]">
+              <thead className="sticky top-0 z-10 bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241]">
+                <tr>
                   {["Utilisateur", "Rôle", "Matières / Affectation", "Actions"].map((h) => (
-                    <th key={h} className="text-left text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] px-4 py-3.5">{h}</th>
+                    <th key={h} className="text-left text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] px-5 py-3.5">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -599,8 +599,8 @@ export default function AdminComptesPage() {
                   const profDetails = profs.find((p) => p.id === u.id);
 
                   return (
-                    <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-[#151D27]/50 transition-colors">
-                      <td className="px-4 py-3">
+                    <tr key={u.id} className="group hover:bg-slate-50/70 dark:hover:bg-[#151D27]/60 transition-colors">
+                      <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-full bg-[#0f2744]/10 dark:bg-[#151D27] flex items-center justify-center text-[#0f2744] dark:text-[#F5F7FA] shrink-0 font-bold border border-transparent dark:border-[#263241]">
                             {roleInfo[u.role].icon}
@@ -618,7 +618,7 @@ export default function AdminComptesPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-4">
                         <div className="flex flex-col gap-1 items-start">
                           {roleInfo[u.role].badge}
                           {u.role === "etudiant" && (
@@ -634,7 +634,7 @@ export default function AdminComptesPage() {
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-4">
                         {profDetails ? (
                           <div className="space-y-1">
                             <div className="text-xs font-semibold text-[#0f2744] dark:text-cyan-400">
@@ -657,8 +657,8 @@ export default function AdminComptesPage() {
                           <div className="text-xs text-slate-400 dark:text-[#687585]">—</div>
                         )}
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-1.5">
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-1.5 lg:opacity-65 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity">
                           <button onClick={() => openEdit(u)} title="Modifier" className="p-1.5 text-slate-500 dark:text-[#AAB4C0] hover:text-[#0f2744] dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151D27] rounded-md cursor-pointer">
                             <Edit2 className="w-4 h-4" />
                           </button>

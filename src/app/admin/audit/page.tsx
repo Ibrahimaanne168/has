@@ -263,8 +263,8 @@ export default function AdminAuditPage() {
         </div>
 
         {/* Table Journal */}
-        <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
-          <div className="px-4 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-2">
+        <div className="bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_2px_10px_rgba(13,27,47,0.03)] overflow-hidden">
+          <div className="px-4 lg:px-5 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#0e2643] dark:text-[#e0511b]" strokeWidth={1.8} />
               <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
@@ -296,39 +296,84 @@ export default function AdminAuditPage() {
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#e6ebf2] dark:divide-[#263241]">
-              {filteredLogs.map((log) => {
-                const info = getActionInfo(log.action);
-                return (
-                  <div
-                    key={log.id}
-                    onClick={() => setSelectedEntry(log)}
-                    className="p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 hover:bg-[#f5f7fa]/70 dark:hover:bg-[#151D27]/70 transition-colors cursor-pointer group"
-                  >
-                    <div className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${info.color}`}>
-                      {info.icon}
-                    </div>
+            <>
+              {/* Liste mobile */}
+              <div className="md:hidden divide-y divide-[#e6ebf2] dark:divide-[#263241]">
+                {filteredLogs.map((log) => {
+                  const info = getActionInfo(log.action);
+                  return (
+                    <div
+                      key={log.id}
+                      onClick={() => setSelectedEntry(log)}
+                      className="p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3 hover:bg-[#f5f7fa]/70 dark:hover:bg-[#151D27]/70 transition-colors cursor-pointer group"
+                    >
+                      <div className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${info.color}`}>
+                        {info.icon}
+                      </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
-                          {info.label}
-                        </span>
-                        <ChevronRight className="w-3 h-3 text-[#8a98ab] dark:text-[#687585]" strokeWidth={1.8} />
-                        <span className="text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0] truncate max-w-xs">
-                          {log.user}
-                        </span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                            {info.label}
+                          </span>
+                          <ChevronRight className="w-3 h-3 text-[#8a98ab] dark:text-[#687585]" strokeWidth={1.8} />
+                          <span className="text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0] truncate max-w-xs">
+                            {log.user}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] shrink-0">
+                        <Clock className="w-3 h-3 text-[#8a98ab]" strokeWidth={1.8} />
+                        <span>{formatRelativeTime(log.created_at)}</span>
                       </div>
                     </div>
+                  );
+                })}
+              </div>
 
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#5a6a80] dark:text-[#AAB4C0] shrink-0">
-                      <Clock className="w-3 h-3 text-[#8a98ab]" strokeWidth={1.8} />
-                      <span>{formatRelativeTime(log.created_at)}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+              {/* Tableau pleine largeur PC */}
+              <div className="hidden md:block overflow-x-auto max-h-[70vh]">
+                <table className="w-full text-sm">
+                  <thead className="sticky top-0 z-10 bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241]">
+                    <tr>
+                      <th className="text-left text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] px-5 py-3.5">Action</th>
+                      <th className="text-left text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] px-5 py-3.5">Utilisateur</th>
+                      <th className="text-right text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] px-5 py-3.5">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#e6ebf2] dark:divide-[#263241]">
+                    {filteredLogs.map((log) => {
+                      const info = getActionInfo(log.action);
+                      return (
+                        <tr
+                          key={`pc-audit-${log.id}`}
+                          onClick={() => setSelectedEntry(log)}
+                          className="group hover:bg-[#f5f7fa]/70 dark:hover:bg-[#151D27]/70 transition-colors cursor-pointer"
+                        >
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${info.color}`}>
+                                {info.icon}
+                              </div>
+                              <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA]">
+                                {info.label}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5 text-xs font-medium text-[#5a6a80] dark:text-[#AAB4C0]">
+                            {log.user}
+                          </td>
+                          <td className="px-5 py-3.5 text-right text-xs text-[#5a6a80] dark:text-[#AAB4C0] whitespace-nowrap">
+                            {formatRelativeTime(log.created_at)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 

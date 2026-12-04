@@ -456,7 +456,7 @@ export default function ProfesseurEDTPage() {
                 })()}
 
                 {/* Version Desktop : Tableau complet avec Enseignant et Liens Meet */}
-                <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
+                <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_2px_10px_rgba(13,27,47,0.03)] overflow-hidden">
                   <div className="p-4 border-b border-slate-100 dark:border-[#263241] flex items-center justify-between">
                     <div>
                       <h2 className="font-serif text-base font-bold text-[#0f2744] dark:text-[#F5F7FA] flex items-center gap-2">

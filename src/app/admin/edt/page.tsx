@@ -280,8 +280,8 @@ function getFiliereBadgeInfo(filieres?: ("MPI" | "SML" | "MIASS")[]) {
     }
   }
   return {
-    label: filieres.join(" & "),
-    short: filieres.join(" & "),
+    label: filieres.join(" et "),
+    short: filieres.join(" et "),
     color: "bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-800/60",
   };
 }
@@ -383,7 +383,7 @@ export default function AdminEDTPage() {
   }, []);
 
   useEffect(() => {
-    syncSeancesWithServer().then(() => reloadData()).catch(() => {});
+    syncSeancesWithServer().then(() => reloadData()).catch(() => { });
     window.addEventListener("has_academic_storage_updated", reloadData);
     return () => window.removeEventListener("has_academic_storage_updated", reloadData);
   }, [reloadData]);
@@ -685,40 +685,10 @@ export default function AdminEDTPage() {
       pageTitle="Emplois du temps"
       pageSubtitle="Un emploi du temps par promotion avec filières MPI, SML et MIASS."
     >
-      <div className="space-y-4">
+      <div className="space-y-4 lg:space-y-5">
 
-        {/* ── ACTIONS PRINCIPALES ──────────────────────── */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
-          <Button
-            onClick={() => setAddLineModalOpen(true)}
-            variant="outline"
-            size="sm"
-            className="w-full sm:w-auto min-h-[44px] bg-white dark:bg-[#111821]"
-            leftIcon={<Plus className="w-4 h-4 text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} />}
-          >
-            Ajouter une ligne
-          </Button>
-          <Button
-            onClick={() => openAddModal("Lundi")}
-            variant="accent"
-            size="sm"
-            className="w-full sm:w-auto min-h-[44px]"
-            leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
-          >
-            Nouveau cours
-          </Button>
-        </div>
-
-        {/* Message Flash */}
-        {successMsg && (
-          <div className="p-3.5 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" strokeWidth={1.8} />
-            <span className="font-medium">{successMsg}</span>
-          </div>
-        )}
-
-        {/* ── SÉLECTION DES PROMOTIONS (NB vs L1 vs L2) et FILTRES ─────────── */}
-        <div className="space-y-2.5">
+        {/* ── PROMOTIONS + ACTIONS PRINCIPALES SUR UNE LIGNE PC ──────── */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {[
               { id: "NB" as const, label: "Nouveaux Bacheliers", count: countNB },
@@ -734,16 +704,14 @@ export default function AdminEDTPage() {
                     setActiveNiveau(niv);
                     setMobilePage(0);
                   }}
-                  className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-                    isActive
-                      ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
-                      : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border border-[#e6ebf2] dark:border-[#263241]"
-                  }`}
+                  className={`min-h-[42px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${isActive
+                    ? "bg-[#0e2643] text-white dark:bg-[#e0511b]"
+                    : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border border-[#e6ebf2] dark:border-[#263241]"
+                    }`}
                 >
                   <span>{label}</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                    isActive ? "bg-white/20 text-white" : "bg-[#eef2f7] dark:bg-[#263241] text-[#0e2643] dark:text-[#AAB4C0]"
-                  }`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${isActive ? "bg-white/20 text-white" : "bg-[#eef2f7] dark:bg-[#263241] text-[#0e2643] dark:text-[#AAB4C0]"
+                    }`}>
                     {count} cours
                   </span>
                 </button>
@@ -751,6 +719,38 @@ export default function AdminEDTPage() {
             })}
           </div>
 
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+            <Button
+              onClick={() => setAddLineModalOpen(true)}
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto min-h-[44px] lg:min-h-[46px] bg-white dark:bg-[#111821]"
+              leftIcon={<Plus className="w-4 h-4 text-[#0e2643] dark:text-[#f69562]" strokeWidth={1.8} />}
+            >
+              Ajouter une ligne
+            </Button>
+            <Button
+              onClick={() => openAddModal("Lundi")}
+              variant="accent"
+              size="sm"
+              className="w-full sm:w-auto min-h-[44px] lg:min-h-[46px]"
+              leftIcon={<Plus className="w-4 h-4" strokeWidth={1.8} />}
+            >
+              Nouveau cours
+            </Button>
+          </div>
+        </div>
+
+        {/* Message Flash */}
+        {successMsg && (
+          <div className="p-3.5 rounded-[14px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" strokeWidth={1.8} />
+            <span className="font-medium">{successMsg}</span>
+          </div>
+        )}
+
+        {/* ── FILTRES PAR FILIÈRE ─────────── */}
+        <div>
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {[
               { id: "ALL", label: "Toutes" },
@@ -766,11 +766,10 @@ export default function AdminEDTPage() {
                   setFiliereFilter(f.id);
                   setMobilePage(0);
                 }}
-                className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                  filiereFilter === f.id
-                    ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
-                    : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border border-[#e6ebf2] dark:border-[#263241]"
-                }`}
+                className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${filiereFilter === f.id
+                  ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                  : "bg-white dark:bg-[#111821] text-[#5a6a80] dark:text-[#AAB4C0] border border-[#e6ebf2] dark:border-[#263241]"
+                  }`}
               >
                 {f.label}
               </button>
@@ -795,7 +794,7 @@ export default function AdminEDTPage() {
         </div>
 
         {/* ── 1. GRILLE TABLEAU HEBDOMADAIRE DESKTOP (LUNDI AU DIMANCHE) ──────── */}
-        <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
+        <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_2px_10px_rgba(13,27,47,0.03)] overflow-hidden">
           <div className="p-4 border-b border-slate-100 dark:border-[#263241] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-[#151D27]/50">
             <div>
               <h2 className="font-serif text-base font-bold text-[#0f2744] dark:text-[#F5F7FA] flex items-center gap-2">
@@ -875,9 +874,8 @@ export default function AdminEDTPage() {
                               openAddModal(j, slot);
                             }
                           }}
-                          className={`p-2 border-r border-slate-100 dark:border-[#263241] last:border-r-0 align-top h-44 transition-colors ${
-                            cells.length === 0 ? "hover:bg-blue-50/40 dark:hover:bg-blue-950/20 cursor-pointer" : ""
-                          }`}
+                          className={`p-2 border-r border-slate-100 dark:border-[#263241] last:border-r-0 align-top h-44 transition-colors ${cells.length === 0 ? "hover:bg-blue-50/40 dark:hover:bg-blue-950/20 cursor-pointer" : ""
+                            }`}
                         >
                           <div className="h-full min-h-[160px] flex flex-col justify-between">
                             {cells.length === 0 ? (
@@ -887,130 +885,130 @@ export default function AdminEDTPage() {
                               </div>
                             ) : (
                               <div className="space-y-1.5 flex-1 flex flex-col">
-                            {cells.map((s) => {
-                              const fBadge = getFiliereBadgeInfo(s.filieres);
-                              return (
-                                <div
-                                  key={s.id}
+                                {cells.map((s) => {
+                                  const fBadge = getFiliereBadgeInfo(s.filieres);
+                                  return (
+                                    <div
+                                      key={s.id}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        openEditModal(s);
+                                      }}
+                                      className="p-2.5 rounded-xl border border-blue-200/90 dark:border-blue-900/60 bg-blue-50/70 dark:bg-[#151D27] shadow-2xs space-y-1.5 relative group cursor-pointer hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all"
+                                    >
+                                      <div className="flex items-center justify-between text-[10px]">
+                                        <span className={`inline-block px-1.5 py-0.2 rounded text-[9px] font-black border ${fBadge.color}`}>
+                                          {fBadge.short}
+                                        </span>
+                                        <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              openEditModal(s);
+                                            }}
+                                            title="Modifier ce cours"
+                                            className="p-1 rounded bg-white dark:bg-[#111821] text-slate-600 hover:text-blue-600 shadow-xs cursor-pointer"
+                                          >
+                                            <Edit2 className="w-2.5 h-2.5" />
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={(e) => handleDuplicate(s, e)}
+                                            title="Dupliquer"
+                                            className="p-1 rounded bg-white dark:bg-[#111821] text-slate-600 hover:text-emerald-600 shadow-xs cursor-pointer"
+                                          >
+                                            <Copy className="w-2.5 h-2.5" />
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={(e) => handleDelete(s.id, s.matiere_nom, e)}
+                                            title="Supprimer ce cours"
+                                            className="p-1 rounded bg-white dark:bg-[#111821] text-slate-400 hover:text-red-600 shadow-xs cursor-pointer"
+                                          >
+                                            <Trash2 className="w-2.5 h-2.5" />
+                                          </button>
+                                        </div>
+                                      </div>
+
+                                      <div className="font-bold text-xs text-slate-900 dark:text-[#F5F7FA] leading-tight">
+                                        {s.matiere_nom}
+                                      </div>
+
+                                      <div className="text-[11px] text-slate-600 dark:text-[#AAB4C0] font-medium flex items-center gap-1 truncate">
+                                        <User className="w-3 h-3 shrink-0" strokeWidth={1.8} />
+                                        <span className="truncate">{s.professeur_nom || "Mister Halil"}</span>
+                                      </div>
+
+                                      {s.meet_url ? (
+                                        <div className="pt-1.5 border-t border-slate-200/50 dark:border-[#263241] flex gap-1">
+                                          <a
+                                            href={s.meet_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            onClick={(e) => e.stopPropagation()}
+                                            className="flex-1 py-1 px-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] flex items-center justify-center gap-1"
+                                          >
+                                            <Video className="w-3 h-3" /> Meet
+                                          </a>
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              handleCopyMeet(s.meet_url!);
+                                            }}
+                                            className="p-1 rounded border border-slate-200 dark:border-[#263241] text-slate-500 hover:bg-white cursor-pointer"
+                                          >
+                                            {copiedLink === s.meet_url ? (
+                                              <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                                            ) : (
+                                              <Copy className="w-3 h-3" />
+                                            )}
+                                          </button>
+                                        </div>
+                                      ) : (
+                                        <div className="pt-1.5 border-t border-slate-200/50 dark:border-[#263241] flex gap-1">
+                                          <a
+                                            href="https://meet.google.com/new"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            onClick={(e) => e.stopPropagation()}
+                                            className="flex-1 py-1 px-1.5 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] font-bold text-[10px] flex items-center justify-center gap-1"
+                                            title="Créer une réunion sur Google Meet"
+                                          >
+                                            <Video className="w-3 h-3 text-[#e0521c]" /> Créer Meet
+                                          </a>
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              openEditModal(s);
+                                            }}
+                                            className="px-1.5 py-1 rounded border border-slate-200 dark:border-[#263241] text-slate-500 hover:bg-white cursor-pointer text-[10px] font-bold"
+                                            title="Coller le lien Meet"
+                                          >
+                                            Coller
+                                          </button>
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+
+                                <button
+                                  type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    openEditModal(s);
+                                    openAddModal(j, slot);
                                   }}
-                                  className="p-2.5 rounded-xl border border-blue-200/90 dark:border-blue-900/60 bg-blue-50/70 dark:bg-[#151D27] shadow-2xs space-y-1.5 relative group cursor-pointer hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all"
+                                  className="w-full py-1 rounded-lg border border-dashed border-slate-200 dark:border-[#263241] hover:border-slate-400 text-slate-400 hover:text-slate-700 dark:hover:text-[#F5F7FA] text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors mt-auto"
                                 >
-                                  <div className="flex items-center justify-between text-[10px]">
-                                    <span className={`inline-block px-1.5 py-0.2 rounded text-[9px] font-black border ${fBadge.color}`}>
-                                      {fBadge.short}
-                                    </span>
-                                    <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          openEditModal(s);
-                                        }}
-                                        title="Modifier ce cours"
-                                        className="p-1 rounded bg-white dark:bg-[#111821] text-slate-600 hover:text-blue-600 shadow-xs cursor-pointer"
-                                      >
-                                        <Edit2 className="w-2.5 h-2.5" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => handleDuplicate(s, e)}
-                                        title="Dupliquer"
-                                        className="p-1 rounded bg-white dark:bg-[#111821] text-slate-600 hover:text-emerald-600 shadow-xs cursor-pointer"
-                                      >
-                                        <Copy className="w-2.5 h-2.5" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => handleDelete(s.id, s.matiere_nom, e)}
-                                        title="Supprimer ce cours"
-                                        className="p-1 rounded bg-white dark:bg-[#111821] text-slate-400 hover:text-red-600 shadow-xs cursor-pointer"
-                                      >
-                                        <Trash2 className="w-2.5 h-2.5" />
-                                      </button>
-                                    </div>
-                                  </div>
-
-                                  <div className="font-bold text-xs text-slate-900 dark:text-[#F5F7FA] leading-tight">
-                                    {s.matiere_nom}
-                                  </div>
-
-                                  <div className="text-[11px] text-slate-600 dark:text-[#AAB4C0] font-medium flex items-center gap-1 truncate">
-                                    <User className="w-3 h-3 shrink-0" strokeWidth={1.8} />
-                                    <span className="truncate">{s.professeur_nom || "Mister Halil"}</span>
-                                  </div>
-
-                                  {s.meet_url ? (
-                                    <div className="pt-1.5 border-t border-slate-200/50 dark:border-[#263241] flex gap-1">
-                                      <a
-                                        href={s.meet_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => e.stopPropagation()}
-                                        className="flex-1 py-1 px-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] flex items-center justify-center gap-1"
-                                      >
-                                        <Video className="w-3 h-3" /> Meet
-                                      </a>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleCopyMeet(s.meet_url!);
-                                        }}
-                                        className="p-1 rounded border border-slate-200 dark:border-[#263241] text-slate-500 hover:bg-white cursor-pointer"
-                                      >
-                                        {copiedLink === s.meet_url ? (
-                                          <CheckCircle2 className="w-3 h-3 text-emerald-500" />
-                                        ) : (
-                                          <Copy className="w-3 h-3" />
-                                        )}
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    <div className="pt-1.5 border-t border-slate-200/50 dark:border-[#263241] flex gap-1">
-                                      <a
-                                        href="https://meet.google.com/new"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => e.stopPropagation()}
-                                        className="flex-1 py-1 px-1.5 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#151D27] text-slate-600 dark:text-[#AAB4C0] font-bold text-[10px] flex items-center justify-center gap-1"
-                                        title="Créer une réunion sur Google Meet"
-                                      >
-                                        <Video className="w-3 h-3 text-[#e0521c]" /> Créer Meet
-                                      </a>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          openEditModal(s);
-                                        }}
-                                        className="px-1.5 py-1 rounded border border-slate-200 dark:border-[#263241] text-slate-500 hover:bg-white cursor-pointer text-[10px] font-bold"
-                                        title="Coller le lien Meet"
-                                      >
-                                        Coller
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })}
-
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openAddModal(j, slot);
-                              }}
-                              className="w-full py-1 rounded-lg border border-dashed border-slate-200 dark:border-[#263241] hover:border-slate-400 text-slate-400 hover:text-slate-700 dark:hover:text-[#F5F7FA] text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors mt-auto"
-                            >
-                              <Plus className="w-3 h-3" /> Ajouter
-                            </button>
+                                  <Plus className="w-3 h-3" /> Ajouter
+                                </button>
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
-                    </td>
+                        </td>
                       );
                     })}
                   </tr>
@@ -1222,9 +1220,8 @@ export default function AdminEDTPage() {
                     <tr
                       key={s.id}
                       onClick={() => openEditModal(s)}
-                      className={`hover:bg-slate-50/80 dark:hover:bg-[#151D27]/80 transition-colors cursor-pointer ${
-                        isEven ? "bg-white dark:bg-[#111821]" : "bg-slate-50/40 dark:bg-[#151D27]/30"
-                      }`}
+                      className={`hover:bg-slate-50/80 dark:hover:bg-[#151D27]/80 transition-colors cursor-pointer ${isEven ? "bg-white dark:bg-[#111821]" : "bg-slate-50/40 dark:bg-[#151D27]/30"
+                        }`}
                     >
                       <td className="py-3.5 px-4 text-center font-bold text-xs text-[#0f2744] dark:text-[#F5F7FA]">
                         <span className="inline-block px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-900/50 text-[#0f2744] dark:text-blue-300 font-extrabold">
@@ -1391,11 +1388,10 @@ export default function AdminEDTPage() {
                           setNewLineDebut(p.debut);
                           setNewLineFin(p.fin);
                         }}
-                        className={`min-h-[38px] py-1.5 px-2.5 rounded-[10px] text-xs font-semibold border transition-colors text-left cursor-pointer ${
-                          newLineDebut === p.debut && newLineFin === p.fin
-                            ? "bg-[#0e2643] text-white dark:bg-[#e0511b] border-transparent"
-                            : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:bg-[#eef2f7]"
-                        }`}
+                        className={`min-h-[38px] py-1.5 px-2.5 rounded-[10px] text-xs font-semibold border transition-colors text-left cursor-pointer ${newLineDebut === p.debut && newLineFin === p.fin
+                          ? "bg-[#0e2643] text-white dark:bg-[#e0511b] border-transparent"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:bg-[#eef2f7]"
+                          }`}
                       >
                         {p.label}
                       </button>
@@ -1485,7 +1481,7 @@ export default function AdminEDTPage() {
                       Matière au programme ({activeNiveau}) <span className="text-[#e0511b]">*</span>
                     </label>
                     <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                      Filières &amp; prof pré-remplis
+                      Filières et prof pré-remplis
                     </span>
                   </div>
 
@@ -1524,11 +1520,10 @@ export default function AdminEDTPage() {
                         key={mName}
                         type="button"
                         onClick={() => handleSelectMatiere(mName)}
-                        className={`text-[11px] px-2.5 py-1 rounded-full font-semibold transition-colors cursor-pointer ${
-                          formMatiere === mName
-                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
-                            : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#eef2f7]"
-                        }`}
+                        className={`text-[11px] px-2.5 py-1 rounded-full font-semibold transition-colors cursor-pointer ${formMatiere === mName
+                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#eef2f7]"
+                          }`}
                       >
                         {mName}
                       </button>
@@ -1561,11 +1556,10 @@ export default function AdminEDTPage() {
                         key={name}
                         type="button"
                         onClick={() => setFormEnseignant(name)}
-                        className={`text-[10px] px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                          formEnseignant === name
-                            ? "bg-[#e0511b] text-white font-bold"
-                            : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#eef2f7]"
-                        }`}
+                        className={`text-[10px] px-2.5 py-1 rounded-full transition-colors cursor-pointer ${formEnseignant === name
+                          ? "bg-[#e0511b] text-white font-bold"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#eef2f7]"
+                          }`}
                       >
                         {name}
                       </button>
@@ -1582,11 +1576,10 @@ export default function AdminEDTPage() {
                     <button
                       type="button"
                       onClick={() => setFormFilieres(["MPI", "SML", "MIASS"])}
-                      className={`min-h-[36px] px-3 py-1 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${
-                        formFilieres.length === 3
-                          ? "bg-[#0e2643] text-white border-[#0e2643]"
-                          : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241]"
-                      }`}
+                      className={`min-h-[36px] px-3 py-1 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${formFilieres.length === 3
+                        ? "bg-[#0e2643] text-white border-[#0e2643]"
+                        : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241]"
+                        }`}
                     >
                       Tronc Commun
                     </button>
@@ -1606,11 +1599,10 @@ export default function AdminEDTPage() {
                               setFormFilieres([...formFilieres, fil]);
                             }
                           }}
-                          className={`min-h-[36px] px-3 py-1 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${
-                            isSelected
-                              ? "bg-[#e0511b] text-white border-[#e0511b]"
-                              : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241]"
-                          }`}
+                          className={`min-h-[36px] px-3 py-1 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${isSelected
+                            ? "bg-[#e0511b] text-white border-[#e0511b]"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241]"
+                            }`}
                         >
                           {fil}
                         </button>
@@ -1630,11 +1622,10 @@ export default function AdminEDTPage() {
                         key={j}
                         type="button"
                         onClick={() => setFormJour(j)}
-                        className={`min-h-[38px] py-1.5 text-xs font-bold rounded-[10px] border transition-colors text-center cursor-pointer ${
-                          formJour === j
-                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-transparent"
-                            : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241]"
-                        }`}
+                        className={`min-h-[38px] py-1.5 text-xs font-bold rounded-[10px] border transition-colors text-center cursor-pointer ${formJour === j
+                          ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-transparent"
+                          : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241]"
+                          }`}
                       >
                         {j.slice(0, 3)}
                       </button>
@@ -1665,11 +1656,10 @@ export default function AdminEDTPage() {
                             setFormDebut(p.debut);
                             setFormFin(p.fin);
                           }}
-                          className={`min-h-[36px] py-1 px-2.5 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${
-                            isSelected
-                              ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-transparent"
-                              : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:bg-[#eef2f7]"
-                          }`}
+                          className={`min-h-[36px] py-1 px-2.5 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer ${isSelected
+                            ? "bg-[#0e2643] dark:bg-[#e0511b] text-white border-transparent"
+                            : "bg-[#f5f7fa] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] border-[#e6ebf2] dark:border-[#263241] hover:bg-[#eef2f7]"
+                            }`}
                         >
                           {p.debut === "21:00" ? "21h00 – 23h00 (Principal)" : p.label}
                         </button>

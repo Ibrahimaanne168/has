@@ -33,11 +33,11 @@ export function MarketplaceCard({ item }: MarketplaceCardProps) {
       : null;
 
   return (
-    <div className="animate-fade-up group bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_1px_2px_rgba(13,27,47,0.04)] transition-all duration-200 hover:-translate-y-0.5 flex flex-col overflow-hidden hover:border-[#cdd7e5] dark:hover:border-[#354559]">
+    <div className="animate-fade-up group bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_2px_10px_rgba(13,27,47,0.04)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(13,27,47,0.08)] flex flex-col overflow-hidden hover:border-[#cdd7e5] dark:hover:border-[#354559]">
       {/* Vignette 1:1 sur fond gris-bleu doux fidèle à la maquette */}
       <Link
         href={`/marketplace/${item.id}`}
-        className="relative aspect-square bg-[#eef2f7] dark:bg-[#151D27] m-2.5 sm:m-3 rounded-[14px] overflow-hidden flex items-center justify-center p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
+        className="relative aspect-square bg-[#eef2f7] dark:bg-[#151D27] m-2.5 sm:m-3.5 rounded-[14px] overflow-hidden flex items-center justify-center p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -83,7 +83,7 @@ export function MarketplaceCard({ item }: MarketplaceCardProps) {
 
           <Link
             href={`/marketplace/${item.id}`}
-            className="w-full min-h-[44px] px-3 rounded-[12px] bg-[#0e2643] hover:bg-[#16355c] dark:bg-[#d84a14] dark:hover:bg-[#e0511b] text-white font-semibold text-xs sm:text-[13px] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] active:scale-[0.99] text-center"
+            className="w-full min-h-[44px] lg:min-h-[48px] px-3 rounded-[12px] bg-[#0e2643] hover:bg-[#16355c] dark:bg-[#d84a14] dark:hover:bg-[#e0511b] text-white font-semibold text-xs sm:text-[13px] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] active:scale-[0.99] text-center"
           >
             {t("mkt_buy_now")}
           </Link>

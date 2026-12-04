@@ -195,13 +195,13 @@ export default function AdminInscriptionsPage() {
           </div>
         )}
 
-        {/* Compteurs statistiques — Page 24 (grille 2x2 mobile) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Compteurs statistiques */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div
             onClick={() => setStatusFilter("pending")}
-            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${statusFilter === "pending"
-              ? "bg-amber-50/45 dark:bg-amber-950/25 border-[1.5px] border-amber-300 dark:border-amber-600"
-              : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-amber-300"
+            className={`p-4 lg:p-5 rounded-[16px] lg:rounded-[20px] border transition-all cursor-pointer ${statusFilter === "pending"
+              ? "bg-amber-50/45 dark:bg-amber-950/25 border-[1.5px] border-[#e0a52b] dark:border-amber-600"
+              : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-[#e0a52b]"
               }`}
           >
             <div className="flex items-center justify-between mb-1.5">
@@ -210,7 +210,7 @@ export default function AdminInscriptionsPage() {
               </span>
               <Clock className="w-4 h-4 text-[#d97706] dark:text-amber-400" strokeWidth={1.8} />
             </div>
-            <p className="text-[26px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none">
+            <p className="text-[26px] lg:text-[34px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
               {counts.pending}
             </p>
             <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5">Nouvelles inscriptions</p>
@@ -218,7 +218,7 @@ export default function AdminInscriptionsPage() {
 
           <div
             onClick={() => setStatusFilter("expired")}
-            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${statusFilter === "expired"
+            className={`p-4 lg:p-5 rounded-[16px] lg:rounded-[20px] border transition-all cursor-pointer ${statusFilter === "expired"
               ? "bg-orange-50/45 dark:bg-orange-950/25 border-[1.5px] border-orange-300 dark:border-orange-600"
               : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-orange-300"
               }`}
@@ -229,7 +229,7 @@ export default function AdminInscriptionsPage() {
               </span>
               <AlertCircle className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />
             </div>
-            <p className="text-[26px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none">
+            <p className="text-[26px] lg:text-[34px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
               {counts.expired}
             </p>
             <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5">À revalider (+1 mois)</p>
@@ -237,9 +237,9 @@ export default function AdminInscriptionsPage() {
 
           <div
             onClick={() => setStatusFilter("valide")}
-            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${statusFilter === "valide"
-              ? "bg-emerald-50/45 dark:bg-emerald-950/25 border-[1.5px] border-emerald-400 dark:border-emerald-600"
-              : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-emerald-300"
+            className={`p-4 lg:p-5 rounded-[16px] lg:rounded-[20px] border transition-all cursor-pointer ${statusFilter === "valide"
+              ? "bg-emerald-50/45 dark:bg-emerald-950/25 border-[1.5px] border-[#7fd1a6] dark:border-emerald-600"
+              : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-[#7fd1a6]"
               }`}
           >
             <div className="flex items-center justify-between mb-1.5">
@@ -248,7 +248,7 @@ export default function AdminInscriptionsPage() {
               </span>
               <CheckCircle2 className="w-4 h-4 text-[#0d8a53] dark:text-emerald-400" strokeWidth={1.8} />
             </div>
-            <p className="text-[26px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none">
+            <p className="text-[26px] lg:text-[34px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
               {counts.validated}
             </p>
             <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5">Cotisation à jour</p>
@@ -256,7 +256,7 @@ export default function AdminInscriptionsPage() {
 
           <div
             onClick={() => setStatusFilter("refuse")}
-            className={`p-4 rounded-[16px] border transition-all cursor-pointer ${statusFilter === "refuse"
+            className={`p-4 lg:p-5 rounded-[16px] lg:rounded-[20px] border transition-all cursor-pointer ${statusFilter === "refuse"
               ? "bg-rose-50/45 dark:bg-rose-950/25 border-[1.5px] border-rose-300 dark:border-rose-700"
               : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] hover:border-rose-300"
               }`}
@@ -267,15 +267,15 @@ export default function AdminInscriptionsPage() {
               </span>
               <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" strokeWidth={1.8} />
             </div>
-            <p className="text-[26px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none">
+            <p className="text-[26px] lg:text-[34px] font-serif font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-none tabular-nums">
               {counts.rejected}
             </p>
             <p className="text-[11px] text-[#5a6a80] dark:text-[#687585] mt-1.5">Dossiers non retenus</p>
           </div>
         </div>
 
-        {/* Filtres pills + recherche + bouton actualiser */}
-        <div className="space-y-3">
+        {/* Filtres pills + recherche + bouton actualiser (alignés sur PC) */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
@@ -329,15 +329,15 @@ export default function AdminInscriptionsPage() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 lg:min-w-[320px]">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-[#5a6a80] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
               <input
                 type="text"
-                placeholder="Rechercher par nom, email, tél..."
+                placeholder="Rechercher par nom ou email..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full min-h-[46px] pl-11 pr-4 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] rounded-[14px] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+                className="w-full min-h-[46px] lg:min-h-[48px] pl-11 pr-4 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] rounded-[12px] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
               />
             </div>
             <button
@@ -412,7 +412,7 @@ export default function AdminInscriptionsPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-3.5">
+          <div className="grid grid-cols-1 lg:grid-cols-[repeat(auto-fit,minmax(380px,1fr))] gap-4">
             {filteredCandidates.map((c) => {
               const isPending = !c.statut_inscription || c.statut_inscription === "en_attente";
               const isValidated = c.statut_inscription === "valide";
@@ -421,7 +421,7 @@ export default function AdminInscriptionsPage() {
               return (
                 <div
                   key={c.id}
-                  className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors hover:border-[#0e2643]/30 dark:hover:border-slate-700"
+                  className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-[18px] lg:rounded-[20px] p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-4 shadow-[0_2px_8px_rgba(13,27,47,0.03)] transition-colors hover:border-[#0e2643]/30 dark:hover:border-slate-700"
                 >
                   {/* Informations de base — Page 24 */}
                   <div className="flex items-start gap-3.5 min-w-0">

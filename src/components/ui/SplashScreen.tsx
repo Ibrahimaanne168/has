@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { RotateCcw } from "lucide-react";
 
 const SPLASH_SEEN_KEY = "has_splash_seen";
 const DUR = 6;
@@ -101,7 +102,25 @@ export function SplashScreen() {
     }, 420);
   }, [clearSplashRootClass]);
 
-  // Déterminer à la montée si le splash doit s'afficher
+  const replay = useCallback(() => {
+    if (fadeTimerRef.current) {
+      window.clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
+    if (typeof window !== "undefined") {
+      window.__hasSplashActive = true;
+    }
+    document.documentElement.classList.add("has-splash-pending");
+    debugTRef.current = NaN;
+    doneRef.current = false;
+    lastPctRef.current = -1;
+    lastTypedRef.current = -1;
+    t0Ref.current = performance.now();
+    setFillPct(0);
+    setTypedCount(0);
+    setPctText("Chargement… 0 %");
+    setPhase("active");
+  }, []);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const forceSplash = params.get("splash") === "1";
@@ -156,6 +175,7 @@ export function SplashScreen() {
     let cy = 0;
     let R = 0;
     let isLandscape = false;
+    let isDesktop = false;
     let cols: RainCol[] = [];
     let cancelled = false;
 
@@ -177,11 +197,14 @@ export function SplashScreen() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       isLandscape = W >= 768 && W > H;
+      isDesktop = W >= 1024 && W > H;
       cx = W / 2;
-      cy = isLandscape ? H * 0.45 : H * 0.425;
-      R = isLandscape
-        ? clamp(Math.min(W * 0.135, H * 0.195), 68, 130)
-        : clamp(Math.min(0.72 * W, 0.34 * H) / 2, 62, 128);
+      cy = isDesktop ? H * 0.445 : isLandscape ? H * 0.45 : H * 0.425;
+      R = isDesktop
+        ? clamp(Math.min(W * 0.125, H * 0.19), 110, 168)
+        : isLandscape
+          ? clamp(Math.min(W * 0.135, H * 0.195), 68, 130)
+          : clamp(Math.min(0.72 * W, 0.34 * H) / 2, 62, 128);
 
       wrap.style.width = `${2 * R}px`;
       wrap.style.height = `${2 * R}px`;
@@ -208,9 +231,15 @@ export function SplashScreen() {
 
     const drawBg = () => {
       const g = ctx.createRadialGradient(cx, cy, R * 0.25, cx, cy, Math.max(W, H) * 0.85);
-      g.addColorStop(0, "#16355c");
-      g.addColorStop(0.42, "#0e2643");
-      g.addColorStop(1, "#07162a");
+      if (isDesktop) {
+        g.addColorStop(0, "#153b76");
+        g.addColorStop(0.45, "#0e2643");
+        g.addColorStop(1, "#050d1f");
+      } else {
+        g.addColorStop(0, "#16355c");
+        g.addColorStop(0.42, "#0e2643");
+        g.addColorStop(1, "#07162a");
+      }
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     };
@@ -255,11 +284,12 @@ export function SplashScreen() {
         ctx.textAlign = isLeft ? "left" : "right";
         const xPos = isLandscape
           ? isLeft
-            ? Math.max(24, W * 0.03)
-            : Math.min(W - 24, W * 0.97)
+            ? Math.max(isDesktop ? 48 : 24, W * 0.034)
+            : Math.min(W - (isDesktop ? 48 : 24), W * 0.966)
           : (isLeft ? 0.04 : 0.96) * W;
+        const yPos = isDesktop && !isLeft ? Math.max(yRaw * H, 92) : yRaw * H;
         ctx.fillStyle = `rgba(${i % 3 === 0 ? ORANGE_RGB : ICE_RGB},${al})`;
-        ctx.fillText(f.text, xPos, yRaw * H);
+        ctx.fillText(f.text, xPos, yPos);
       }
     };
 
@@ -311,19 +341,23 @@ export function SplashScreen() {
     const drawRings = (t: number) => {
       const reveal = sm(0.35, 1.2, t);
       if (reveal > 0) {
-        // Cercles concentriques signature HAS autour du logo (blanc 10% + orange 40%)
-        const staticRings: Array<{ mult: number; stroke: string; width: number }> = [
-          { mult: 1.28, stroke: `rgba(255,255,255,${0.1 * reveal})`, width: 1.25 },
-          { mult: 1.62, stroke: `rgba(${ORANGE_RGB},${0.4 * reveal})`, width: 1.5 },
-          { mult: 1.98, stroke: `rgba(255,255,255,${0.1 * reveal})`, width: 1.25 },
-        ];
-        if (isLandscape) {
-          staticRings.push({
-            mult: 2.38,
-            stroke: `rgba(255,255,255,${0.08 * reveal})`,
-            width: 1,
-          });
-        }
+        // Cercles concentriques signature HAS autour du logo (blanc 8-10% + orange 38-40%)
+        const staticRings: Array<{ mult: number; stroke: string; width: number }> = isDesktop
+          ? [
+              { mult: 1.26, stroke: `rgba(255,255,255,${0.12 * reveal})`, width: 1.25 },
+              { mult: 1.7, stroke: `rgba(255,255,255,${0.1 * reveal})`, width: 1.25 },
+              { mult: 2.28, stroke: `rgba(${ORANGE_RGB},${0.38 * reveal})`, width: 1.5 },
+              { mult: 2.92, stroke: `rgba(255,255,255,${0.085 * reveal})`, width: 1.1 },
+              { mult: 3.62, stroke: `rgba(255,255,255,${0.065 * reveal})`, width: 1 },
+            ]
+          : [
+              { mult: 1.28, stroke: `rgba(255,255,255,${0.1 * reveal})`, width: 1.25 },
+              { mult: 1.62, stroke: `rgba(${ORANGE_RGB},${0.4 * reveal})`, width: 1.5 },
+              { mult: 1.98, stroke: `rgba(255,255,255,${0.1 * reveal})`, width: 1.25 },
+              ...(isLandscape
+                ? [{ mult: 2.38, stroke: `rgba(255,255,255,${0.08 * reveal})`, width: 1 }]
+                : []),
+            ];
         for (const ring of staticRings) {
           ctx.strokeStyle = ring.stroke;
           ctx.lineWidth = ring.width;
@@ -352,10 +386,10 @@ export function SplashScreen() {
       if (a <= 0) return;
 
       const bx = isLandscape
-        ? clamp(W * 0.055, 28, 84)
+        ? clamp(W * 0.055, isDesktop ? 48 : 28, 84)
         : cx - clamp(0.72 * W, 240, 440) / 2;
       const bw = isLandscape
-        ? clamp(W * 0.24, 210, 320)
+        ? clamp(W * (isDesktop ? 0.21 : 0.24), 210, 310)
         : clamp(0.72 * W, 240, 440);
       const by = isLandscape ? H * 0.17 : H * 0.095;
       const bh = isLandscape ? clamp(H * 0.21, 105, 165) : H * 0.125;
@@ -473,8 +507,8 @@ export function SplashScreen() {
       let py: number;
       let L: number;
       if (isLandscape) {
-        const leftMargin = clamp(W * 0.055, 28, 84);
-        const wingW = clamp(W * 0.24, 210, 320);
+        const leftMargin = clamp(W * 0.055, isDesktop ? 48 : 28, 84);
+        const wingW = clamp(W * (isDesktop ? 0.21 : 0.24), 210, 310);
         px = leftMargin + wingW * 0.5;
         py = H * 0.55;
         L = clamp(H * 0.17, 78, 125);
@@ -527,8 +561,8 @@ export function SplashScreen() {
       let rg: number;
       let ap: number;
       if (isLandscape) {
-        const rightMargin = clamp(W * 0.055, 28, 84);
-        rg = clamp(W * 0.24, 210, 320);
+        const rightMargin = clamp(W * 0.055, isDesktop ? 48 : 28, 84);
+        rg = clamp(W * (isDesktop ? 0.21 : 0.24), 210, 310);
         ox = W - rightMargin - rg;
         gy = H * 0.72;
         ap = clamp(H * 0.19, 90, 145);
@@ -689,6 +723,16 @@ export function SplashScreen() {
       }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
+
+      {/* Action « Rejouer » en haut à droite sur PC */}
+      <button
+        type="button"
+        onClick={replay}
+        className="hidden lg:inline-flex items-center gap-2 fixed top-7 right-12 z-[3] min-h-[44px] px-4 rounded-full border border-white/20 bg-white/[0.07] hover:bg-white/[0.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0511b] text-[#f5f7fa] text-[13px] font-medium transition-colors cursor-pointer"
+      >
+        <RotateCcw className="w-4 h-4" strokeWidth={1.75} />
+        Rejouer
+      </button>
 
       {/* Logo central dans son disque */}
       <div

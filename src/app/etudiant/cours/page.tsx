@@ -155,7 +155,7 @@ export default function EtudiantCoursPage() {
 
         {/* Section Fascicules & Documents commandés sur le Marketplace */}
         {myOrders.length > 0 && (
-          <div className="bg-white dark:bg-[#111821] p-5 rounded-xl border border-slate-200/90 dark:border-[#263241] shadow-xs space-y-3">
+          <div className="bg-white dark:bg-[#111821] p-5 lg:p-6 rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_2px_10px_rgba(13,27,47,0.03)] space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShoppingBag className="w-4 h-4 text-[#e0521c]" />
@@ -235,8 +235,8 @@ export default function EtudiantCoursPage() {
           </div>
         )}
 
-        {/* Barre de Recherche & Filtres — Page 27 */}
-        <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center">
+        {/* Barre de Recherche et Filtres */}
+        <div className="flex flex-col md:flex-row gap-2.5 lg:gap-3 items-stretch md:items-center">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#5a6a80] dark:text-[#687585] absolute left-4 top-1/2 -translate-y-1/2" strokeWidth={1.8} />
             <input
@@ -244,15 +244,15 @@ export default function EtudiantCoursPage() {
               placeholder="Rechercher un cours..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-[46px] pl-11 pr-4 py-2 text-sm border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 transition-colors"
+              className="w-full min-h-[46px] lg:min-h-[50px] pl-11 pr-4 py-2 text-sm border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] rounded-[14px] lg:rounded-[12px] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 transition-colors"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 lg:gap-3">
             <select
               value={selectedMatiere}
               onChange={(e) => setSelectedMatiere(e.target.value)}
-              className="min-h-[46px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 flex-1 sm:flex-initial"
+              className="min-h-[46px] lg:min-h-[50px] text-sm font-medium border border-[#e6ebf2] dark:border-[#263241] rounded-[14px] lg:rounded-[12px] px-4 py-2 bg-white dark:bg-[#111821] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 flex-1 sm:flex-initial"
             >
               <option value="all">
                 Matières {userNiveau} ({availableMatieres.length})
@@ -267,7 +267,7 @@ export default function EtudiantCoursPage() {
             <button
               type="button"
               onClick={() => setOnlyFavorites(!onlyFavorites)}
-              className={`min-h-[46px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[14px] text-xs font-semibold border transition-colors cursor-pointer ${
+              className={`min-h-[46px] lg:min-h-[50px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[14px] lg:rounded-[12px] text-xs font-semibold border transition-colors cursor-pointer ${
                 onlyFavorites
                   ? "bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800/60 text-amber-900 dark:text-amber-300"
                   : "bg-white dark:bg-[#111821] border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0]"
@@ -299,11 +299,11 @@ export default function EtudiantCoursPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4 sm:gap-5">
             {filteredCourses.map((c) => (
               <Card
                 key={c.id}
-                className="flex flex-col justify-between overflow-hidden rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821]"
+                className="flex flex-col justify-between overflow-hidden rounded-[20px] shadow-[0_2px_10px_rgba(13,27,47,0.03)] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821]"
               >
                 <div className="p-5 flex-1 flex flex-col">
                   <div className="flex items-center justify-between gap-2 mb-2.5">

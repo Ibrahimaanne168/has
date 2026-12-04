@@ -215,7 +215,7 @@ export default function ProfesseurMessagesPage() {
           </div>
 
           {/* Détail du message sélectionné */}
-          <div className="lg:col-span-7 bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6 min-h-[360px]">
+          <div className="lg:col-span-7 bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6 lg:p-7 shadow-[0_2px_10px_rgba(13,27,47,0.03)] min-h-[380px]">
             {selectedMessage ? (
               <div className="space-y-5">
                 <div className="border-b border-[#e6ebf2] dark:border-[#263241] pb-4">

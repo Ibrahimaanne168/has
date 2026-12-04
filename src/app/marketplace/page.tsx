@@ -94,10 +94,15 @@ export default function MarketplacePage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Bandeau marine sobre (sans coins arrondis en bas) */}
-        <section className="bg-[#0e2643] text-white py-10 sm:py-14">
-          <div className="max-w-[1120px] mx-auto px-5 sm:px-8">
-            <div className="flex items-center gap-2 text-xs text-[#e6ebf2]/65 mb-4">
+        {/* Bandeau marine sobre avec cercles concentriques PC */}
+        <section className="bg-[#0e2643] text-white py-10 sm:py-14 lg:py-16 relative overflow-hidden">
+          <div aria-hidden="true" className="hidden lg:block pointer-events-none select-none absolute inset-0 overflow-hidden">
+            <span className="absolute right-[-120px] top-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full border border-white/[0.08]" />
+            <span className="absolute right-[-220px] top-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full border border-[#e0511b]/35" />
+          </div>
+
+          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
+            <div className="flex items-center gap-2 text-xs lg:text-[13px] text-[#e6ebf2]/65 mb-4">
               <Link href="/" className="hover:text-white transition-colors">
                 {t("nav_presentation") === "About Us" ? "Home" : "Accueil"}
               </Link>
@@ -105,16 +110,16 @@ export default function MarketplacePage() {
               <span className="text-white font-medium">Marketplace et Fascicules</span>
             </div>
 
-            <div className="max-w-2xl space-y-4">
-              <h1 className="font-serif text-[28px] sm:text-[40px] font-bold text-white tracking-tight leading-tight">
+            <div className="max-w-3xl space-y-4">
+              <h1 className="font-serif text-[28px] sm:text-[40px] lg:text-[54px] font-bold text-white tracking-tight leading-[1.08]">
                 {t("mkt_page_title")}
               </h1>
 
-              <p className="text-[#e6ebf2]/85 text-sm sm:text-base leading-relaxed">
+              <p className="text-[#e6ebf2]/85 text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-2xl">
                 {t("mkt_page_desc")}
               </p>
 
-              <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-2.5 sm:gap-5 text-xs sm:text-[13px] text-[#e6ebf2]/85 font-medium">
+              <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-2.5 sm:gap-6 text-xs sm:text-[13px] lg:text-sm text-[#e6ebf2]/85 font-medium">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" strokeWidth={1.8} />
                   <span>Supports certifiés par l&apos;Académie</span>
@@ -132,10 +137,10 @@ export default function MarketplacePage() {
           </div>
         </section>
 
-        {/* Recherche et filtres (Page 8) */}
-        <section className="pt-6 pb-2 max-w-[1120px] mx-auto px-5 sm:px-8">
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+        {/* Recherche et filtres — sur une ligne sur PC */}
+        <section className="pt-6 lg:pt-8 pb-2 max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+            <div className="flex flex-col md:flex-row lg:flex-1 items-stretch md:items-center gap-3">
               {/* Recherche */}
               <div className="relative flex-1">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5a6a80] dark:text-[#687585]" strokeWidth={1.8} />
@@ -144,16 +149,16 @@ export default function MarketplacePage() {
                   placeholder={t("mkt_search_placeholder")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-12 pl-10 pr-4 text-sm rounded-[14px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_1px_2px_rgba(13,27,47,0.03)] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80]/75 focus:outline-none focus:ring-2 focus:ring-[#6093cb]"
+                  className="w-full h-12 lg:h-[50px] pl-10 pr-4 text-sm rounded-[14px] lg:rounded-[12px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_1px_2px_rgba(13,27,47,0.03)] text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80]/75 focus:outline-none focus:ring-2 focus:ring-[#6093cb]"
                 />
               </div>
 
               {/* Onglets Niveau */}
-              <div className="grid grid-cols-3 md:inline-grid items-center rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] p-1 border border-[#e6ebf2] dark:border-[#263241]">
+              <div className="grid grid-cols-3 md:inline-grid items-center rounded-[12px] bg-[#eef2f7] dark:bg-[#151D27] p-1 border border-[#e6ebf2] dark:border-[#263241] lg:h-[50px]">
                 <button
                   type="button"
                   onClick={() => setSelectedNiveau("all")}
-                  className={`min-h-[40px] px-3 text-xs sm:text-[13px] font-semibold rounded-[10px] transition-colors cursor-pointer ${
+                  className={`min-h-[40px] px-3 lg:px-4 text-xs sm:text-[13px] font-semibold rounded-[10px] transition-colors cursor-pointer ${
                     selectedNiveau === "all"
                       ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
                       : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-white"
@@ -164,7 +169,7 @@ export default function MarketplacePage() {
                 <button
                   type="button"
                   onClick={() => setSelectedNiveau("l1")}
-                  className={`min-h-[40px] px-3 text-xs sm:text-[13px] font-semibold rounded-[10px] transition-colors cursor-pointer ${
+                  className={`min-h-[40px] px-3 lg:px-4 text-xs sm:text-[13px] font-semibold rounded-[10px] transition-colors cursor-pointer ${
                     selectedNiveau === "l1"
                       ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
                       : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-white"
@@ -175,7 +180,7 @@ export default function MarketplacePage() {
                 <button
                   type="button"
                   onClick={() => setSelectedNiveau("l2")}
-                  className={`min-h-[40px] px-3 text-xs sm:text-[13px] font-semibold rounded-[10px] transition-colors cursor-pointer ${
+                  className={`min-h-[40px] px-3 lg:px-4 text-xs sm:text-[13px] font-semibold rounded-[10px] transition-colors cursor-pointer ${
                     selectedNiveau === "l2"
                       ? "bg-white dark:bg-[#0e2643] text-[#0d1b2f] dark:text-white shadow-[0_1px_2px_rgba(13,27,47,0.06)]"
                       : "text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0d1b2f] dark:hover:text-white"
@@ -187,13 +192,13 @@ export default function MarketplacePage() {
             </div>
 
             {/* Sélecteurs Matière & Tri */}
-            <div className="grid grid-cols-2 sm:flex sm:items-center gap-3">
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-3 shrink-0">
               {matieresList.length > 0 && (
                 <select
                   aria-label="Filtrer par matière"
                   value={selectedMatiere}
                   onChange={(e) => setSelectedMatiere(e.target.value)}
-                  className="h-11 px-3.5 text-xs sm:text-sm rounded-[12px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb] cursor-pointer"
+                  className="h-11 lg:h-[50px] px-3.5 text-xs sm:text-sm rounded-[12px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb] cursor-pointer"
                 >
                   <option value="all">{t("mkt_filter_all_subjects")}</option>
                   {matieresList.map((m) => (
@@ -208,7 +213,7 @@ export default function MarketplacePage() {
                 aria-label="Trier les fascicules"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as "featured" | "price_asc" | "price_desc" | "recent")}
-                className={`h-11 px-3.5 text-xs sm:text-sm rounded-[12px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb] cursor-pointer ${
+                className={`h-11 lg:h-[50px] px-3.5 text-xs sm:text-sm rounded-[12px] bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb] cursor-pointer ${
                   matieresList.length === 0 ? "col-span-2 sm:w-auto" : ""
                 }`}
               >
@@ -222,7 +227,7 @@ export default function MarketplacePage() {
         </section>
 
         {/* Grille du catalogue */}
-        <section className="py-5 sm:py-8 max-w-[1120px] mx-auto px-5 sm:px-8">
+        <section className="py-5 sm:py-8 max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex items-center justify-between mb-5">
             <p className="text-xs sm:text-sm text-[#5a6a80] dark:text-[#AAB4C0]">
               <strong className="text-[#0d1b2f] dark:text-white">{filteredItems.length}</strong>{" "}
@@ -268,7 +273,7 @@ export default function MarketplacePage() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3.5 sm:gap-6">
               {filteredItems.map((item) => (
                 <MarketplaceCard key={item.id} item={item} featured={item.featured} />
               ))}
@@ -277,9 +282,9 @@ export default function MarketplacePage() {
         </section>
 
         {/* Guide pratique : Comment commander un document ? (Page 10) */}
-        <section className="py-12 sm:py-16 bg-white dark:bg-[#0E131B] border-t border-[#e6ebf2] dark:border-[#263241]">
-          <div className="max-w-[1120px] mx-auto px-5 sm:px-8">
-            <h2 className="font-serif text-[26px] sm:text-[32px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight mb-8">
+        <section className="py-12 sm:py-16 lg:py-20 bg-white dark:bg-[#0E131B] border-t border-[#e6ebf2] dark:border-[#263241]">
+          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
+            <h2 className="font-serif text-[26px] sm:text-[32px] lg:text-[38px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight mb-8 lg:mb-10">
               {t("mkt_guide_title")}
             </h2>
 

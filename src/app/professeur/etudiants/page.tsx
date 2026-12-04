@@ -34,7 +34,7 @@ const FILIERE_META: Record<
   { nom: string; color: string; halo: string; dot: string }
 > = {
   MPI: {
-    nom: "Mathématiques, Physique & Informatique",
+    nom: "Mathématiques, Physique et Informatique",
     color: "text-blue-700 dark:text-cyan-400 border-blue-200 dark:border-cyan-800/60 bg-blue-50/70 dark:bg-cyan-950/30",
     halo: "ring-[2.5px] ring-blue-500/45 shadow-[0_0_14px_rgba(59,130,246,0.28)] dark:ring-cyan-400/50 dark:shadow-[0_0_14px_rgba(34,211,238,0.24)]",
     dot: "bg-blue-500 dark:bg-cyan-400",
@@ -46,7 +46,7 @@ const FILIERE_META: Record<
     dot: "bg-emerald-500 dark:bg-emerald-400",
   },
   MIASS: {
-    nom: "Math. & Info. Appliquées aux Sc. Sociales",
+    nom: "Math. et Info. Appliquées aux Sc. Sociales",
     color: "text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800/60 bg-purple-50/70 dark:bg-purple-950/30",
     halo: "ring-[2.5px] ring-violet-500/45 shadow-[0_0_14px_rgba(139,92,246,0.28)] dark:ring-violet-400/50 dark:shadow-[0_0_14px_rgba(167,139,250,0.24)]",
     dot: "bg-violet-500 dark:bg-violet-400",
@@ -300,10 +300,10 @@ export default function ProfesseurEtudiantsPage() {
             <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#5a6a80]" strokeWidth={1.8} />
             <input
               type="text"
-              placeholder="Rechercher par nom ou ID..."
+              placeholder="Rechercher par nom..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full min-h-[46px] pl-11 pr-9 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] rounded-[14px] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+              className="w-full min-h-[46px] lg:min-h-[50px] pl-11 pr-9 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] rounded-[14px] lg:rounded-[12px] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
             {search && (
               <button
@@ -381,47 +381,99 @@ export default function ProfesseurEtudiantsPage() {
             </p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] divide-y divide-[#e6ebf2] dark:divide-[#263241] overflow-hidden">
-            {filteredStudents.map((st, idx) => {
-              const filMeta = FILIERE_META[st.filiere];
-              const initials = st.full_name
-                .split(" ")
-                .map((p) => p[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase();
+          <>
+            {/* Liste Mobile */}
+            <div className="md:hidden bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] divide-y divide-[#e6ebf2] dark:divide-[#263241] overflow-hidden">
+              {filteredStudents.map((st, idx) => {
+                const filMeta = FILIERE_META[st.filiere];
+                const initials = st.full_name
+                  .split(" ")
+                  .map((p) => p[0])
+                  .slice(0, 2)
+                  .join("")
+                  .toUpperCase();
 
-              return (
-                <div
-                  key={st.id}
-                  className="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#f5f7fa]/60 dark:hover:bg-[#151D27]/60 transition-colors"
-                >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className={`w-10 h-10 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0 ${filMeta.halo}`}>
-                      {initials}
+                return (
+                  <div
+                    key={st.id}
+                    className="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#f5f7fa]/60 dark:hover:bg-[#151D27]/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className={`w-10 h-10 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0 ${filMeta.halo}`}>
+                        {initials}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[14px] text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
+                          {st.full_name}
+                        </p>
+                        <p className="text-[11px] font-medium text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5 truncate">
+                          {st.filiere}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-[14px] text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
-                        {st.full_name}
-                      </p>
-                      <p className="text-[11px] font-medium text-[#5a6a80] dark:text-[#AAB4C0] mt-0.5 truncate">
-                        {st.filiere}
-                      </p>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${filMeta.color}`}>
+                        {st.niveau}
+                      </span>
                     </div>
                   </div>
+                );
+              })}
+            </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className={`hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${filMeta.color}`}>
-                      {st.filiere}
-                    </span>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${filMeta.color}`}>
-                      {st.niveau}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+            {/* Tableau pleine largeur sur PC */}
+            <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_2px_10px_rgba(13,27,47,0.03)] overflow-hidden">
+              <div className="overflow-x-auto max-h-[72vh]">
+                <table className="w-full text-sm text-left">
+                  <thead className="sticky top-0 z-10 bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241]">
+                    <tr>
+                      <th className="px-5 py-3.5 text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0]">Étudiant</th>
+                      <th className="px-5 py-3.5 text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0]">Filière</th>
+                      <th className="px-5 py-3.5 text-xs font-bold text-[#5a6a80] dark:text-[#AAB4C0] text-right">Promotion</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#e6ebf2] dark:divide-[#263241]">
+                    {filteredStudents.map((st) => {
+                      const filMeta = FILIERE_META[st.filiere];
+                      const initials = st.full_name
+                        .split(" ")
+                        .map((p) => p[0])
+                        .slice(0, 2)
+                        .join("")
+                        .toUpperCase();
+
+                      return (
+                        <tr key={`pc-${st.id}`} className="hover:bg-[#f5f7fa]/70 dark:hover:bg-[#151D27]/70 transition-colors">
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-9 h-9 rounded-full bg-[#0e2643] text-white flex items-center justify-center font-bold text-xs shrink-0 ${filMeta.halo}`}>
+                                {initials}
+                              </div>
+                              <span className="font-serif font-bold text-[15px] text-[#0d1b2f] dark:text-[#F5F7FA]">
+                                {st.full_name}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${filMeta.color}`}>
+                              <span className={`w-2 h-2 rounded-full shrink-0 ${filMeta.dot}`} />
+                              <span>{st.filiere}</span>
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-right">
+                            <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#F5F7FA]">
+                              {st.niveau}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
         )}
       </div>
     </DashboardLayout>

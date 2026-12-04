@@ -355,6 +355,7 @@ function ConnexionForm() {
   return (
     <>
       <AuthShell
+        maxWidthClass="sm:max-w-[440px]"
         title={
           <>
             Connexion
@@ -458,7 +459,7 @@ function ConnexionForm() {
               size="lg"
               isLoading={isLoading}
               rightIcon={<ArrowRight className="w-4 h-4" strokeWidth={1.8} />}
-              className="w-full min-h-[48px]"
+              className="w-full min-h-[48px] lg:min-h-[52px]"
             >
               Se connecter
             </Button>
@@ -484,7 +485,7 @@ function ConnexionForm() {
             <Button
               variant="outline"
               size="lg"
-              className="w-full min-h-[48px] border-[#0e2643]/25 text-[#0e2643] dark:border-[#263241] dark:text-[#F5F7FA]"
+              className="w-full min-h-[48px] lg:min-h-[50px] border-[#0e2643]/25 text-[#0e2643] dark:border-[#263241] dark:text-[#F5F7FA]"
             >
               Créer mon compte
             </Button>

@@ -87,14 +87,14 @@ export default function EtudiantProfesseursPage() {
             ))}
           </div>
 
-          <div className="relative w-full sm:w-64 shrink-0">
+          <div className="relative w-full sm:w-64 lg:w-72 shrink-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5a6a80] dark:text-[#687585]" strokeWidth={1.8} />
             <input
               type="text"
               placeholder="Rechercher…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full min-h-[44px] pl-10 pr-3 py-1.5 rounded-[14px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+              className="w-full min-h-[44px] lg:min-h-[50px] pl-10 pr-3 py-1.5 rounded-[14px] lg:rounded-[12px] border border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function EtudiantProfesseursPage() {
             <p className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">Aucun enseignant trouvé</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4 lg:gap-5">
             {displayed.map((prof) => {
               const initials = prof.full_name
                 .split(" ")
@@ -119,7 +119,7 @@ export default function EtudiantProfesseursPage() {
               return (
                 <div
                   key={prof.id}
-                  className="animate-fade-up bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0e2643]/30 dark:hover:border-[#38495d]"
+                  className="animate-fade-up bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] p-5 lg:p-6 shadow-[0_2px_10px_rgba(13,27,47,0.03)] flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0e2643]/30 dark:hover:border-[#38495d]"
                 >
                   <div>
                     {/* Avatar + identité */}

@@ -42,15 +42,15 @@ export function Navbar() {
             : "border-b border-[#e6ebf2]/80 dark:border-[#263241]/80"
           }`}
       >
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 sm:h-16">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
+          <div className="flex items-center justify-between h-14 sm:h-16 lg:h-[76px]">
             {/* Logo */}
             <Link
               href="/"
-              className="flex items-center gap-2.5 min-w-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] rounded-lg"
+              className="flex items-center gap-2.5 lg:gap-3 min-w-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] rounded-lg"
               onClick={close}
             >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden shrink-0 bg-white ring-1 ring-[#e6ebf2] dark:ring-[#263241]">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 lg:w-11 lg:h-11 rounded-full overflow-hidden shrink-0 bg-white ring-1 ring-[#e6ebf2] dark:ring-[#263241]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/logo-has.jpg"
@@ -58,31 +58,31 @@ export function Navbar() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <span className="font-serif text-base sm:text-lg font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight truncate">
-                <span className="hidden sm:inline">Halil Académie Scientifique</span>
-                <span className="sm:hidden tracking-tight">HAS</span>
+              <span className="font-serif text-base sm:text-lg lg:text-[24px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight truncate tracking-tight">
+                <span className="hidden sm:inline lg:hidden">Halil Académie Scientifique</span>
+                <span className="sm:hidden lg:inline">HAS</span>
               </span>
             </Link>
 
             {/* Nav desktop */}
-            <nav className="hidden lg:flex items-center gap-6">
+            <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
               <Link
                 href="/#presentation"
-                className="text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] transition-colors py-2"
+                className="text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#eef2f7] dark:hover:bg-[#151D27] rounded-[12px] px-3 py-2 min-h-[44px] inline-flex items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
               >
                 {t("nav_presentation")}
               </Link>
               <Link
                 href="/#matieres"
-                className="text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] transition-colors py-2"
+                className="text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#eef2f7] dark:hover:bg-[#151D27] rounded-[12px] px-3 py-2 min-h-[44px] inline-flex items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
               >
                 {t("nav_matieres")}
               </Link>
               <Link
                 href="/marketplace"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#c2410c] dark:text-[#f27237] hover:text-[#d84a14] transition-colors px-3 py-1.5 rounded-full bg-[#e0511b]/10 dark:bg-[#e0511b]/20"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#c2410c] dark:text-[#f27237] hover:bg-[#e0511b]/15 transition-colors px-3 py-2 min-h-[44px] rounded-[12px] bg-[#e0511b]/10 dark:bg-[#e0511b]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
               >
-                <ShoppingBag className="w-4 h-4" strokeWidth={1.8} />
+                <ShoppingBag className="w-4 h-4" strokeWidth={1.75} />
                 <span>{t("nav_marketplace")}</span>
                 <span className="px-1.5 py-0.5 rounded-full bg-[#d84a14] text-white text-[10px] font-bold tracking-wide">
                   {t("nav_badge_pdf")}
@@ -90,29 +90,29 @@ export function Navbar() {
               </Link>
               <Link
                 href="/#mot-directeur"
-                className="text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] transition-colors py-2"
+                className="text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#eef2f7] dark:hover:bg-[#151D27] rounded-[12px] px-3 py-2 min-h-[44px] inline-flex items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
               >
                 {t("nav_directeur")}
               </Link>
               <Link
                 href="/#contact"
-                className="text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] transition-colors py-2"
+                className="text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#eef2f7] dark:hover:bg-[#151D27] rounded-[12px] px-3 py-2 min-h-[44px] inline-flex items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
               >
                 {t("nav_contact")}
               </Link>
             </nav>
 
             {/* Actions desktop */}
-            <div className="hidden lg:flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-2.5">
               <LanguageToggle minimal />
               <ThemeToggle minimal />
               <Link href="/inscription">
-                <Button variant="outline" size="sm" className="px-4 font-semibold">
+                <Button variant="outline" size="md" className="px-4 font-semibold">
                   {t("nav_inscription")}
                 </Button>
               </Link>
               <Link href="/connexion">
-                <Button variant="primary" size="sm" className="px-4 font-semibold">
+                <Button variant="primary" size="md" className="px-4 font-semibold">
                   {t("nav_connexion")}
                 </Button>
               </Link>
@@ -173,7 +173,7 @@ export function Navbar() {
                 className="flex items-center justify-between gap-3 py-2.5 min-h-[40px]"
               >
                 <span className="text-sm font-semibold text-[#c2410c] dark:text-[#f27237]">
-                  {language === "en" ? "Marketplace & Booklets" : "Marketplace & Fascicules"}
+                  {language === "en" ? "Marketplace and Booklets" : "Marketplace et Fascicules"}
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-[#e0511b]/10 dark:bg-[#e0511b]/20 text-[#c2410c] dark:text-[#f27237] text-[10px] font-bold shrink-0">
                   {t("nav_badge_pdf")}

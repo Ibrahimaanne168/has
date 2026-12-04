@@ -196,11 +196,10 @@ function EtudiantMessagesContent() {
               setTab("inbox");
               setSelectedMessage(null);
             }}
-            className={`min-h-[40px] flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer shrink-0 ${
-              tab === "inbox"
-                ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
-                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
-            }`}
+            className={`min-h-[40px] flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer shrink-0 ${tab === "inbox"
+              ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+              : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+              }`}
           >
             <Inbox className="w-4 h-4" strokeWidth={1.8} />
             <span>Boîte de réception · {inboxMessages.length}</span>
@@ -212,11 +211,10 @@ function EtudiantMessagesContent() {
               setTab("sent");
               setSelectedMessage(null);
             }}
-            className={`min-h-[40px] flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer shrink-0 ${
-              tab === "sent"
-                ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
-                : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
-            }`}
+            className={`min-h-[40px] flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer shrink-0 ${tab === "sent"
+              ? "bg-[#0e2643] dark:bg-[#e0511b] text-white"
+              : "bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-[#5a6a80] dark:text-[#AAB4C0]"
+              }`}
           >
             <SendHorizontal className="w-4 h-4" strokeWidth={1.8} />
             <span>Messages envoyés · {sentMessages.length}</span>
@@ -251,11 +249,10 @@ function EtudiantMessagesContent() {
                   <div
                     key={msg.id}
                     onClick={() => handleSelectMessage(msg)}
-                    className={`p-4 rounded-[16px] border cursor-pointer transition-colors ${
-                      isSelected
-                        ? "border-[#0e2643] dark:border-[#e0511b] bg-white dark:bg-[#151D27] ring-2 ring-[#0e2643]/15"
-                        : "border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] hover:border-[#0e2643]/30 dark:hover:border-[#38495d]"
-                    } ${!msg.is_read && tab === "inbox" ? "font-semibold bg-[#f5f7fa]/70 dark:bg-[#151D27] border-l-4 border-l-[#e0511b]" : ""}`}
+                    className={`p-4 rounded-[16px] border cursor-pointer transition-colors ${isSelected
+                      ? "border-[#0e2643] dark:border-[#e0511b] bg-white dark:bg-[#151D27] ring-2 ring-[#0e2643]/15"
+                      : "border-[#e6ebf2] dark:border-[#263241] bg-white dark:bg-[#111821] hover:border-[#0e2643]/30 dark:hover:border-[#38495d]"
+                      } ${!msg.is_read && tab === "inbox" ? "font-semibold bg-[#f5f7fa]/70 dark:bg-[#151D27] border-l-4 border-l-[#e0511b]" : ""}`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <span className="text-xs font-bold text-[#0d1b2f] dark:text-[#F5F7FA] truncate">
@@ -283,7 +280,7 @@ function EtudiantMessagesContent() {
           </div>
 
           {/* Colonne Détail Message */}
-          <div className="lg:col-span-7 bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6 min-h-[360px] flex flex-col justify-between">
+          <div className="lg:col-span-7 bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6 lg:p-7 shadow-[0_2px_10px_rgba(13,27,47,0.03)] min-h-[380px] flex flex-col justify-between">
             {selectedMessage ? (
               <div className="space-y-5">
                 <div className="border-b border-[#e6ebf2] dark:border-[#263241] pb-4">
@@ -363,7 +360,7 @@ function EtudiantMessagesContent() {
                   className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#5a6a80] dark:text-[#AAB4C0] hover:bg-[#f5f7fa] dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
                 >
                   <span className="sr-only">Fermer</span>
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
                 </button>
               </div>
 
@@ -384,8 +381,8 @@ function EtudiantMessagesContent() {
                         onChange={(e) => setTargetRecipient(e.target.value)}
                         className="w-full min-h-[44px] text-sm border border-[#e6ebf2] dark:border-[#263241] rounded-[12px] px-3.5 bg-[#eef2f7] dark:bg-[#151D27] text-[#0d1b2f] dark:text-[#F5F7FA] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25 focus:border-[#6093cb]"
                       >
-                        <optgroup label="Administration & Scolarité">
-                          <option value="admin-id">Direction Générale & Scolarité HAS</option>
+                        <optgroup label="Administration et Scolarité">
+                          <option value="admin-id">Direction Générale et Scolarité HAS</option>
                         </optgroup>
                         <optgroup label={`Vos Professeurs (${classeCode})`}>
                           {accessibleProfs.map((p) => (

@@ -119,11 +119,11 @@ export default function AdminCommuniquesPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-3.5">
+          <div className="grid grid-cols-1 lg:grid-cols-[repeat(auto-fit,minmax(420px,1fr))] gap-4">
             {communiques.map((com) => (
               <div
                 key={com.id}
-                className={`bg-white dark:bg-[#111821] p-5 rounded-[18px] border flex items-start gap-4 ${
+                className={`bg-white dark:bg-[#111821] p-5 lg:p-6 rounded-[20px] border shadow-[0_2px_8px_rgba(13,27,47,0.03)] flex items-start gap-4 transition-colors hover:border-[#cdd7e5] dark:hover:border-[#38495d] ${
                   com.is_important ? "border-amber-300 dark:border-amber-700/60 border-l-4 border-l-[#e0511b]" : "border-[#e6ebf2] dark:border-[#263241]"
                 }`}
               >

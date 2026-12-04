@@ -30,7 +30,7 @@ export default function EtudiantProfilPage() {
       pageSubtitle="Carte d'identité académique."
     >
       <div className="max-w-3xl">
-        <div className="bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6">
+        <div className="bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] p-5 sm:p-6 lg:p-8 shadow-[0_2px_10px_rgba(13,27,47,0.03)]">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="w-20 h-20 rounded-[18px] bg-[#0e2643] flex items-center justify-center text-white text-2xl font-serif font-bold border border-[#e6ebf2] dark:border-[#263241] overflow-hidden shrink-0">
               {user.avatar_url ? (

@@ -81,7 +81,7 @@ const FILIERE_META: Record<
   { nom: string; color: string; halo: string; dot: string; badgeBg: string; icon: React.ReactNode }
 > = {
   MPI: {
-    nom: "Mathématiques, Physique & Informatique",
+    nom: "Mathématiques, Physique et Informatique",
     color: "text-blue-700 dark:text-cyan-400 border-blue-200 dark:border-cyan-800/60 bg-blue-50/70 dark:bg-cyan-950/30",
     halo: "ring-[2.5px] ring-blue-500/45 shadow-[0_0_14px_rgba(59,130,246,0.28)] dark:ring-cyan-400/50 dark:shadow-[0_0_14px_rgba(34,211,238,0.24)]",
     dot: "bg-blue-500 dark:bg-cyan-400",
@@ -97,7 +97,7 @@ const FILIERE_META: Record<
     icon: <Building className="w-4 h-4" />,
   },
   MIASS: {
-    nom: "Math. & Info. Appliquées aux Sc. Sociales",
+    nom: "Math. et Info. Appliquées aux Sc. Sociales",
     color: "text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800/60 bg-purple-50/70 dark:bg-purple-950/30",
     halo: "ring-[2.5px] ring-violet-500/45 shadow-[0_0_14px_rgba(139,92,246,0.28)] dark:ring-violet-400/50 dark:shadow-[0_0_14px_rgba(167,139,250,0.24)]",
     dot: "bg-violet-500 dark:bg-violet-400",
@@ -722,7 +722,7 @@ export default function AdminEtudiantsPage() {
               placeholder="Rechercher par nom ou ID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full min-h-[46px] pl-11 pr-9 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] rounded-[14px] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
+              className="w-full min-h-[46px] lg:min-h-[50px] pl-11 pr-9 py-2 bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] focus:border-[#6093cb] rounded-[14px] lg:rounded-[12px] text-sm text-[#0d1b2f] dark:text-[#F5F7FA] placeholder:text-[#5a6a80] focus:outline-none focus:ring-2 focus:ring-[#6093cb]/25"
             />
             {search && (
               <button
@@ -883,17 +883,17 @@ export default function AdminEtudiantsPage() {
             </div>
 
             {/* Tableau Desktop Émargement */}
-            <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[18px] border border-[#e6ebf2] dark:border-[#263241] overflow-hidden">
-              <div className="overflow-x-auto">
+            <div className="hidden md:block bg-white dark:bg-[#111821] rounded-[20px] border border-[#e6ebf2] dark:border-[#263241] shadow-[0_2px_10px_rgba(13,27,47,0.03)] overflow-hidden">
+              <div className="overflow-x-auto max-h-[72vh]">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                  <thead>
-                    <tr className="bg-slate-50/90 dark:bg-[#151D27] border-b border-slate-200 dark:border-[#263241] text-slate-600 dark:text-[#AAB4C0] font-bold">
-                      <th className="py-3.5 px-4 min-w-[240px]">
+                  <thead className="sticky top-0 z-10 bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241]">
+                    <tr className="text-[#5a6a80] dark:text-[#AAB4C0] font-bold">
+                      <th className="py-3.5 px-5 min-w-[240px]">
                         Nom Complet de l'Étudiant
                       </th>
                       <th className="py-3.5 px-4 w-44">Filière et Promotion</th>
-                      <th className="py-3.5 px-4 w-28 text-center">Statut</th>
-                      <th className="py-3.5 px-4 w-28 text-right">Actions</th>
+                      <th className="py-3.5 px-4 w-36 text-center">Statut</th>
+                      <th className="py-3.5 px-5 w-36 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-[#263241]">
@@ -973,8 +973,8 @@ export default function AdminEtudiantsPage() {
                           </td>
 
                           {/* ACTIONS */}
-                          <td className="py-3 px-4 text-right">
-                            <div className="flex items-center justify-end gap-1">
+                          <td className="py-3.5 px-5 text-right">
+                            <div className="flex items-center justify-end gap-1 lg:opacity-65 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity">
                               {st.statut_inscription === "valide" && (
                                 <button
                                   disabled={renewingId === st.id}
@@ -1050,7 +1050,7 @@ export default function AdminEtudiantsPage() {
           /* ======================================================================= */
           /* VUE CARTES ÉTUDIANTES (MODERNE ET VISUELLE)                             */
           /* ======================================================================= */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4 sm:gap-5">
             {filteredStudents.map((st, idx) => {
               const filMeta = FILIERE_META[st.filiere];
               const initials = st.full_name
@@ -1300,7 +1300,7 @@ export default function AdminEtudiantsPage() {
                   <div>
                     <span className="text-[11px] text-[#8a98ab] block font-medium">Statut du compte</span>
                     <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                      {studentDetailsModal.statut_inscription === "valide" ? "Validé & Actif" : studentDetailsModal.statut_inscription}
+                      {studentDetailsModal.statut_inscription === "valide" ? "Validé et Actif" : studentDetailsModal.statut_inscription}
                     </span>
                   </div>
                   <div>
@@ -1346,7 +1346,7 @@ export default function AdminEtudiantsPage() {
                     {renewingId === studentDetailsModal.id
                       ? "Validation en cours..."
                       : studentDetailsModal.payment_info?.isExpired
-                        ? "Valider le paiement & débloquer (+1 mois)"
+                        ? "Valider le paiement et débloquer (+1 mois)"
                         : "Prolonger le paiement (+1 mois)"}
                   </Button>
                 </div>
