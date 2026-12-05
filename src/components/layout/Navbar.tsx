@@ -189,16 +189,13 @@ export function Navbar() {
               <Link
                 href="/directeur"
                 onClick={close}
-                className={`text-sm font-semibold transition-colors py-2.5 min-h-[40px] flex items-center justify-between ${
+                className={`text-sm font-semibold transition-colors py-2.5 min-h-[40px] flex items-center ${
                   isDirectorActive
                     ? "text-[#c2410c] dark:text-[#f27237]"
                     : "text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14]"
                 }`}
               >
-                <span>{language === "en" ? "Director Biography" : "Biographie du Directeur"}</span>
-                <span className="px-2 py-0.5 rounded-full bg-[#eef2f7] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] text-[10px] font-bold shrink-0">
-                  Bio
-                </span>
+                {language === "en" ? "Director Biography" : "Biographie du Directeur"}
               </Link>
               <Link
                 href="/#contact"
