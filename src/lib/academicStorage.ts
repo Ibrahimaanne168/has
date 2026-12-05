@@ -1357,6 +1357,25 @@ export function getAccessibleSalons(
       updated_at: "2026-11-27T12:00:00.000Z",
     },
     {
+      id: "seance-has-nb-mecanique-mercredi",
+      classe_id: "promo-nb",
+      classe_nom: "Nouveaux Bacheliers",
+      semestre: "Session Préparatoire",
+      jour: "Mercredi",
+      heure_debut: "21:00",
+      heure_fin: "23:00",
+      matiere_nom: "Mécanique du point - NB",
+      matiere_code: "MAT031",
+      professeur_nom: "Kalidou Ba",
+      professeur_id: "b3624bdb-2544-4995-989d-fc38e478d256",
+      type_seance: "COURS",
+      meet_url: null,
+      niveau: "NB",
+      filieres: ["MPI", "SML"],
+      created_at: "2026-12-05T18:35:00.000Z",
+      updated_at: "2026-12-05T18:35:00.000Z",
+    },
+    {
       id: "seance-has-nb-electricite-vendredi",
       classe_id: "promo-nb",
       classe_nom: "Nouveaux Bacheliers",
@@ -1514,6 +1533,28 @@ export function getAccessibleSalons(
     } catch { }
   }
 
+  function ensureDefaultNBSeances(list: SeanceEDT[], deletedSet: Set<string>): void {
+    const nbDefaults = DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB" && !deletedSet.has(s.id));
+    if (!list.some((s) => s.niveau === "NB")) {
+      nbDefaults.forEach((nb) => list.push({ ...nb }));
+      return;
+    }
+
+    const mecNb = nbDefaults.find((s) => s.id === "seance-has-nb-mecanique-mercredi");
+    if (
+      mecNb &&
+      !list.some(
+        (s) =>
+          s.id === mecNb.id ||
+          (s.niveau === "NB" &&
+            s.jour === "Mercredi" &&
+            (s.matiere_nom || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("mecanique"))
+      )
+    ) {
+      list.push({ ...mecNb });
+    }
+  }
+
   export function getStoredSeancesEDT(): SeanceEDT[] {
     const deletedSet = new Set(getDeletedSeanceIds());
     const list = getStorageItem<SeanceEDT[]>(STORAGE_KEYS.SEANCES_EDT, []);
@@ -1534,11 +1575,7 @@ export function getAccessibleSalons(
     const filtered = baseList.filter((s) => !obsoleteIds.has(s.id) && !deletedSet.has(s.id));
 
     // Garantir que les séances fixes Nouveaux Bacheliers (NB) ne disparaissent jamais du cache local
-    if (!filtered.some((s) => s.niveau === "NB")) {
-      DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB" && !deletedSet.has(s.id)).forEach((nb) => {
-        filtered.push({ ...nb });
-      });
-    }
+    ensureDefaultNBSeances(filtered, deletedSet);
 
     // Migrer M. Diop et préserver les liens Meet configurés
     for (const s of filtered) {
@@ -1689,12 +1726,7 @@ export function getAccessibleSalons(
         const cleaned = serverSeances.filter((s) => !obsoleteIds.has(s.id));
 
         // Garantir que les séances fixes NB sont toujours préservées même si le manifeste cloud n'est pas à jour
-        if (!cleaned.some((s) => s.niveau === "NB")) {
-          const deletedSet = new Set(getDeletedSeanceIds());
-          DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB" && !deletedSet.has(s.id)).forEach((nb) => {
-            cleaned.push({ ...nb });
-          });
-        }
+        ensureDefaultNBSeances(cleaned, new Set(getDeletedSeanceIds()));
 
         // Mémoriser les liens Meet renvoyés par le serveur
         const meetLinks: Record<string, string> = {};

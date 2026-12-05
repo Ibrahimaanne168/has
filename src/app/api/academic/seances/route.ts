@@ -221,6 +221,30 @@ export async function GET() {
     if (!cleanedList.some((s) => s.niveau === "NB")) {
       const nbDefaults = DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB");
       cleanedList.push(...nbDefaults);
+    } else {
+      const mecDefault = DEFAULT_SEANCES_EDT.find((s) => s.id === "seance-has-nb-mecanique-mercredi");
+      const hasMecMercredi = cleanedList.some(
+        (s) =>
+          s.id === "seance-has-nb-mecanique-mercredi" ||
+          (s.niveau === "NB" &&
+            s.jour === "Mercredi" &&
+            (s.matiere_nom || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("mecanique"))
+      );
+      if (mecDefault && !hasMecMercredi) {
+        let wasDeleted = false;
+        try {
+          const supabaseAdmin = createAdminClient();
+          const { data: delLog } = await supabaseAdmin
+            .from("logs")
+            .select("action")
+            .eq("action", "DEL_SEANCE:seance-has-nb-mecanique-mercredi")
+            .maybeSingle();
+          wasDeleted = Boolean(delLog);
+        } catch {}
+        if (!wasDeleted) {
+          cleanedList.push({ ...mecDefault });
+        }
+      }
     }
 
     // Mettre à jour le cache mémoire serveur

@@ -140,6 +140,7 @@ export const MOCK_MATIERES: Matiere[] = [
   { id: "nb-2", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT028", name: "Analyse 1", coefficient: 4, credits_ects: 6, description: "Suites réelles, fonctions, limites et dérivabilité — programme préparatoire Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML", "NB-MIASS"], professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23" },
   { id: "nb-3", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT029", name: "Electricité", coefficient: 3, credits_ects: 4, description: "Électrocinétique, lois d'Ohm et de Kirchhoff, théorèmes fondamentaux pour les Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML"], professeur_id: "25013b47-9a78-4f97-8552-977450abdad2" },
   { id: "nb-4", filiere_id: "33333333-3333-3333-3333-333333333333", code: "MAT030", name: "Economie", coefficient: 2, credits_ects: 3, description: "Introduction à l'analyse économique pour les Nouveaux Bacheliers de la filière MIASS.", niveau: "NB", semestre: "S1", classes: ["NB-MIASS"], professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817" },
+  { id: "nb-5", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT031", name: "Mécanique du point - NB", coefficient: 3, credits_ects: 5, description: "Cinématique du point matériel et lois fondamentales de Newton — programme préparatoire Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML"], professeur_id: "b3624bdb-2544-4995-989d-fc38e478d256" },
 ];
 
 export type ProfesseurProfile = Profile & Professeur;
@@ -347,6 +348,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
     classes: ["L1 MPI", "L1 SML", "NB MPI", "NB SML"],
     matieres: [
       { id: 12, nom: "Mécanique du point", code: "MAT012", niveau: "L1", classes: ["L1 MPI", "L1 SML"] },
+      { id: "nb-5", nom: "Mécanique du point - NB", code: "MAT031", niveau: "NB", classes: ["NB MPI", "NB SML"] },
       { id: 13, nom: "Electricité", code: "MAT013", niveau: "L1", classes: ["L1 MPI", "L1 SML"] },
       { id: 17, nom: "Magnétostatique et Régime Variable", code: "MAT017", niveau: "L2", classes: ["L2 MPI", "L2 SML"] },
       { id: 18, nom: "Optique Géométrique", code: "MAT018", niveau: "L1", classes: ["L1 MPI", "L1 SML"] },

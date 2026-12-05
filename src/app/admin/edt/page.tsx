@@ -82,6 +82,11 @@ const CATALOGUE_MATIERES: Record<
     filieres: ["MIASS"],
     professeurDefaut: "Jean Pierre Ndong",
   },
+  "Mécanique du point - NB": {
+    niveau: "NB",
+    filieres: ["MPI", "SML"],
+    professeurDefaut: "Kalidou Ba",
+  },
 
   // --- LICENCE 1 ---
   "Analyse 1": {
