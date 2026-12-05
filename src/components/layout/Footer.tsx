@@ -27,7 +27,19 @@ export function Footer() {
           </div>
 
           {/* Liens */}
-          <div className="flex items-center gap-6 text-[13px] font-medium text-[#e6ebf2]/85">
+          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-6 text-[13px] font-medium text-[#e6ebf2]/85">
+            <Link
+              href="/marketplace"
+              className="py-1.5 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff] rounded-md"
+            >
+              {t("nav_marketplace")}
+            </Link>
+            <Link
+              href="/directeur"
+              className="py-1.5 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff] rounded-md"
+            >
+              {t("nav_directeur")}
+            </Link>
             <Link
               href="/#contact"
               className="py-1.5 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff] rounded-md"

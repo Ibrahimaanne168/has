@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { UserPlus, LogIn, Menu, X, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -11,7 +12,9 @@ import { useLanguage } from "@/context/LanguageContext";
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
   const { t, language } = useLanguage();
+  const isDirectorActive = pathname === "/directeur";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -89,8 +92,12 @@ export function Navbar() {
                 </span>
               </Link>
               <Link
-                href="/#mot-directeur"
-                className="text-sm font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#eef2f7] dark:hover:bg-[#151D27] rounded-[12px] px-3 py-2 min-h-[44px] inline-flex items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb]"
+                href="/directeur"
+                className={`text-sm rounded-[12px] px-3 py-2 min-h-[44px] inline-flex items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] ${
+                  isDirectorActive
+                    ? "font-semibold text-[#0e2643] dark:text-[#F5F7FA] bg-[#eef2f7] dark:bg-[#151D27]"
+                    : "font-medium text-[#5a6a80] dark:text-[#AAB4C0] hover:text-[#0e2643] dark:hover:text-[#F5F7FA] hover:bg-[#eef2f7] dark:hover:bg-[#151D27]"
+                }`}
               >
                 {t("nav_directeur")}
               </Link>
@@ -180,11 +187,18 @@ export function Navbar() {
                 </span>
               </Link>
               <Link
-                href="/#mot-directeur"
+                href="/directeur"
                 onClick={close}
-                className="text-sm font-semibold text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14] transition-colors py-2.5 min-h-[40px] flex items-center"
+                className={`text-sm font-semibold transition-colors py-2.5 min-h-[40px] flex items-center justify-between ${
+                  isDirectorActive
+                    ? "text-[#c2410c] dark:text-[#f27237]"
+                    : "text-[#0e2643] dark:text-[#F5F7FA] hover:text-[#d84a14]"
+                }`}
               >
-                {t("hero_cta_director")}
+                <span>{language === "en" ? "Director Biography" : "Biographie du Directeur"}</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#eef2f7] dark:bg-[#151D27] text-[#5a6a80] dark:text-[#AAB4C0] text-[10px] font-bold shrink-0">
+                  Bio
+                </span>
               </Link>
               <Link
                 href="/#contact"

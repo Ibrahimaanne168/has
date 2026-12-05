@@ -22,6 +22,7 @@ export const translations = {
     hero_cta_matieres: "Découvrir les matières",
     hero_cta_join: "Rejoindre HAS",
     hero_cta_director: "Mot du Directeur",
+    hero_cta_director_bio: "Découvrir sa biographie",
 
     // Section Approche & Piliers
     approach_kicker: "Notre Approche Pédagogique",
@@ -59,6 +60,7 @@ export const translations = {
       "Bienvenue à la Halil Académie Scientifique. Notre ambition est d'offrir aux étudiants de Licence 1 et Licence 2 un accompagnement méthodique et de haute rigueur en Mathématiques, Physique et Informatique.",
     director_p2:
       "À travers la pratique intensive des travaux dirigés et l'encadrement de nos enseignants dévoués, nous forgeons l'assurance et les compétences nécessaires à votre succès universitaire.",
+    director_bio_link: "Découvrir la biographie complète",
 
     // Section Contact
     contact_kicker: "Formulaire de Contact",
@@ -192,6 +194,7 @@ export const translations = {
     hero_cta_matieres: "Explore Subjects",
     hero_cta_join: "Join HAS",
     hero_cta_director: "Director's Address",
+    hero_cta_director_bio: "Read his biography",
 
     // Section Approche & Piliers
     approach_kicker: "Our Pedagogical Approach",
@@ -229,6 +232,7 @@ export const translations = {
       "Welcome to Halil Academic Science. Our mission is to provide university students in Bachelor Years 1 and 2 with methodical, high-rigor mentoring in Mathematics, Physics, and Computer Science.",
     director_p2:
       "Through intensive problem-solving workshops and close guidance from our devoted faculty, we build the confidence and competence required for your university triumphs.",
+    director_bio_link: "Read full biography",
 
     // Section Contact
     contact_kicker: "Contact Form",

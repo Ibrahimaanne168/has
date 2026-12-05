@@ -233,6 +233,19 @@ export default function HomePage() {
                   <p>{t("director_p1")}</p>
                   <p>{t("director_p2")}</p>
                 </div>
+
+                <div className="mt-7 flex justify-center lg:justify-start">
+                  <Link href="/directeur">
+                    <Button
+                      variant="outline-dark"
+                      size="md"
+                      rightIcon={<ArrowRight className="w-4 h-4 text-[#e0511b]" strokeWidth={1.8} />}
+                      className="px-5"
+                    >
+                      {t("director_bio_link")}
+                    </Button>
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
