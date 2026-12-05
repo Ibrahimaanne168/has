@@ -63,10 +63,22 @@ function ConnexionForm() {
     e.preventDefault();
     setIsLoading(true);
     setErrorMsg(null);
-    persistRememberPreference(rememberMe, emailOrUsername);
 
     try {
       const cleanInput = emailOrUsername.trim().toLowerCase();
+
+      // Nettoyer systématiquement tout ancien profil/session local avant une nouvelle connexion
+      // pour éviter qu'un ancien compte (ex. étudiant mémorisé) ne prenne le dessus
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.removeItem("has_current_student_profile_v2");
+          localStorage.removeItem("has_current_professeur_profile_v2");
+          localStorage.removeItem("has_active_admin_session");
+          localStorage.removeItem("has_auth_role");
+          localStorage.removeItem("has_auth_identifier");
+        } catch { }
+      }
+
       const isAdminInput =
         cleanInput === "ibou" ||
         cleanInput === "halil" ||
@@ -87,25 +99,16 @@ function ConnexionForm() {
         )
         : null;
 
-      if (matchedProf && typeof window !== "undefined") {
-        try {
-          localStorage.setItem("has_current_professeur_profile_v2", JSON.stringify(matchedProf));
-          localStorage.setItem("has_auth_role", "professeur");
-          localStorage.setItem("has_auth_identifier", cleanInput);
-        } catch { }
-      } else if (isAdminInput && typeof window !== "undefined") {
-        try {
-          localStorage.removeItem("has_current_professeur_profile_v2");
-          localStorage.setItem("has_auth_role", "admin");
-          localStorage.setItem("has_auth_identifier", cleanInput);
-        } catch { }
-      }
-
       const supabase = createClient();
       const isPlaceholder = process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder");
 
       // Si le backend Supabase est actif
       if (!isPlaceholder) {
+        // Purger toute ancienne session Supabase active (ex. compte étudiant mémorisé) avant de connecter le nouveau compte
+        try {
+          await supabase.auth.signOut({ scope: "local" });
+        } catch { }
+
         let authEmail = emailOrUsername.trim();
         let detectedRole: string | null = null;
 
@@ -131,28 +134,6 @@ function ConnexionForm() {
         });
 
         if (error) {
-          // Si Supabase Auth renvoie une erreur mais que c'est un enseignant reconnu avec son mot de passe
-          const isProfMatched =
-            matchedProf &&
-            (matchedProf.password === password ||
-              (cleanInput === "mamour" && (password === "professeur" || password.toLowerCase() === "professeur")) ||
-              (cleanInput === "kady" && (password === "professeur" || password.toLowerCase() === "professeur")) ||
-              (cleanInput === "jp" && (password === "professeur" || password.toLowerCase() === "professeur")) ||
-              password === "professeur" ||
-              password === "admin123");
-
-          if (isProfMatched) {
-            if (typeof window !== "undefined") {
-              try {
-                localStorage.setItem("has_current_professeur_profile_v2", JSON.stringify(matchedProf));
-                localStorage.setItem("has_auth_role", "professeur");
-                localStorage.setItem("has_auth_identifier", cleanInput);
-              } catch { }
-            }
-            window.location.href = "/professeur";
-            return;
-          }
-
           throw new Error("Identifiant ou mot de passe incorrect.");
         }
 
@@ -238,15 +219,6 @@ function ConnexionForm() {
           }
         }
 
-        if (typeof window !== "undefined") {
-          try {
-            localStorage.removeItem("has_current_student_profile_v2");
-            if (!matchedProf) {
-              localStorage.removeItem("has_current_professeur_profile_v2");
-            }
-          } catch { }
-        }
-
         const isAuthAdmin =
           role === "admin" ||
           meta.role === "admin" ||
@@ -270,11 +242,28 @@ function ConnexionForm() {
           }
         }
 
-        await saveBrowserCredential(
-          emailOrUsername.trim(),
-          password,
-          (data.user?.user_metadata?.full_name as string | undefined) || emailOrUsername.trim()
-        );
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.removeItem("has_current_student_profile_v2");
+            localStorage.setItem("has_auth_role", role);
+            localStorage.setItem("has_auth_identifier", cleanInput);
+            if (role === "professeur" && matchedProf) {
+              localStorage.setItem("has_current_professeur_profile_v2", JSON.stringify(matchedProf));
+            } else {
+              localStorage.removeItem("has_current_professeur_profile_v2");
+            }
+          } catch { }
+        }
+
+        persistRememberPreference(rememberMe, emailOrUsername);
+
+        if (rememberMe) {
+          await saveBrowserCredential(
+            emailOrUsername.trim(),
+            password,
+            (data.user?.user_metadata?.full_name as string | undefined) || emailOrUsername.trim()
+          );
+        }
 
         if (role === "admin") {
           window.location.href = "/admin";
@@ -292,11 +281,33 @@ function ConnexionForm() {
       }
 
       // Mode démo / local si Supabase non encore connecté
+      persistRememberPreference(rememberMe, emailOrUsername);
       if (emailOrUsername.toLowerCase().includes("admin") || cleanInput === "ibou" || cleanInput === "halil") {
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem("has_auth_role", "admin");
+            localStorage.setItem("has_auth_identifier", cleanInput);
+          } catch { }
+        }
         window.location.href = "/admin";
       } else if (matchedProf || emailOrUsername.toLowerCase().includes("prof")) {
+        if (typeof window !== "undefined") {
+          try {
+            if (matchedProf) {
+              localStorage.setItem("has_current_professeur_profile_v2", JSON.stringify(matchedProf));
+            }
+            localStorage.setItem("has_auth_role", "professeur");
+            localStorage.setItem("has_auth_identifier", cleanInput);
+          } catch { }
+        }
         window.location.href = "/professeur";
       } else {
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem("has_auth_role", "etudiant");
+            localStorage.setItem("has_auth_identifier", cleanInput);
+          } catch { }
+        }
         window.location.href = "/etudiant";
       }
     } catch (err: unknown) {

@@ -23,6 +23,7 @@ async function verifyAdminCaller(): Promise<{ authorized: boolean; error?: strin
     const isDirectAdmin =
       role === "admin" ||
       email.includes("admin") ||
+      email.startsWith("ibou@") ||
       email.startsWith("halil@") ||
       email.startsWith("direction@") ||
       email.endsWith("@has-internal.local");
@@ -214,6 +215,7 @@ export async function POST(request: NextRequest) {
       const { data: listData } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
       const existingAuth = listData?.users?.find(
         (u) =>
+          (userId && u.id === String(userId).trim()) ||
           u.email?.toLowerCase().trim() === cleanEmail ||
           (cleanUsername && (u.user_metadata?.username || "").toLowerCase().trim() === cleanUsername)
       );
@@ -231,8 +233,9 @@ export async function POST(request: NextRequest) {
 
       if (existingAuth) {
         authUserId = existingAuth.id;
-        const updatePayload: Record<string, any> = {
+        const updatePayload: Record<string, unknown> = {
           ban_duration: "none",
+          email_confirm: true,
           user_metadata: { ...existingAuth.user_metadata, ...metadataToSave },
           email: cleanEmail,
         };
@@ -241,7 +244,7 @@ export async function POST(request: NextRequest) {
         }
         await supabaseAdmin.auth.admin.updateUserById(existingAuth.id, updatePayload);
       } else {
-        const createPayload: Record<string, any> = {
+        const createPayload: Record<string, unknown> = {
           email: cleanEmail,
           password: password && password.trim() ? password.trim() : (role === "professeur" ? "professeur" : "Etudiant2026!"),
           email_confirm: true,
@@ -251,6 +254,21 @@ export async function POST(request: NextRequest) {
         if (!createErr && createdUser?.user) {
           authUserId = createdUser.user.id;
         }
+      }
+
+      if (authUserId) {
+        try {
+          await supabaseAdmin.from("profiles").upsert({
+            id: authUserId,
+            email: cleanEmail,
+            username: cleanUsername,
+            full_name: cleanFullName,
+            role,
+            telephone: cleanPhone || null,
+            is_active: true,
+            updated_at: new Date().toISOString(),
+          });
+        } catch {}
       }
     } catch (authErr) {
       console.warn("[AUTH-SYNC-WARN]", authErr);

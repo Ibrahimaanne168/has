@@ -168,10 +168,14 @@ export function DashboardLayout({
         localStorage.removeItem("has_current_student_profile_v2");
         localStorage.removeItem("has_current_professeur_profile_v2");
         localStorage.removeItem("has_active_admin_session");
+        localStorage.removeItem("has_auth_role");
+        localStorage.removeItem("has_auth_identifier");
         sessionStorage.clear();
       } catch {
         // ignore
       }
+      window.location.href = "/connexion";
+      return;
     }
     router.push("/connexion");
   };

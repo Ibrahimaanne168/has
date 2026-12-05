@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/service-role";
 // Limitation de débit en mémoire pour empêcher le scraping/l'énumération massive
 const RESOLVE_RATE_LIMIT = new Map<string, { count: number; lastTime: number }>();
 
-function isRateLimited(ip: string, maxRequests = 12, windowMs = 60000): boolean {
+function isRateLimited(ip: string, maxRequests = 30, windowMs = 60000): boolean {
   const now = Date.now();
   const entry = RESOLVE_RATE_LIMIT.get(ip);
   if (!entry) {
@@ -46,32 +46,34 @@ export async function GET(request: NextRequest) {
     const supabaseAdmin = createAdminClient();
     const cleanId = identifier.toLowerCase();
 
-    // 1. Tenter via la table profiles si elle existe
-    try {
-      const { data: profile } = await supabaseAdmin
-        .from("profiles")
-        .select("email, role")
-        .or(`username.ilike.${cleanId},email.ilike.${cleanId}`)
-        .maybeSingle();
-
-      if (profile?.email) {
-        return NextResponse.json({ email: profile.email, role: profile.role });
-      }
-    } catch {
-      // Table profiles potentiellement non encore créée, on bascule sur Supabase Auth
-    }
-
-    // 2. Recherche directe dans la liste des utilisateurs Supabase Auth (admin)
+    // 1. Recherche prioritaire dans Supabase Auth (auth.users est la source réelle pour signInWithPassword)
     const { data: usersData, error: usersError } = await supabaseAdmin.auth.admin.listUsers({
       perPage: 1000,
     });
 
     if (!usersError && usersData?.users) {
+      const cleanPrefix = cleanId.includes("@") ? cleanId.split("@")[0] : cleanId;
+      const isInternalAliasDomain =
+        cleanId.endsWith("@halil-academie.com") ||
+        cleanId.endsWith("@has-academie.online") ||
+        cleanId.endsWith("@has.sn");
+
       const matchedUser = usersData.users.find((u) => {
         const email = (u.email || "").toLowerCase();
         const username = (u.user_metadata?.username || "").toLowerCase();
+        const fullName = (u.user_metadata?.full_name || "").toLowerCase();
+        const matricule = (u.user_metadata?.matricule || "").toLowerCase();
         const prefix = email.split("@")[0];
-        return email === cleanId || username === cleanId || prefix === cleanId;
+        const firstToken = prefix.includes(".") ? prefix.split(".")[0] : "";
+        return (
+          email === cleanId ||
+          username === cleanId ||
+          prefix === cleanId ||
+          (!cleanId.includes("@") && !cleanId.includes(".") && firstToken === cleanId) ||
+          (matricule && matricule === cleanId) ||
+          (fullName && fullName === cleanId) ||
+          (isInternalAliasDomain && prefix === cleanPrefix)
+        );
       });
 
       if (matchedUser?.email) {
@@ -104,6 +106,21 @@ export async function GET(request: NextRequest) {
           role,
         });
       }
+    }
+
+    // 2. Fallback via la table profiles si non trouvé dans auth.users
+    try {
+      const { data: profile } = await supabaseAdmin
+        .from("profiles")
+        .select("email, role")
+        .or(`username.ilike.${cleanId},email.ilike.${cleanId}`)
+        .maybeSingle();
+
+      if (profile?.email) {
+        return NextResponse.json({ email: profile.email, role: profile.role });
+      }
+    } catch {
+      // Table profiles potentiellement non encore créée
     }
 
     // 3. Tenter via la table users (PostgreSQL)
