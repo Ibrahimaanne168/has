@@ -36,7 +36,7 @@ const FILIERES_OPTIONS: Array<"MPI" | "SML" | "MIASS"> = ["MPI", "SML", "MIASS"]
 
 const ENSEIGNANTS_PRESETS = [
   "Administration HAS",
-  "Pape Ibrahima Samb",
+  "Papa Ibrahima Samb",
   "Papa Kady Ba",
   "Ibrahima Anne",
   "Ndiogou Ndiaye",
@@ -70,7 +70,7 @@ const CATALOGUE_MATIERES: Record<
   "Analyse 1 (NB)": {
     niveau: "NB",
     filieres: ["MPI", "SML", "MIASS"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Electricité (NB)": {
     niveau: "NB",
@@ -87,22 +87,22 @@ const CATALOGUE_MATIERES: Record<
   "Analyse 1": {
     niveau: "L1",
     filieres: ["MPI", "SML", "MIASS"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Analyse 2": {
     niveau: "L1",
     filieres: ["MPI", "SML", "MIASS"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Algèbre 1": {
     niveau: "L1",
     filieres: ["MPI", "SML", "MIASS"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Algèbre 2": {
     niveau: "L1",
     filieres: ["MPI", "SML", "MIASS"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Electricité": {
     niveau: "L1",
@@ -149,17 +149,17 @@ const CATALOGUE_MATIERES: Record<
   "Analyse 3": {
     niveau: "L2",
     filieres: ["MPI", "SML", "MIASS"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Analyse 4": {
     niveau: "L2",
     filieres: ["MPI", "MIASS"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Probabilité": {
     niveau: "L2",
     filieres: ["MPI", "MIASS"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Électromagnétismes": {
     niveau: "L2",
@@ -179,12 +179,12 @@ const CATALOGUE_MATIERES: Record<
   "Algèbre 3": {
     niveau: "L2",
     filieres: ["MPI", "SML", "MIASS"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Analyse Numérique Matricielle": {
     niveau: "L2",
     filieres: ["MPI", "SML"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Programmation Orientée Objet Python": {
     niveau: "L2",
@@ -214,7 +214,7 @@ const CATALOGUE_MATIERES: Record<
   "Probabilités et Statistiques": {
     niveau: "L2",
     filieres: ["MPI", "SML", "MIASS"],
-    professeurDefaut: "Pape Ibrahima Samb",
+    professeurDefaut: "Papa Ibrahima Samb",
   },
   "Economie": {
     niveau: "L2",
@@ -477,7 +477,7 @@ export default function AdminEDTPage() {
     setFormDebut(s.heure_debut || "21:00");
     setFormFin(s.heure_fin || "23:00");
     setFormMatiere(s.matiere_nom);
-    setFormEnseignant(s.professeur_nom || "Pape Ibrahima Samb");
+    setFormEnseignant(s.professeur_nom || "Papa Ibrahima Samb");
     setFormMeetUrl(s.meet_url || "");
     setModalOpen(true);
   };

@@ -52,7 +52,7 @@ export const translations = {
 
     // Section Mot du Directeur
     director_kicker: "Mot du Directeur",
-    director_name: "Pape Ibrahima Samb",
+    director_name: "Papa Ibrahima Samb",
     director_title: "Directeur — HAS",
     director_quote:
       "« Notre mission : donner à chaque étudiant les clés méthodologiques et scientifiques de sa réussite. »",
@@ -224,7 +224,7 @@ export const translations = {
 
     // Section Mot du Directeur
     director_kicker: "Director's Address",
-    director_name: "Pape Ibrahima Samb",
+    director_name: "Papa Ibrahima Samb",
     director_title: "Director — HAS",
     director_quote:
       "“Our mission: empowering every student with the methodological and scientific mastery for success.”",

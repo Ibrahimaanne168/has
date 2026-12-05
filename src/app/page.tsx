@@ -212,7 +212,7 @@ export default function HomePage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/images/directeur-pape-ibrahima-samb.jpg"
-                    alt="Pape Ibrahima Samb — Directeur de Halil Académie Scientifique"
+                    alt="Papa Ibrahima Samb — Directeur de Halil Académie Scientifique"
                     className="w-full h-full object-cover object-top"
                   />
                 </div>
