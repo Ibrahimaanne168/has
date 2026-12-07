@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
 import { createAdminClient } from "@/lib/supabase/service-role";
-import { DEFAULT_SEANCES_EDT } from "@/lib/academicStorage";
+import { DEFAULT_SEANCES_EDT, normalizeNBSeance } from "@/lib/academicStorage";
 import { SeanceEDT } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -156,9 +156,10 @@ export async function GET() {
       Date.now() - lastSeancesFetchTime < SEANCES_CACHE_TTL_MS
     ) {
       const hasNBInMem = memorySeancesStore.some((s) => s.niveau === "NB");
-      const servedList = hasNBInMem
+      const servedList = (hasNBInMem
         ? memorySeancesStore
-        : [...memorySeancesStore, ...DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB")];
+        : [...memorySeancesStore, ...DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB")]
+      ).map(normalizeNBSeance);
       return NextResponse.json(
         {
           success: true,
@@ -207,15 +208,17 @@ export async function GET() {
     const cleanedList = baseList
       .filter((s) => s && s.id && !obsoleteIds.has(s.id))
       .map((s) =>
-        s.professeur_id === "prof-jp-ndong" ||
-        s.professeur_nom === "Jp" ||
-        s.professeur_nom === "Jean Pierre Ndong (JP)"
-          ? {
-              ...s,
-              professeur_nom: "Jean Pierre Ndong",
-              professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817",
-            }
-          : s
+        normalizeNBSeance(
+          s.professeur_id === "prof-jp-ndong" ||
+            s.professeur_nom === "Jp" ||
+            s.professeur_nom === "Jean Pierre Ndong (JP)"
+            ? {
+                ...s,
+                professeur_nom: "Jean Pierre Ndong",
+                professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817",
+              }
+            : s
+        )
       );
 
     // Garantir la présence des cours Nouveaux Bacheliers (NB) même si le manifeste cloud date d'avant NB

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { AlertCircle, Calendar, Clock, X } from "lucide-react";
 import { useCurrentUser } from "@/lib/useCurrentUser";
-import { getStudentPaymentStatus, StudentPaymentStatus } from "@/lib/paymentValidation";
+import { getPaymentWarningState, getStudentPaymentStatus, StudentPaymentStatus } from "@/lib/paymentValidation";
 
 interface PaymentReminderBannerProps {
   className?: string;
@@ -29,6 +29,7 @@ export function PaymentReminderBanner({ className = "", forceShow = false }: Pay
 
   if (!paymentStatus) return null;
   if (dismissed && !forceShow) return null;
+  if (user && getPaymentWarningState(user).isWarningActive) return null;
 
   const shouldShowReminder = paymentStatus.isReminderActive || forceShow;
   const isExpired = paymentStatus.isExpired;

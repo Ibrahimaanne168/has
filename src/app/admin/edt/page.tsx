@@ -62,22 +62,22 @@ const CATALOGUE_MATIERES: Record<
     professeurDefaut: "Administration HAS",
   },
   // --- NOUVEAUX BACHELIERS (NB) ---
-  "Algorithme et programmation": {
+  "Algorithme et programmation - NB": {
     niveau: "NB",
     filieres: ["MPI", "SML", "MIASS"],
     professeurDefaut: "Ibrahima Anne",
   },
-  "Analyse 1 (NB)": {
+  "Analyse 1 - NB": {
     niveau: "NB",
     filieres: ["MPI", "SML", "MIASS"],
     professeurDefaut: "Papa Ibrahima Samb",
   },
-  "Electricité (NB)": {
+  "Electricité - NB": {
     niveau: "NB",
     filieres: ["MPI", "SML"],
     professeurDefaut: "Ndiogou Ndiaye",
   },
-  "Economie (NB)": {
+  "Economie - NB": {
     niveau: "NB",
     filieres: ["MIASS"],
     professeurDefaut: "Jean Pierre Ndong",

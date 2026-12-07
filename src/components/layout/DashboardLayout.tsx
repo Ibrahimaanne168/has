@@ -489,7 +489,7 @@ export function DashboardLayout({
       {role === "etudiant" && warningState.isWarningActive && (
         <div
           role="alert"
-          className="w-full bg-red-600 text-white border-b-2 border-red-800 px-4 py-3 shadow-md z-40"
+          className="w-full bg-[#8B0000] text-white border-b-2 border-[#4A0404] px-4 py-3 shadow-md z-40"
         >
           <div className="max-w-[1060px] mx-auto flex items-center justify-center gap-2.5 text-center">
             <AlertTriangle className="w-5 h-5 text-white shrink-0" strokeWidth={2.2} />

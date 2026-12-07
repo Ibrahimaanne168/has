@@ -136,10 +136,10 @@ export const MOCK_MATIERES: Matiere[] = [
   { id: "25", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT025", name: "Magnétostatique", coefficient: 3, credits_ects: 4, description: "Champs magnétiques stationnaires, loi de Biot-Savart, dipôles magnétiques et théorème d'Ampère.", niveau: "L1", semestre: "S2", classes: ["L1-MPI", "L1-SML"] },
   { id: "26", filiere_id: "33333333-3333-3333-3333-333333333333", code: "MAT026", name: "Finance des entreprises", coefficient: 2, credits_ects: 4, description: "Analyse financière, rentabilité, structure du capital, investissements et flux de trésorerie.", niveau: "L1", semestre: "S2", classes: ["L1-MIASS"] },
   // Matières officielles Nouveaux Bacheliers (NB) alignées sur l'emploi du temps NB
-  { id: "nb-1", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT027", name: "Algorithme et programmation", coefficient: 3, credits_ects: 5, description: "Initiation à l'algorithmique, structures de base et programmation Python pour les Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML", "NB-MIASS"], professeur_id: "32e74ddd-3e79-410a-8a87-4bfdff1fc099" },
-  { id: "nb-2", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT028", name: "Analyse 1", coefficient: 4, credits_ects: 6, description: "Suites réelles, fonctions, limites et dérivabilité — programme préparatoire Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML", "NB-MIASS"], professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23" },
-  { id: "nb-3", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT029", name: "Electricité", coefficient: 3, credits_ects: 4, description: "Électrocinétique, lois d'Ohm et de Kirchhoff, théorèmes fondamentaux pour les Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML"], professeur_id: "25013b47-9a78-4f97-8552-977450abdad2" },
-  { id: "nb-4", filiere_id: "33333333-3333-3333-3333-333333333333", code: "MAT030", name: "Economie", coefficient: 2, credits_ects: 3, description: "Introduction à l'analyse économique pour les Nouveaux Bacheliers de la filière MIASS.", niveau: "NB", semestre: "S1", classes: ["NB-MIASS"], professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817" },
+  { id: "nb-1", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT027", name: "Algorithme et programmation - NB", coefficient: 3, credits_ects: 5, description: "Initiation à l'algorithmique, structures de base et programmation Python pour les Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML", "NB-MIASS"], professeur_id: "32e74ddd-3e79-410a-8a87-4bfdff1fc099" },
+  { id: "nb-2", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT028", name: "Analyse 1 - NB", coefficient: 4, credits_ects: 6, description: "Suites réelles, fonctions, limites et dérivabilité — programme préparatoire Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML", "NB-MIASS"], professeur_id: "4ca84133-856c-4e87-8ca5-31eabe0fcc23" },
+  { id: "nb-3", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT029", name: "Electricité - NB", coefficient: 3, credits_ects: 4, description: "Électrocinétique, lois d'Ohm et de Kirchhoff, théorèmes fondamentaux pour les Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML"], professeur_id: "25013b47-9a78-4f97-8552-977450abdad2" },
+  { id: "nb-4", filiere_id: "33333333-3333-3333-3333-333333333333", code: "MAT030", name: "Economie - NB", coefficient: 2, credits_ects: 3, description: "Introduction à l'analyse économique pour les Nouveaux Bacheliers de la filière MIASS.", niveau: "NB", semestre: "S1", classes: ["NB-MIASS"], professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817" },
   { id: "nb-5", filiere_id: "11111111-1111-1111-1111-111111111111", code: "MAT031", name: "Mécanique du point - NB", coefficient: 3, credits_ects: 5, description: "Cinématique du point matériel et lois fondamentales de Newton — programme préparatoire Nouveaux Bacheliers.", niveau: "NB", semestre: "S1", classes: ["NB-MPI", "NB-SML"], professeur_id: "b3624bdb-2544-4995-989d-fc38e478d256" },
 ];
 
@@ -178,7 +178,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
       { id: 20, nom: "Probabilité", code: "MAT020", niveau: "L2", classes: ["L2 MPI", "L2 MIASS"] },
       { id: 5, nom: "Algèbre 3", code: "MAT005", niveau: "L2", classes: ["L2 MPI", "L2 SML", "L2 MIASS"] },
       { id: 7, nom: "Analyse Numérique Matricielle", code: "MAT007", niveau: "L2", classes: ["L2 MPI", "L2 SML"] },
-      { id: "nb-2", nom: "Analyse 1", code: "MAT028", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
+      { id: "nb-2", nom: "Analyse 1 - NB", code: "MAT028", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
     ],
   },
   {
@@ -206,7 +206,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
     matieres: [
       { id: 1, nom: "Programmation Orientée Objet Python", code: "MAT001", niveau: "L2", classes: ["L2 MPI", "L2 SML", "L2 MIASS"] },
       { id: 2, nom: "Base de données", code: "MAT002", niveau: "L2", classes: ["L2 MPI"] },
-      { id: "nb-1", nom: "Algorithme et programmation", code: "MAT027", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
+      { id: "nb-1", nom: "Algorithme et programmation - NB", code: "MAT027", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
     ],
   },
   {
@@ -240,7 +240,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
       { id: 17, nom: "Magnétostatique et Régime Variable", code: "MAT017", niveau: "L2", classes: ["L2 MPI", "L2 SML"] },
       { id: 18, nom: "Optique Géométrique", code: "MAT018", niveau: "L1", classes: ["L1 MPI", "L1 SML"] },
       { id: 6, nom: "Thermodynamique", code: "MAT006", niveau: "L2", classes: ["L2 MPI", "L2 SML"] },
-      { id: "nb-3", nom: "Electricité", code: "MAT029", niveau: "NB", classes: ["NB MPI", "NB SML"] },
+      { id: "nb-3", nom: "Electricité - NB", code: "MAT029", niveau: "NB", classes: ["NB MPI", "NB SML"] },
     ],
   },
   {
@@ -377,8 +377,8 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
     niveaux: ["NB", "L1"],
     classes: ["NB MPI", "NB SML", "NB MIASS"],
     matieres: [
-      { id: 9, nom: "Analyse 1", code: "MAT009", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
-      { id: 10, nom: "Algèbre 1", code: "MAT010", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
+      { id: 9, nom: "Analyse 1 - NB", code: "MAT009", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
+      { id: 10, nom: "Algèbre 1 - NB", code: "MAT010", niveau: "NB", classes: ["NB MPI", "NB SML", "NB MIASS"] },
     ],
   },
   {
@@ -405,7 +405,7 @@ export const MOCK_PROFESSEURS: ProfesseurProfile[] = [
     niveaux: ["NB", "L1"],
     classes: ["NB MIASS", "L1 MIASS"],
     matieres: [
-      { id: "nb-4", nom: "Economie", code: "MAT030", niveau: "NB", classes: ["NB MIASS"] },
+      { id: "nb-4", nom: "Economie - NB", code: "MAT030", niveau: "NB", classes: ["NB MIASS"] },
       { id: 14, nom: "Economie Générale", code: "MAT014", niveau: "L1", classes: ["L1 MIASS"] },
     ],
   },

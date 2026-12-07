@@ -4,7 +4,7 @@ import path from "path";
 import { createAdminClient } from "@/lib/supabase/service-role";
 import { Cours } from "@/lib/types";
 import { MOCK_MATIERES, MOCK_CLASSES, MOCK_PROFESSEURS } from "@/lib/data/mock-data";
-import { normalizeKalidouMechanicsCourse } from "@/lib/academicStorage";
+import { normalizeKalidouMechanicsCourses, normalizeNBCourses } from "@/lib/academicStorage";
 
 export const dynamic = "force-dynamic";
 
@@ -184,9 +184,11 @@ export async function GET() {
       });
     }
 
-    const allCourses = Array.from(map.values())
-      .map(normalizeKalidouMechanicsCourse)
-      .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+    const allCourses = normalizeNBCourses(
+      normalizeKalidouMechanicsCourses(Array.from(map.values()))
+    ).sort(
+      (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+    );
 
     memoryCourses = allCourses;
 
@@ -249,15 +251,17 @@ export async function POST(request: NextRequest) {
     // 2. Ajouter ou mettre à jour les nouveaux cours
     itemsToSave.forEach((c) => {
       memoryDeletedIds.delete(c.id);
-      const normalizedCourse = normalizeKalidouMechanicsCourse({
+      const safeCourse: Cours = {
         ...c,
         updated_at: c.updated_at || new Date().toISOString(),
         file_url: c.file_url || "https://dcjfjhwdfnyiwfagfcwx.supabase.co/storage/v1/object/public/cours-supports/default-cours.pdf",
-      });
-      map.set(normalizedCourse.id, normalizedCourse);
+      };
+      map.set(safeCourse.id, safeCourse);
     });
 
-    const updatedList = Array.from(map.values()).sort(
+    const updatedList = normalizeNBCourses(
+      normalizeKalidouMechanicsCourses(Array.from(map.values()))
+    ).sort(
       (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
     );
 

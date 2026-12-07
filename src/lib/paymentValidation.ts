@@ -208,7 +208,7 @@ export function getStudentPaymentStatus(
 }
 
 export const PAYMENT_WARNING_BANNER_MESSAGE =
-  "Si vous ne renouvelez pas votre paiement d'ici le 11 de ce mois — votre compte sera supprimé.";
+  "Si vous ne renouvellez pas votre paiement d'ici le 11 de ce mois - votre compte sera supprimé";
 
 export const PAYMENT_BLOCKED_SCREEN_MESSAGE = "Vous ne pouvez pas accéder à HAS";
 
