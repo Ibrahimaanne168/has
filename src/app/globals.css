@@ -272,3 +272,9 @@ html.has-splash-pending body {
 .has-splash-glow {
   opacity: 0;
 }
+
+@media print {
+  .has-no-print-reader {
+    display: none !important;
+  }
+}
