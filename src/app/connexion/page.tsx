@@ -201,8 +201,11 @@ function ConnexionForm() {
           return;
         }
 
-        // Si c'est un étudiant validé mais dont le paiement mensuel a expiré (1 mois écoulé)
-        if (isEtudiant) {
+        // Si c'est un étudiant validé mais dont le paiement mensuel a expiré (sauf si avertissement/blocage dédié actif sur /etudiant)
+        const hasPaymentWarning =
+          meta.payment_warning_active === true || fetchedProfile?.payment_warning_active === true;
+
+        if (isEtudiant && !hasPaymentWarning) {
           const paymentCheck = getStudentPaymentStatus({
             created_at: data.user.created_at,
             ...meta,

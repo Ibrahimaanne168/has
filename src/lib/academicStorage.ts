@@ -121,10 +121,68 @@ export function resolveCoursePrimaryClasse(
   return MOCK_CLASSES.find((c) => c.niveau === niveau) || MOCK_CLASSES[0];
 }
 
+export function normalizeKalidouMechanicsCourse(course: Cours): Cours {
+  if (!course) return course;
+
+  const profId = (course.professeur_id || course.professeur?.id || "").toLowerCase();
+  const profName = (course.professeur?.full_name || "").toLowerCase();
+  const profEmail = (course.professeur?.email || "").toLowerCase();
+  const profUsername = (course.professeur?.username || "").toLowerCase();
+
+  const isKalidou =
+    profId === "b3624bdb-2544-4995-989d-fc38e478d256" ||
+    profName.includes("kalidou") ||
+    profEmail.includes("kalidou") ||
+    profUsername === "kalidou";
+
+  if (!isKalidou) return course;
+
+  const text = `${course.matiere?.name || ""} ${course.title || ""} ${course.file_name || ""}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  if (!text.includes("mecanique")) return course;
+
+  const nbMecaMat = MOCK_MATIERES.find((m) => m.id === "nb-5") || {
+    id: "nb-5",
+    filiere_id: "11111111-1111-1111-1111-111111111111",
+    code: "MAT031",
+    name: "Mécanique du point - NB",
+    coefficient: 3,
+    credits_ects: 5,
+    description:
+      "Cinématique du point matériel et lois fondamentales de Newton — programme préparatoire Nouveaux Bacheliers.",
+    niveau: "NB",
+    semestre: "S1",
+    classes: ["NB-MPI", "NB-SML"],
+  };
+
+  const existingNbClasses = (course.classes || [])
+    .map(normalizeClasseCode)
+    .filter((c) => c.startsWith("NB"));
+  const targetClasses = existingNbClasses.length > 0 ? existingNbClasses : ["NB-MPI", "NB-SML"];
+  const primaryClasse = resolveCoursePrimaryClasse(targetClasses, MOCK_CLASSES);
+
+  return {
+    ...course,
+    matiere_id: nbMecaMat.id,
+    classe_id: primaryClasse.id,
+    classes: targetClasses,
+    matiere: {
+      ...nbMecaMat,
+      classes: targetClasses,
+    },
+    classe: primaryClasse,
+  };
+}
+
 // === GESTION DES COURS & CHAPITRES (ADMINISTRATION & PROFESSEURS) ===
 export function getStoredCourses(): Cours[] {
   const deletedIds = getDeletedCourseIds();
-  return getStorageItem<Cours[]>(STORAGE_KEYS.COURS, []).filter((c) => c && c.id && !deletedIds.has(c.id));
+  return getStorageItem<Cours[]>(STORAGE_KEYS.COURS, [])
+    .filter((c) => c && c.id && !deletedIds.has(c.id))
+    .map(normalizeKalidouMechanicsCourse);
 }
 
 function upsertCourseInLocalStorage(course: Cours): boolean {
@@ -222,23 +280,24 @@ export async function syncCoursesWithServer(): Promise<Cours[]> {
       // 1. Initialiser avec les cours du serveur (source de vérité cloud multi-appareils)
       data.courses.forEach((sc: Cours) => {
         if (sc && sc.id && !deletedIds.has(sc.id)) {
-          map.set(sc.id, sc);
+          map.set(sc.id, normalizeKalidouMechanicsCourse(sc));
         }
       });
 
       // 2. Préserver les créations/modifications locales plus récentes non encore propagées
       local.forEach((lc: Cours) => {
         if (!lc || !lc.id || deletedIds.has(lc.id)) return;
-        const existing = map.get(lc.id);
+        const normalizedLocal = normalizeKalidouMechanicsCourse(lc);
+        const existing = map.get(normalizedLocal.id);
         if (!existing) {
-          map.set(lc.id, lc);
-          void pushCourseToServer(lc);
+          map.set(normalizedLocal.id, normalizedLocal);
+          void pushCourseToServer(normalizedLocal);
         } else {
-          const localTime = new Date(lc.updated_at || lc.created_at || 0).getTime();
+          const localTime = new Date(normalizedLocal.updated_at || normalizedLocal.created_at || 0).getTime();
           const serverTime = new Date(existing.updated_at || existing.created_at || 0).getTime();
           if (localTime > serverTime) {
-            map.set(lc.id, lc);
-            void pushCourseToServer(lc);
+            map.set(normalizedLocal.id, normalizedLocal);
+            void pushCourseToServer(normalizedLocal);
           }
         }
       });
@@ -543,10 +602,36 @@ export function getStoredProfesseurs(): Professeur[] {
     } catch { }
   }
 
-  return cleaned.map((p) => ({
-    ...p,
-    specialite: deduceSpecialiteFromMatieres(p.matieres, p.specialite),
-  }));
+  return cleaned.map((p) => {
+    const isKalidou =
+      p.id?.toLowerCase() === "b3624bdb-2544-4995-989d-fc38e478d256" ||
+      p.username?.toLowerCase() === "kalidou";
+    if (isKalidou) {
+      const existingMats = p.matieres || [];
+      const hasNbMeca = existingMats.some(
+        (pm) => String(pm.id) === "nb-5" || pm.code?.toUpperCase() === "MAT031"
+      );
+      if (!hasNbMeca) {
+        const nextMats = [
+          ...existingMats,
+          { id: "nb-5", nom: "Mécanique du point - NB", code: "MAT031", niveau: "NB", classes: ["NB MPI", "NB SML"] },
+        ];
+        const nextClasses = Array.from(new Set([...(p.classes || []), "NB MPI", "NB SML"]));
+        const nextNiveaux = Array.from(new Set([...(p.niveaux || []), "NB"]));
+        return {
+          ...p,
+          matieres: nextMats,
+          classes: nextClasses,
+          niveaux: nextNiveaux,
+          specialite: deduceSpecialiteFromMatieres(nextMats, p.specialite),
+        };
+      }
+    }
+    return {
+      ...p,
+      specialite: deduceSpecialiteFromMatieres(p.matieres, p.specialite),
+    };
+  });
 }
 
 export function saveProfesseur(prof: Professeur): void {
@@ -1357,25 +1442,6 @@ export function getAccessibleSalons(
       updated_at: "2026-11-27T12:00:00.000Z",
     },
     {
-      id: "seance-has-nb-mecanique-mercredi",
-      classe_id: "promo-nb",
-      classe_nom: "Nouveaux Bacheliers",
-      semestre: "Session Préparatoire",
-      jour: "Mercredi",
-      heure_debut: "21:00",
-      heure_fin: "23:00",
-      matiere_nom: "Mécanique du point - NB",
-      matiere_code: "MAT031",
-      professeur_nom: "Kalidou Ba",
-      professeur_id: "b3624bdb-2544-4995-989d-fc38e478d256",
-      type_seance: "COURS",
-      meet_url: null,
-      niveau: "NB",
-      filieres: ["MPI", "SML"],
-      created_at: "2026-12-05T18:35:00.000Z",
-      updated_at: "2026-12-05T18:35:00.000Z",
-    },
-    {
       id: "seance-has-nb-electricite-vendredi",
       classe_id: "promo-nb",
       classe_nom: "Nouveaux Bacheliers",
@@ -1537,21 +1603,6 @@ export function getAccessibleSalons(
     const nbDefaults = DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB" && !deletedSet.has(s.id));
     if (!list.some((s) => s.niveau === "NB")) {
       nbDefaults.forEach((nb) => list.push({ ...nb }));
-      return;
-    }
-
-    const mecNb = nbDefaults.find((s) => s.id === "seance-has-nb-mecanique-mercredi");
-    if (
-      mecNb &&
-      !list.some(
-        (s) =>
-          s.id === mecNb.id ||
-          (s.niveau === "NB" &&
-            s.jour === "Mercredi" &&
-            (s.matiere_nom || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("mecanique"))
-      )
-    ) {
-      list.push({ ...mecNb });
     }
   }
 
@@ -1570,6 +1621,7 @@ export function getAccessibleSalons(
       "seance-has-l1-economie",
       "seance-has-l1-partage-info",
       "seance-has-l2-partage-info",
+      "seance-has-nb-mecanique-mercredi",
     ]);
 
     const filtered = baseList.filter((s) => !obsoleteIds.has(s.id) && !deletedSet.has(s.id));
@@ -1722,6 +1774,7 @@ export function getAccessibleSalons(
           "seance-has-l2-analyse3",
           "seance-has-l1-electricite",
           "seance-has-l1-economie",
+          "seance-has-nb-mecanique-mercredi",
         ]);
         const cleaned = serverSeances.filter((s) => !obsoleteIds.has(s.id));
 

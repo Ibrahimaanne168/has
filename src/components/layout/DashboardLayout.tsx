@@ -26,6 +26,7 @@ import {
   Film,
   ExternalLink,
   ShoppingBag,
+  AlertTriangle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { ConcentricCircles } from "@/components/ui/ConcentricCircles";
@@ -34,6 +35,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { DriveRecordingsModal, GoogleDriveIcon } from "@/components/cours/DriveRecordingsModal";
 import { DRIVE_RECORDINGS } from "@/lib/driveLinks";
 import { UserRole } from "@/lib/types";
+import { getPaymentWarningState } from "@/lib/paymentValidation";
 
 interface NavItem {
   label: string;
@@ -67,6 +69,64 @@ export function DashboardLayout({
   const router = useRouter();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [driveModalOpen, setDriveModalOpen] = useState(false);
+  const [paymentWarningData, setPaymentWarningData] = useState<{
+    payment_warning_active?: boolean;
+    payment_warning_deadline?: string | null;
+  } | null>(null);
+
+  React.useEffect(() => {
+    if (role !== "etudiant") return;
+    let active = true;
+
+    const readLocalWarning = () => {
+      try {
+        const cached = localStorage.getItem("has_current_student_profile_v2");
+        if (cached) {
+          const p = JSON.parse(cached);
+          if (p && typeof p === "object") {
+            setPaymentWarningData({
+              payment_warning_active: p.payment_warning_active === true,
+              payment_warning_deadline: p.payment_warning_deadline || null,
+            });
+            return;
+          }
+        }
+      } catch {}
+    };
+
+    const syncWarningFromSupabase = async () => {
+      try {
+        const { createClient } = await import("@/lib/supabase/client");
+        const supabase = createClient();
+        const { data: { user: authUser } } = await supabase.auth.getUser();
+        if (authUser && active) {
+          const meta = authUser.user_metadata || {};
+          if (meta.role === "etudiant" || !meta.role) {
+            setPaymentWarningData({
+              payment_warning_active: meta.payment_warning_active === true,
+              payment_warning_deadline: (meta.payment_warning_deadline as string | null) || null,
+            });
+          }
+        }
+      } catch {}
+    };
+
+    readLocalWarning();
+    void syncWarningFromSupabase();
+
+    window.addEventListener("has_academic_storage_updated", readLocalWarning);
+    return () => {
+      active = false;
+      window.removeEventListener("has_academic_storage_updated", readLocalWarning);
+    };
+  }, [role]);
+
+  const warningState = React.useMemo(() => {
+    if (role !== "etudiant") {
+      return getPaymentWarningState(null);
+    }
+    return getPaymentWarningState(paymentWarningData);
+  }, [role, paymentWarningData]);
 
   // Détection du niveau strict pour l'étudiant (L1 ne voit que L1, L2 que L2, NB que NB)
   const isNB = React.useMemo(() => {
@@ -402,9 +462,43 @@ export function DashboardLayout({
     </div>
   );
 
+  if (role === "etudiant" && warningState.isDeadlinePassed) {
+    return (
+      <div className="min-h-screen w-full bg-white flex flex-col items-center justify-center px-6 py-12 text-center">
+        <div className="w-20 h-20 rounded-full border-4 border-red-600 flex items-center justify-center mb-6">
+          <X className="w-11 h-11 text-red-600" strokeWidth={2.5} />
+        </div>
+        <p className="font-serif text-xl sm:text-2xl font-bold text-slate-900">
+          {warningState.blockedMessage}
+        </p>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="mt-8 text-xs font-medium text-slate-500 hover:text-slate-900 underline underline-offset-4 cursor-pointer"
+        >
+          Se déconnecter
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
       <NotificationBanner />
+
+      {role === "etudiant" && warningState.isWarningActive && (
+        <div
+          role="alert"
+          className="w-full bg-red-600 text-white border-b-2 border-red-800 px-4 py-3 shadow-md z-40"
+        >
+          <div className="max-w-[1060px] mx-auto flex items-center justify-center gap-2.5 text-center">
+            <AlertTriangle className="w-5 h-5 text-white shrink-0" strokeWidth={2.2} />
+            <p className="text-xs sm:text-sm font-bold tracking-tight leading-snug">
+              {warningState.warningMessage}
+            </p>
+          </div>
+        </div>
+      )}
 
       <header className="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-[#e6ebf2] dark:border-[#263241] transition-colors">
         <div className="px-3 sm:px-6 lg:px-8">

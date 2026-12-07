@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { getStudentPaymentStatus } from "@/lib/paymentValidation";
+import { getStudentPaymentStatus, getPaymentWarningState } from "@/lib/paymentValidation";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
@@ -187,21 +187,35 @@ export async function middleware(request: NextRequest) {
     }
 
     // 2. Vérification de l'échéance mensuelle de paiement (1 mois révolu)
-    const paymentCheck = getStudentPaymentStatus({
-      created_at: user.created_at,
-      ...meta,
-      ...profileData,
+    // Si un avertissement admin ("d'ici le 11 de ce mois") est actif, on laisse accéder à /etudiant/*
+    // afin d'afficher le bandeau rouge (avant échéance) ou l'écran blanc bloqué (après échéance).
+    const warningState = getPaymentWarningState({
+      payment_warning_active: Boolean(
+        meta.payment_warning_active === true || profileData?.payment_warning_active === true
+      ),
+      payment_warning_deadline:
+        (meta.payment_warning_deadline as string | null | undefined) ||
+        (profileData?.payment_warning_deadline as string | null | undefined) ||
+        null,
     });
 
-    if (paymentCheck.isExpired) {
-      const loginUrl = new URL("/connexion", request.url);
-      loginUrl.searchParams.set(
-        "error",
-        `Votre accès a expiré le ${paymentCheck.formattedExpirationDate} (échéance mensuelle de paiement). Veuillez renouveler votre paiement auprès de l'administration pour que l'administrateur valide votre réactivation.`
-      );
-      const redirectRes = NextResponse.redirect(loginUrl);
-      response.cookies.getAll().forEach((c) => redirectRes.cookies.set(c.name, c.value));
-      return redirectRes;
+    if (!warningState.isWarningActive) {
+      const paymentCheck = getStudentPaymentStatus({
+        created_at: user.created_at,
+        ...meta,
+        ...profileData,
+      });
+
+      if (paymentCheck.isExpired) {
+        const loginUrl = new URL("/connexion", request.url);
+        loginUrl.searchParams.set(
+          "error",
+          `Votre accès a expiré le ${paymentCheck.formattedExpirationDate} (échéance mensuelle de paiement). Veuillez renouveler votre paiement auprès de l'administration pour que l'administrateur valide votre réactivation.`
+        );
+        const redirectRes = NextResponse.redirect(loginUrl);
+        response.cookies.getAll().forEach((c) => redirectRes.cookies.set(c.name, c.value));
+        return redirectRes;
+      }
     }
   }
 

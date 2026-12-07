@@ -25,6 +25,9 @@ export interface Profile {
   date_validation_paiement?: string | null;
   date_expiration_paiement?: string | null;
   statut_paiement?: "a_jour" | "en_attente_renouvellement" | "expire";
+  payment_warning_active?: boolean;
+  payment_warning_deadline?: string | null;
+  payment_warning_sent_at?: string | null;
   created_at: string;
   updated_at: string;
   // Relations jointes optionnelles

@@ -9,6 +9,8 @@ import {
   getStudentPaymentStatus,
   calculateNextRenewalExpiration,
   formatPaymentDateFull,
+  getMonthlyEleventhDeadlineISO,
+  getPaymentWarningState,
 } from "@/lib/paymentValidation";
 
 async function verifyAdminCaller(): Promise<{ authorized: boolean; error?: string; status?: number }> {
@@ -32,6 +34,7 @@ async function verifyAdminCaller(): Promise<{ authorized: boolean; error?: strin
     const isDirectAdmin =
       role === "admin" ||
       email.includes("admin") ||
+      email.startsWith("ibou@") ||
       email.startsWith("halil@") ||
       email.startsWith("direction@") ||
       email.endsWith("@has-internal.local");
@@ -95,6 +98,9 @@ export async function GET(request: NextRequest) {
               date_validation_paiement: meta.date_validation_paiement || (isActive ? u.created_at : null),
               date_expiration_paiement: meta.date_expiration_paiement || null,
               statut_paiement: meta.statut_paiement || null,
+              payment_warning_active: meta.payment_warning_active === true,
+              payment_warning_deadline: meta.payment_warning_deadline || null,
+              payment_warning_sent_at: meta.payment_warning_sent_at || null,
               created_at: u.created_at,
             });
           }
@@ -133,6 +139,9 @@ export async function GET(request: NextRequest) {
             date_validation_paiement: p.date_validation_paiement || existing.date_validation_paiement || null,
             date_expiration_paiement: p.date_expiration_paiement || existing.date_expiration_paiement || null,
             statut_paiement: p.statut_paiement || existing.statut_paiement || null,
+            payment_warning_active: existing.payment_warning_active === true || p.payment_warning_active === true,
+            payment_warning_deadline: existing.payment_warning_deadline || p.payment_warning_deadline || null,
+            payment_warning_sent_at: existing.payment_warning_sent_at || p.payment_warning_sent_at || null,
           });
         }
       }
@@ -140,11 +149,15 @@ export async function GET(request: NextRequest) {
 
     const studentsList = Array.from(studentsMap.values()).map((s) => {
       const pStat = getStudentPaymentStatus(s);
+      const wStat = getPaymentWarningState(s);
       return {
         ...s,
         date_validation_paiement: s.date_validation_paiement || (pStat.validationDate ? pStat.validationDate.toISOString() : null),
         date_expiration_paiement: pStat.expirationDate.toISOString(),
-        statut_paiement: pStat.isExpired ? "expire" : "a_jour",
+        statut_paiement: wStat.isDeadlinePassed ? "expire" : pStat.isExpired ? "expire" : "a_jour",
+        payment_warning_active: wStat.isWarningActive,
+        payment_warning_deadline: wStat.deadlineDate ? wStat.deadlineDate.toISOString() : null,
+        is_payment_warning_expired: wStat.isDeadlinePassed,
         payment_info: pStat,
       };
     }).sort(
@@ -350,6 +363,76 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    if (action === "send_payment_warning" || action === "clear_payment_warning") {
+      if (!studentId) {
+        return NextResponse.json({ error: "Identifiant étudiant requis." }, { status: 400 });
+      }
+      const isSending = action === "send_payment_warning";
+      const deadlineIso = isSending ? (body.deadline || getMonthlyEleventhDeadlineISO()) : null;
+      const sentAtIso = isSending ? new Date().toISOString() : null;
+
+      let targetName = "Étudiant";
+      let targetEmailAddr: string | null = email || null;
+
+      try {
+        const { data: userCurrent } = await supabaseAdmin.auth.admin.getUserById(studentId);
+        if (userCurrent?.user) {
+          const currentMeta = userCurrent.user.user_metadata || {};
+          targetName = currentMeta.full_name || currentMeta.fullName || userCurrent.user.email || "Étudiant";
+          targetEmailAddr = userCurrent.user.email || targetEmailAddr;
+
+          const updatedMeta: Record<string, unknown> = {
+            ...currentMeta,
+            payment_warning_active: isSending,
+            payment_warning_deadline: deadlineIso,
+            payment_warning_sent_at: sentAtIso,
+          };
+
+          await supabaseAdmin.auth.admin.updateUserById(studentId, {
+            user_metadata: updatedMeta,
+          });
+        }
+      } catch (authErr) {
+        console.warn("[PAYMENT-WARNING-AUTH-ERR]", authErr);
+      }
+
+      try {
+        await supabaseAdmin
+          .from("profiles")
+          .update({
+            payment_warning_active: isSending,
+            payment_warning_deadline: deadlineIso,
+            payment_warning_sent_at: sentAtIso,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", studentId);
+      } catch {
+        // Colonnes optionnelles dans profiles
+      }
+
+      try {
+        await supabaseAdmin.from("audit_logs").insert({
+          action: isSending ? "AVERTISSEMENT_PAIEMENT_ETUDIANT" : "ANNULATION_AVERTISSEMENT_PAIEMENT",
+          details: {
+            student_id: studentId,
+            email: targetEmailAddr,
+            payment_warning_deadline: deadlineIso,
+          },
+          ip_address: request.headers.get("x-forwarded-for") || "admin",
+        });
+      } catch {}
+
+      return NextResponse.json({
+        success: true,
+        action: isSending ? "warning_sent" : "warning_cleared",
+        payment_warning_active: isSending,
+        payment_warning_deadline: deadlineIso,
+        message: isSending
+          ? `Avertissement de paiement envoyé à ${targetName} (échéance le 11 du mois).`
+          : `L'avertissement de paiement de ${targetName} a été levé.`,
+      });
+    }
+
     if (!studentId || (action !== "accept" && action !== "renew_payment" && action !== "reject" && action !== "pending")) {
       return NextResponse.json(
         { error: "Paramètres invalides (studentId et action 'accept' | 'renew_payment' | 'reject' | 'pending' | 'delete' requis)." },
@@ -386,12 +469,15 @@ export async function POST(request: NextRequest) {
       };
 
       if (isAccepting) {
-        // Renouvellement ou attribution de 1 mois de validité
+        // Renouvellement ou attribution de 1 mois de validité et levée de tout avertissement paiement
         const newExpiration = calculateNextRenewalExpiration(currentMeta.date_expiration_paiement);
         const newValidationDate = new Date().toISOString();
         updatedMeta.date_validation_paiement = newValidationDate;
         updatedMeta.date_expiration_paiement = newExpiration;
         updatedMeta.statut_paiement = "a_jour";
+        updatedMeta.payment_warning_active = false;
+        updatedMeta.payment_warning_deadline = null;
+        updatedMeta.payment_warning_sent_at = null;
         finalExpirationDate = newExpiration;
 
         if (currentMeta.original_username && !currentMeta.username) {

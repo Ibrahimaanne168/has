@@ -25,6 +25,7 @@ import {
   Trash2,
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
   Clock,
   FileSpreadsheet,
   Layers,
@@ -49,6 +50,8 @@ import {
   getStudentPaymentStatus,
   StudentPaymentStatus,
   formatPaymentDateFull,
+  getPaymentWarningState,
+  getMonthlyEleventhDeadlineISO,
 } from "@/lib/paymentValidation";
 
 type NiveauType = "L1" | "L2" | "NB";
@@ -71,6 +74,9 @@ interface StudentItem {
   statut_inscription: "valide" | "en_attente" | "refuse";
   date_validation_paiement?: string | null;
   date_expiration_paiement?: string | null;
+  payment_warning_active?: boolean;
+  payment_warning_deadline?: string | null;
+  is_payment_warning_expired?: boolean;
   payment_info?: StudentPaymentStatus;
   created_at: string;
   avatar_url?: string | null;
@@ -201,6 +207,14 @@ export default function AdminEtudiantsPage() {
       is_active: raw.is_active ?? true,
     });
 
+    const warningRawActive = Boolean(raw.payment_warning_active ?? meta.payment_warning_active);
+    const warningRawDeadline =
+      raw.payment_warning_deadline || meta.payment_warning_deadline || null;
+    const warningInfo = getPaymentWarningState({
+      payment_warning_active: warningRawActive,
+      payment_warning_deadline: warningRawDeadline,
+    });
+
     return {
       id: String(raw.id || `stu-${Math.random()}`),
       full_name: fullName,
@@ -216,6 +230,9 @@ export default function AdminEtudiantsPage() {
       statut_inscription: statut,
       date_validation_paiement: raw.date_validation_paiement || meta.date_validation_paiement || (payment_info.validationDate ? payment_info.validationDate.toISOString() : null),
       date_expiration_paiement: raw.date_expiration_paiement || meta.date_expiration_paiement || payment_info.expirationDate.toISOString(),
+      payment_warning_active: warningInfo.isWarningActive,
+      payment_warning_deadline: warningInfo.deadlineDate ? warningInfo.deadlineDate.toISOString() : null,
+      is_payment_warning_expired: warningInfo.isDeadlinePassed,
       payment_info,
       created_at: raw.created_at || new Date().toISOString(),
       avatar_url: raw.avatar_url || null,
@@ -443,6 +460,87 @@ export default function AdminEtudiantsPage() {
 
   // Valider / renouveler le paiement d'un étudiant pour 1 mois
   const [renewingId, setRenewingId] = useState<string | null>(null);
+  const [warningTogglingId, setWarningTogglingId] = useState<string | null>(null);
+
+  const handleTogglePaymentWarning = async (st: StudentItem, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    const isCurrentlyActive = Boolean(st.payment_warning_active);
+    const nextAction = isCurrentlyActive ? "clear_payment_warning" : "send_payment_warning";
+    const nextDeadline = isCurrentlyActive ? null : getMonthlyEleventhDeadlineISO();
+    setWarningTogglingId(st.id);
+
+    try {
+      const res = await fetch("/api/admin/validation-inscriptions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentId: st.id,
+          email: st.email,
+          action: nextAction,
+          deadline: nextDeadline,
+        }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        const nextActive = data.payment_warning_active === true;
+        const resolvedDeadline = data.payment_warning_deadline || null;
+        const warningInfo = getPaymentWarningState({
+          payment_warning_active: nextActive,
+          payment_warning_deadline: resolvedDeadline,
+        });
+
+        setStudents((prev) =>
+          prev.map((item) =>
+            item.id === st.id
+              ? {
+                  ...item,
+                  payment_warning_active: warningInfo.isWarningActive,
+                  payment_warning_deadline: resolvedDeadline,
+                  is_payment_warning_expired: warningInfo.isDeadlinePassed,
+                }
+              : item
+          )
+        );
+
+        if (studentDetailsModal && studentDetailsModal.id === st.id) {
+          setStudentDetailsModal((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  payment_warning_active: warningInfo.isWarningActive,
+                  payment_warning_deadline: resolvedDeadline,
+                  is_payment_warning_expired: warningInfo.isDeadlinePassed,
+                }
+              : null
+          );
+        }
+
+        setNotification({
+          type: "success",
+          message:
+            data.message ||
+            (nextActive
+              ? `Avertissement rouge activé pour ${st.full_name} (échéance le 11 du mois).`
+              : `Avertissement levé pour ${st.full_name}.`),
+        });
+      } else {
+        setNotification({
+          type: "error",
+          message: data.error || "Impossible de mettre à jour l'avertissement de paiement.",
+        });
+      }
+    } catch {
+      setNotification({
+        type: "error",
+        message: "Erreur réseau lors de la mise à jour de l'avertissement.",
+      });
+    } finally {
+      setWarningTogglingId(null);
+      setTimeout(() => setNotification(null), 4000);
+    }
+  };
+
   const handleRenewPayment = async (studentId: string, studentName: string) => {
     setRenewingId(studentId);
     try {
@@ -873,6 +971,15 @@ export default function AdminEtudiantsPage() {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {st.is_payment_warning_expired ? (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white">
+                          Désactivé
+                        </span>
+                      ) : st.payment_warning_active ? (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800">
+                          Averti (11)
+                        </span>
+                      ) : null}
                       <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${filMeta.color}`}>
                         {st.niveau}
                       </span>
@@ -941,7 +1048,21 @@ export default function AdminEtudiantsPage() {
 
                           {/* STATUT & PAIEMENT */}
                           <td className="py-3 px-4 text-center">
-                            {st.statut_inscription === "valide" ? (
+                            {st.is_payment_warning_expired ? (
+                              <span
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white"
+                                title="Délai du 11 dépassé : compte désactivé (accès bloqué)"
+                              >
+                                <X className="w-3 h-3" /> Désactivé (11 dépassé)
+                              </span>
+                            ) : st.payment_warning_active ? (
+                              <span
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800"
+                                title="Avertissement actif sur l'espace de l'étudiant : paiement avant le 11"
+                              >
+                                <AlertTriangle className="w-3 h-3" /> Averti · Échéance le 11
+                              </span>
+                            ) : st.statut_inscription === "valide" ? (
                               st.payment_info?.isExpired ? (
                                 <span
                                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#e0521c] border border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800"
@@ -975,6 +1096,23 @@ export default function AdminEtudiantsPage() {
                           {/* ACTIONS */}
                           <td className="py-3.5 px-5 text-right">
                             <div className="flex items-center justify-end gap-1 lg:opacity-65 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity">
+                              <button
+                                type="button"
+                                disabled={warningTogglingId === st.id}
+                                onClick={(e) => handleTogglePaymentWarning(st, e)}
+                                title={
+                                  st.payment_warning_active
+                                    ? "Avertissement actif (échéance le 11) — Cliquer pour lever l'alerte"
+                                    : "Envoyer l'avertissement de paiement (échéance le 11)"
+                                }
+                                className={`p-1.5 rounded-md transition-all active:scale-95 cursor-pointer ${
+                                  st.payment_warning_active
+                                    ? "bg-red-600 text-white hover:bg-red-700 shadow-xs"
+                                    : "hover:bg-red-50 dark:hover:bg-red-950/40 text-red-600 dark:text-rose-400"
+                                }`}
+                              >
+                                <AlertTriangle className="w-3.5 h-3.5" />
+                              </button>
                               {st.statut_inscription === "valide" && (
                                 <button
                                   disabled={renewingId === st.id}
@@ -1117,6 +1255,23 @@ export default function AdminEtudiantsPage() {
                     </span>
 
                     <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={warningTogglingId === st.id}
+                        onClick={(e) => handleTogglePaymentWarning(st, e)}
+                        title={
+                          st.payment_warning_active
+                            ? "Avertissement actif (échéance le 11) — Cliquer pour lever l'alerte"
+                            : "Avertir : paiement avant le 11"
+                        }
+                        className={`p-1.5 rounded transition-all active:scale-95 cursor-pointer ${
+                          st.payment_warning_active
+                            ? "bg-red-600 text-white hover:bg-red-700 shadow-xs"
+                            : "text-red-600 dark:text-rose-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+                        }`}
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                      </button>
                       {st.statut_inscription === "valide" && (
                         <button
                           disabled={renewingId === st.id}
@@ -1348,6 +1503,44 @@ export default function AdminEtudiantsPage() {
                       : studentDetailsModal.payment_info?.isExpired
                         ? "Valider le paiement et débloquer (+1 mois)"
                         : "Prolonger le paiement (+1 mois)"}
+                  </Button>
+                </div>
+
+                {/* Avertissement rouge de paiement (échéance le 11 du mois) */}
+                <div className="p-3.5 rounded-[14px] bg-red-50/80 dark:bg-red-950/30 border border-red-200 dark:border-red-800/60 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-red-900 dark:text-red-200">
+                      Avertissement paiement (le 11)
+                    </span>
+                    <span className="text-[11px] font-semibold text-red-700 dark:text-red-300">
+                      {studentDetailsModal.is_payment_warning_expired
+                        ? "Compte désactivé (11 dépassé)"
+                        : studentDetailsModal.payment_warning_active
+                          ? "Bandeau rouge actif"
+                          : "Inactif"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-red-800 dark:text-red-300 leading-relaxed">
+                    Affiche sur tout l&apos;espace de l&apos;étudiant : « Si vous ne renouvelez pas votre paiement d&apos;ici le 11 de ce mois — votre compte sera supprimé. » Passé le 11, le compte est désactivé (écran blanc bloqué) sans être supprimé.
+                  </p>
+                  <Button
+                    type="button"
+                    variant={studentDetailsModal.payment_warning_active ? "outline" : "danger"}
+                    size="sm"
+                    className={`w-full min-h-[42px] text-xs font-semibold ${
+                      studentDetailsModal.payment_warning_active
+                        ? "border-red-300 text-red-700 hover:bg-red-100 dark:border-red-700 dark:text-red-300"
+                        : ""
+                    }`}
+                    disabled={warningTogglingId === studentDetailsModal.id}
+                    onClick={() => handleTogglePaymentWarning(studentDetailsModal)}
+                    leftIcon={<AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.8} />}
+                  >
+                    {warningTogglingId === studentDetailsModal.id
+                      ? "Mise à jour..."
+                      : studentDetailsModal.payment_warning_active
+                        ? "Lever l'avertissement / Réactiver l'accès"
+                        : "Avertir : paiement avant le 11"}
                   </Button>
                 </div>
 

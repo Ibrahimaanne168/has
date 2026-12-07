@@ -149,6 +149,18 @@ export function useCurrentUser() {
             date_validation_paiement: dbProfile?.date_validation_paiement || meta.date_validation_paiement || null,
             date_expiration_paiement: dbProfile?.date_expiration_paiement || meta.date_expiration_paiement || null,
             statut_paiement: dbProfile?.statut_paiement || meta.statut_paiement || "a_jour",
+            payment_warning_active: Boolean(
+              (dbProfile as { payment_warning_active?: boolean } | null)?.payment_warning_active ??
+              meta.payment_warning_active
+            ),
+            payment_warning_deadline:
+              (dbProfile as { payment_warning_deadline?: string | null } | null)?.payment_warning_deadline ||
+              (meta.payment_warning_deadline as string | null) ||
+              null,
+            payment_warning_sent_at:
+              (dbProfile as { payment_warning_sent_at?: string | null } | null)?.payment_warning_sent_at ||
+              (meta.payment_warning_sent_at as string | null) ||
+              null,
             created_at: authUser.created_at,
             updated_at: new Date().toISOString(),
             classe: foundClasse,

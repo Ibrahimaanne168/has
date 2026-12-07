@@ -207,3 +207,64 @@ export function getStudentPaymentStatus(
   };
 }
 
+export const PAYMENT_WARNING_BANNER_MESSAGE =
+  "Si vous ne renouvelez pas votre paiement d'ici le 11 de ce mois — votre compte sera supprimé.";
+
+export const PAYMENT_BLOCKED_SCREEN_MESSAGE = "Vous ne pouvez pas accéder à HAS";
+
+export interface StudentPaymentWarningState {
+  isWarningActive: boolean;
+  deadlineDate: Date | null;
+  isDeadlinePassed: boolean;
+  warningMessage: string;
+  blockedMessage: string;
+}
+
+/**
+ * Calcule la date butoir du 11 du mois courant (23:59:59.999 UTC / Dakar).
+ * Si l'administrateur déclenche l'alerte après le 11 du mois, cible le 11 du mois suivant.
+ */
+export function getMonthlyEleventhDeadlineISO(referenceDate: Date = new Date()): string {
+  const year = referenceDate.getUTCFullYear();
+  const month = referenceDate.getUTCMonth();
+  const targetMonth = referenceDate.getUTCDate() > 11 ? month + 1 : month;
+  return new Date(Date.UTC(year, targetMonth, 11, 23, 59, 59, 999)).toISOString();
+}
+
+/**
+ * Évalue si un étudiant a reçu un avertissement admin ("d'ici le 11 de ce mois")
+ * et si ce délai est dépassé (désactivation avec écran blanc bloqué).
+ */
+export function getPaymentWarningState(
+  studentData: {
+    payment_warning_active?: boolean | null;
+    payment_warning_deadline?: string | null;
+  } | null | undefined,
+  referenceDate: Date = new Date()
+): StudentPaymentWarningState {
+  const isWarningActive = studentData?.payment_warning_active === true;
+  let deadlineDate: Date | null = null;
+
+  if (studentData?.payment_warning_deadline) {
+    const parsed = new Date(studentData.payment_warning_deadline);
+    if (!isNaN(parsed.getTime())) {
+      deadlineDate = parsed;
+    }
+  }
+
+  const isDeadlinePassed = Boolean(
+    isWarningActive &&
+      deadlineDate &&
+      referenceDate.getTime() > deadlineDate.getTime()
+  );
+
+  return {
+    isWarningActive,
+    deadlineDate,
+    isDeadlinePassed,
+    warningMessage: PAYMENT_WARNING_BANNER_MESSAGE,
+    blockedMessage: PAYMENT_BLOCKED_SCREEN_MESSAGE,
+  };
+}
+
+

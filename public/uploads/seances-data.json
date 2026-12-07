@@ -285,28 +285,6 @@
       "updated_at": "2026-11-27T12:00:00.000Z"
     },
     {
-      "id": "seance-has-nb-mecanique-mercredi",
-      "classe_id": "promo-nb",
-      "classe_nom": "Nouveaux Bacheliers",
-      "semestre": "Session Préparatoire",
-      "jour": "Mercredi",
-      "heure_debut": "21:00",
-      "heure_fin": "23:00",
-      "matiere_nom": "Mécanique du point - NB",
-      "matiere_code": "MAT031",
-      "professeur_nom": "Kalidou Ba",
-      "professeur_id": "b3624bdb-2544-4995-989d-fc38e478d256",
-      "type_seance": "COURS",
-      "meet_url": null,
-      "niveau": "NB",
-      "filieres": [
-        "MPI",
-        "SML"
-      ],
-      "created_at": "2026-12-05T18:35:00.000Z",
-      "updated_at": "2026-12-05T18:35:00.000Z"
-    },
-    {
       "id": "seance-has-nb-electricite-vendredi",
       "classe_id": "promo-nb",
       "classe_nom": "Nouveaux Bacheliers",
