@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
 
 const SPLASH_SEEN_KEY = "has_splash_seen";
 const DUR = 6;
@@ -102,25 +101,6 @@ export function SplashScreen() {
     }, 420);
   }, [clearSplashRootClass]);
 
-  const replay = useCallback(() => {
-    if (fadeTimerRef.current) {
-      window.clearTimeout(fadeTimerRef.current);
-      fadeTimerRef.current = null;
-    }
-    if (typeof window !== "undefined") {
-      window.__hasSplashActive = true;
-    }
-    document.documentElement.classList.add("has-splash-pending");
-    debugTRef.current = NaN;
-    doneRef.current = false;
-    lastPctRef.current = -1;
-    lastTypedRef.current = -1;
-    t0Ref.current = performance.now();
-    setFillPct(0);
-    setTypedCount(0);
-    setPctText("Chargement… 0 %");
-    setPhase("active");
-  }, []);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const forceSplash = params.get("splash") === "1";
@@ -723,16 +703,6 @@ export function SplashScreen() {
       }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
-
-      {/* Action « Rejouer » en haut à droite sur PC */}
-      <button
-        type="button"
-        onClick={replay}
-        className="hidden lg:inline-flex items-center gap-2 fixed top-7 right-12 z-[3] min-h-[44px] px-4 rounded-full border border-white/20 bg-white/[0.07] hover:bg-white/[0.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e0511b] text-[#f5f7fa] text-[13px] font-medium transition-colors cursor-pointer"
-      >
-        <RotateCcw className="w-4 h-4" strokeWidth={1.75} />
-        Rejouer
-      </button>
 
       {/* Logo central dans son disque */}
       <div
