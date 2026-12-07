@@ -373,13 +373,22 @@ export async function POST(request: NextRequest) {
 
       let targetName = "Étudiant";
       let targetEmailAddr: string | null = email || null;
+      let authUpdated = false;
 
       try {
-        const { data: userCurrent } = await supabaseAdmin.auth.admin.getUserById(studentId);
-        if (userCurrent?.user) {
-          const currentMeta = userCurrent.user.user_metadata || {};
-          targetName = currentMeta.full_name || currentMeta.fullName || userCurrent.user.email || "Étudiant";
-          targetEmailAddr = userCurrent.user.email || targetEmailAddr;
+        let targetAuthUser = (await supabaseAdmin.auth.admin.getUserById(studentId))?.data?.user || null;
+        if (!targetAuthUser && targetEmailAddr) {
+          const { data: listRes } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
+          targetAuthUser =
+            listRes?.users?.find(
+              (u) => u.email?.toLowerCase() === targetEmailAddr?.toLowerCase()
+            ) || null;
+        }
+
+        if (targetAuthUser) {
+          const currentMeta = targetAuthUser.user_metadata || {};
+          targetName = currentMeta.full_name || currentMeta.fullName || targetAuthUser.email || "Étudiant";
+          targetEmailAddr = targetAuthUser.email || targetEmailAddr;
 
           const updatedMeta: Record<string, unknown> = {
             ...currentMeta,
@@ -388,12 +397,24 @@ export async function POST(request: NextRequest) {
             payment_warning_sent_at: sentAtIso,
           };
 
-          await supabaseAdmin.auth.admin.updateUserById(studentId, {
+          const { error: authUpErr } = await supabaseAdmin.auth.admin.updateUserById(targetAuthUser.id, {
             user_metadata: updatedMeta,
           });
+          if (authUpErr) {
+            console.warn("[PAYMENT-WARNING-AUTH-UPDATE-ERR]", authUpErr);
+          } else {
+            authUpdated = true;
+          }
         }
       } catch (authErr) {
         console.warn("[PAYMENT-WARNING-AUTH-ERR]", authErr);
+      }
+
+      if (!authUpdated) {
+        return NextResponse.json(
+          { error: "Impossible de mettre à jour le statut d'avertissement sur le compte Auth de cet étudiant." },
+          { status: 500 }
+        );
       }
 
       try {

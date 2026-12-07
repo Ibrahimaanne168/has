@@ -102,9 +102,24 @@ export function DashboardLayout({
         if (authUser && active) {
           const meta = authUser.user_metadata || {};
           if (meta.role === "etudiant" || !meta.role) {
+            let dbWarningActive = false;
+            let dbWarningDeadline: string | null = null;
+            try {
+              const { data: profileRow } = await supabase
+                .from("profiles")
+                .select("payment_warning_active, payment_warning_deadline")
+                .eq("id", authUser.id)
+                .maybeSingle();
+              if (profileRow) {
+                dbWarningActive = profileRow.payment_warning_active === true;
+                dbWarningDeadline = (profileRow.payment_warning_deadline as string | null) || null;
+              }
+            } catch {}
+
             setPaymentWarningData({
-              payment_warning_active: meta.payment_warning_active === true,
-              payment_warning_deadline: (meta.payment_warning_deadline as string | null) || null,
+              payment_warning_active: meta.payment_warning_active === true || dbWarningActive,
+              payment_warning_deadline:
+                (meta.payment_warning_deadline as string | null) || dbWarningDeadline || null,
             });
           }
         }
@@ -114,10 +129,15 @@ export function DashboardLayout({
     readLocalWarning();
     void syncWarningFromSupabase();
 
+    const handleFocusSync = () => {
+      void syncWarningFromSupabase();
+    };
     window.addEventListener("has_academic_storage_updated", readLocalWarning);
+    window.addEventListener("focus", handleFocusSync);
     return () => {
       active = false;
       window.removeEventListener("has_academic_storage_updated", readLocalWarning);
+      window.removeEventListener("focus", handleFocusSync);
     };
   }, [role]);
 
@@ -489,7 +509,7 @@ export function DashboardLayout({
       {role === "etudiant" && warningState.isWarningActive && (
         <div
           role="alert"
-          className="w-full bg-[#8B0000] text-white border-b-2 border-[#4A0404] px-4 py-3 shadow-md z-40"
+          className="sticky top-0 w-full bg-[#8B0000] text-white border-b-2 border-[#4A0404] px-4 py-3 shadow-md z-50"
         >
           <div className="max-w-[1060px] mx-auto flex items-center justify-center gap-2.5 text-center">
             <AlertTriangle className="w-5 h-5 text-white shrink-0" strokeWidth={2.2} />

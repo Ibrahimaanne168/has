@@ -425,6 +425,8 @@ export const MOCK_STUDENT: Profile = {
   specialite: "Mathématiques, Physique & Informatique",
   avatar_url: null,
   is_active: true,
+  date_validation_paiement: "2026-12-01T09:00:00Z",
+  date_expiration_paiement: "2027-01-01T09:00:00Z",
   created_at: "2026-09-15T09:00:00Z",
   updated_at: "2026-09-15T09:00:00Z",
   classe: {

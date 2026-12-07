@@ -1521,7 +1521,7 @@ export default function AdminEtudiantsPage() {
                     </span>
                   </div>
                   <p className="text-[11px] text-red-800 dark:text-red-300 leading-relaxed">
-                    Affiche sur tout l&apos;espace de l&apos;étudiant : « Si vous ne renouvelez pas votre paiement d&apos;ici le 11 de ce mois — votre compte sera supprimé. » Passé le 11, le compte est désactivé (écran blanc bloqué) sans être supprimé.
+                    Affiche sur tout l&apos;espace de l&apos;étudiant : « Si vous ne renouvellez pas votre paiement d&apos;ici le 11 de ce mois - votre compte sera supprimé ». Passé le 11, le compte est désactivé (écran blanc bloqué) sans être supprimé.
                   </p>
                   <Button
                     type="button"

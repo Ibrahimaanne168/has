@@ -15,19 +15,19 @@ interface PaymentReminderBannerProps {
  * sur l'accueil de l'espace étudiant : "Paiement à renouveler avant le ....."
  */
 export function PaymentReminderBanner({ className = "", forceShow = false }: PaymentReminderBannerProps) {
-  const { user } = useCurrentUser();
+  const { user, loading } = useCurrentUser();
   const [dismissed, setDismissed] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<StudentPaymentStatus | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || loading) return;
     if (user.role && user.role !== "etudiant") return;
 
     const status = getStudentPaymentStatus(user);
     setPaymentStatus(status);
-  }, [user]);
+  }, [user, loading]);
 
-  if (!paymentStatus) return null;
+  if (loading || !paymentStatus) return null;
   if (dismissed && !forceShow) return null;
   if (user && getPaymentWarningState(user).isWarningActive) return null;
 

@@ -142,10 +142,12 @@ export function normalizeNBSeance(seance: SeanceEDT): SeanceEDT {
 
 export function normalizeNBCourses(courses: Cours[]): Cours[] {
   return courses.map((course) => {
+    const targetClasses = (course.classes || []).map(normalizeClasseCode).filter(Boolean);
+    const isPurelyNBClasses = targetClasses.length > 0 && targetClasses.every((c) => c.startsWith("NB"));
     const isNB =
       course.matiere?.niveau?.toUpperCase() === "NB" ||
-      (course.classes || []).some((c) => normalizeClasseCode(c).startsWith("NB")) ||
-      (course.matiere_id || "").startsWith("nb-");
+      (course.matiere_id || "").startsWith("nb-") ||
+      isPurelyNBClasses;
     if (!isNB || !course.matiere) return course;
     const nextName = formatNBSubjectName(course.matiere.name);
     if (nextName === course.matiere.name) return course;
