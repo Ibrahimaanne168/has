@@ -16,6 +16,8 @@ import {
   Copy,
   User,
   GraduationCap,
+  Eye,
+  Download,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/Button";
@@ -32,6 +34,8 @@ import { Cours, Message, SeanceEDT } from "@/lib/types";
 import { ProfEmailVerificationBanner } from "@/components/professeur/ProfEmailVerificationBanner";
 import { ProfMeetModal } from "@/components/professeur/ProfMeetModal";
 import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
+import { PdfViewerModal } from "@/components/ui/PdfViewerModal";
+import { downloadOrOpenDocument, getCourseDownloadUrl } from "@/lib/fileDownload";
 
 export default function ProfesseurDashboard() {
   const { prof } = useCurrentProfesseur();
@@ -49,6 +53,7 @@ export default function ProfesseurDashboard() {
   });
   const [editingMeetSeance, setEditingMeetSeance] = useState<SeanceEDT | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
+  const [viewingCourse, setViewingCourse] = useState<Cours | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -258,10 +263,27 @@ export default function ProfesseurDashboard() {
                   <div className="pt-3 border-t border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between text-xs text-[#5a6a80] dark:text-[#687585] mt-4">
                     <span>{new Date(c.created_at).toLocaleDateString("fr-FR")}</span>
                     {c.file_url && (
-                      <a href={c.file_url} target="_blank" rel="noopener noreferrer" className="text-[#0e2643] dark:text-[#f69562] hover:underline font-semibold flex items-center gap-1">
-                        <span>Consulter PDF</span>
-                        <ExternalLink className="w-3 h-3" strokeWidth={1.8} />
-                      </a>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setViewingCourse(c)}
+                          className="min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-[10px] bg-[#0e2643] hover:bg-[#16355c] text-white transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" strokeWidth={1.8} />
+                          <span>Consulter</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            const name = c.file_name || `${c.title}.pdf`;
+                            downloadOrOpenDocument(getCourseDownloadUrl(c, name), name, e);
+                          }}
+                          title="Télécharger le support PDF"
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#42526a] dark:text-[#AAB4C0] hover:text-[#0e2643] transition-colors cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5" strokeWidth={1.8} />
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -415,6 +437,19 @@ export default function ProfesseurDashboard() {
             setEditingMeetSeance(null);
           }}
           userEmail={prof.email}
+        />
+
+        {/* Visionneuse plein écran avec téléchargement autorisé pour l'enseignant */}
+        <PdfViewerModal
+          isOpen={!!viewingCourse}
+          onClose={() => setViewingCourse(null)}
+          courseId={viewingCourse?.id}
+          fileUrl={viewingCourse?.file_url || null}
+          fileName={viewingCourse?.file_name}
+          title={viewingCourse?.title || "Support de cours"}
+          matiereName={viewingCourse?.matiere?.name}
+          professeurName={viewingCourse?.professeur?.full_name || prof.full_name}
+          allowDownload
         />
       </div>
     </DashboardLayout>

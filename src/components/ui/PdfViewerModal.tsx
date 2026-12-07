@@ -192,9 +192,9 @@ export function PdfViewerModal({
   title,
   matiereName,
   allowDownload = true,
-  fullScreen,
+  fullScreen = true,
 }: PdfViewerModalProps) {
-  const isFullScreenMode = fullScreen ?? !allowDownload;
+  const isFullScreenMode = fullScreen;
 
   const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
   const [numPages, setNumPages] = useState<number>(0);
