@@ -7,7 +7,6 @@ import {
   Calendar,
   BookOpen,
   ArrowRight,
-  Download,
   Star,
   Eye,
   MessageSquare,
@@ -33,7 +32,6 @@ import {
   normalizeClasseCode,
 } from "@/lib/academicStorage";
 import { Cours, Communique, Message, Professeur, SeanceEDT } from "@/lib/types";
-import { downloadOrOpenDocument, getCourseDownloadUrl } from "@/lib/fileDownload";
 import { PdfViewerModal } from "@/components/ui/PdfViewerModal";
 import { PaymentReminderBanner } from "@/components/ui/PaymentReminderBanner";
 import { NouveauxBacheliersTimer } from "@/components/cours/NouveauxBacheliersTimer";
@@ -321,17 +319,6 @@ export default function EtudiantDashboard() {
                             <Eye className="w-3.5 h-3.5" strokeWidth={1.8} />
                             <span>Consulter</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              const name = c.file_name || `${(c.title || "cours").replace(/[/\\?%*:|"<>]/g, "_")}.pdf`;
-                              downloadOrOpenDocument(getCourseDownloadUrl(c, name), name, e);
-                            }}
-                            title="Télécharger une copie PDF"
-                            className="w-9 h-9 inline-flex items-center justify-center bg-[#f5f7fa] dark:bg-[#1E293B] hover:bg-[#eef2f7] text-[#42526a] dark:text-[#AAB4C0] rounded-[10px] transition-colors cursor-pointer border border-[#e6ebf2] dark:border-[#263241]"
-                          >
-                            <Download className="w-4 h-4" strokeWidth={1.8} />
-                          </button>
                         </div>
                       )}
                     </div>
@@ -396,7 +383,7 @@ export default function EtudiantDashboard() {
           </div>
         </div>
 
-        {/* Visionneuse PDF intégrée sans téléchargement obligatoire */}
+        {/* Visionneuse PDF intégrée sans téléchargement */}
         <PdfViewerModal
           isOpen={!!viewingCourse}
           onClose={() => setViewingCourse(null)}
@@ -406,6 +393,7 @@ export default function EtudiantDashboard() {
           title={viewingCourse?.title || "Support de cours"}
           matiereName={viewingCourse?.matiere?.name}
           professeurName={viewingCourse?.professeur?.full_name}
+          allowDownload={false}
         />
       </div>
     </DashboardLayout>

@@ -14,6 +14,7 @@ interface PdfViewerModalProps {
   title: string;
   matiereName?: string | null;
   professeurName?: string | null;
+  allowDownload?: boolean;
 }
 
 export function PdfViewerModal({
@@ -24,6 +25,7 @@ export function PdfViewerModal({
   fileName,
   title,
   matiereName,
+  allowDownload = true,
 }: PdfViewerModalProps) {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [directOpenUrl, setDirectOpenUrl] = useState<string | null>(null);
@@ -194,25 +196,29 @@ export function PdfViewerModal({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleOpenNewTab}
-              title="Ouvrir en plein écran"
-              className="min-h-[36px] px-2.5 sm:px-3 rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0e2643] dark:text-[#AAB4C0] hover:bg-[#eef2f7] dark:hover:bg-[#1a2533] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.8} />
-              <span className="hidden sm:inline">Ouvrir</span>
-            </button>
+            {allowDownload && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleOpenNewTab}
+                  title="Ouvrir en plein écran"
+                  className="min-h-[36px] px-2.5 sm:px-3 rounded-[10px] bg-[#f5f7fa] dark:bg-[#151D27] border border-[#e6ebf2] dark:border-[#263241] text-[#0e2643] dark:text-[#AAB4C0] hover:bg-[#eef2f7] dark:hover:bg-[#1a2533] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.8} />
+                  <span className="hidden sm:inline">Ouvrir</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={handleDownload}
-              title="Télécharger"
-              className="min-h-[36px] px-2.5 sm:px-3 rounded-[10px] bg-[#0e2643] dark:bg-[#e0511b] hover:bg-[#17365d] dark:hover:bg-[#c84418] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" strokeWidth={1.8} />
-              <span className="hidden sm:inline">Télécharger</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  title="Télécharger"
+                  className="min-h-[36px] px-2.5 sm:px-3 rounded-[10px] bg-[#0e2643] dark:bg-[#e0511b] hover:bg-[#17365d] dark:hover:bg-[#c84418] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" strokeWidth={1.8} />
+                  <span className="hidden sm:inline">Télécharger</span>
+                </button>
+              </>
+            )}
 
             <button
               type="button"
@@ -226,30 +232,37 @@ export function PdfViewerModal({
         </div>
 
         {/* Barre mobile rapide (les navigateurs mobiles bloquent souvent l'aperçu PDF en iframe) */}
-        <div className="md:hidden px-3.5 py-2.5 bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-2 shrink-0">
-          <span className="text-[11px] font-medium text-[#5a6a80] dark:text-[#AAB4C0] truncate">
-            Lecture mobile :
-          </span>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleOpenNewTab}
-              className="px-3 py-1.5 rounded-[8px] bg-[#0e2643] text-white text-[11px] font-semibold cursor-pointer"
-            >
-              Ouvrir le PDF
-            </button>
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="px-3 py-1.5 rounded-[8px] bg-[#e0511b] text-white text-[11px] font-semibold cursor-pointer"
-            >
-              Télécharger
-            </button>
+        {allowDownload && (
+          <div className="md:hidden px-3.5 py-2.5 bg-[#f5f7fa] dark:bg-[#151D27] border-b border-[#e6ebf2] dark:border-[#263241] flex items-center justify-between gap-2 shrink-0">
+            <span className="text-[11px] font-medium text-[#5a6a80] dark:text-[#AAB4C0] truncate">
+              Lecture mobile :
+            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleOpenNewTab}
+                className="px-3 py-1.5 rounded-[8px] bg-[#0e2643] text-white text-[11px] font-semibold cursor-pointer"
+              >
+                Ouvrir le PDF
+              </button>
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="px-3 py-1.5 rounded-[8px] bg-[#e0511b] text-white text-[11px] font-semibold cursor-pointer"
+              >
+                Télécharger
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Zone de lecture */}
-        <div className="flex-1 min-h-0 w-full bg-[#f5f7fa] dark:bg-[#0B0F14] relative overflow-hidden">
+        <div
+          onContextMenu={(e) => {
+            if (!allowDownload) e.preventDefault();
+          }}
+          className="flex-1 min-h-0 w-full bg-[#f5f7fa] dark:bg-[#0B0F14] relative overflow-hidden"
+        >
           {loading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-white/90 dark:bg-[#111821]/90 z-10">
               <Loader2 className="w-7 h-7 animate-spin text-[#0e2643] dark:text-[#e0511b]" strokeWidth={1.8} />
@@ -261,7 +274,7 @@ export function PdfViewerModal({
 
           {resolvedFrameUrl && !error ? (
             <iframe
-              src={`${resolvedFrameUrl}#toolbar=1&navpanes=0&scrollbar=1`}
+              src={`${resolvedFrameUrl}#toolbar=${allowDownload ? 1 : 0}&navpanes=0&scrollbar=1`}
               title={title}
               className="w-full h-full border-0 bg-white"
             />
@@ -271,24 +284,26 @@ export function PdfViewerModal({
               <p className="font-semibold text-sm text-[#0e2643] dark:text-[#F5F7FA]">
                 {error || "Aperçu indisponible dans ce navigateur."}
               </p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleOpenNewTab}
-                  className="px-4 py-2 rounded-xl bg-[#0e2643] text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  Ouvrir le PDF
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownload}
-                  className="px-4 py-2 rounded-xl bg-[#e0511b] text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  Télécharger
-                </button>
-              </div>
+              {allowDownload && (
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleOpenNewTab}
+                    className="px-4 py-2 rounded-xl bg-[#0e2643] text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    Ouvrir le PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownload}
+                    className="px-4 py-2 rounded-xl bg-[#e0511b] text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    Télécharger
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
