@@ -51,7 +51,7 @@ import {
   StudentPaymentStatus,
   formatPaymentDateFull,
   getPaymentWarningState,
-  getMonthlyEleventhDeadlineISO,
+  getMonthlyFifteenthDeadlineISO,
 } from "@/lib/paymentValidation";
 
 type NiveauType = "L1" | "L2" | "NB";
@@ -466,7 +466,7 @@ export default function AdminEtudiantsPage() {
     e?.stopPropagation();
     const isCurrentlyActive = Boolean(st.payment_warning_active);
     const nextAction = isCurrentlyActive ? "clear_payment_warning" : "send_payment_warning";
-    const nextDeadline = isCurrentlyActive ? null : getMonthlyEleventhDeadlineISO();
+    const nextDeadline = isCurrentlyActive ? null : getMonthlyFifteenthDeadlineISO();
     setWarningTogglingId(st.id);
 
     try {
@@ -521,7 +521,7 @@ export default function AdminEtudiantsPage() {
           message:
             data.message ||
             (nextActive
-              ? `Avertissement rouge activé pour ${st.full_name} (échéance le 11 du mois).`
+              ? `Avertissement rouge activé pour ${st.full_name} (échéance le 15 du mois).`
               : `Avertissement levé pour ${st.full_name}.`),
         });
       } else {
@@ -977,7 +977,7 @@ export default function AdminEtudiantsPage() {
                         </span>
                       ) : st.payment_warning_active ? (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800">
-                          Averti (11)
+                          Averti (15)
                         </span>
                       ) : null}
                       <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${filMeta.color}`}>
@@ -1051,16 +1051,16 @@ export default function AdminEtudiantsPage() {
                             {st.is_payment_warning_expired ? (
                               <span
                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white"
-                                title="Délai du 11 dépassé : compte désactivé (accès bloqué)"
+                                title="Délai du 15 dépassé : compte désactivé (accès bloqué)"
                               >
-                                <X className="w-3 h-3" /> Désactivé (11 dépassé)
+                                <X className="w-3 h-3" /> Désactivé (15 dépassé)
                               </span>
                             ) : st.payment_warning_active ? (
                               <span
                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800"
-                                title="Avertissement actif sur l'espace de l'étudiant : paiement avant le 11"
+                                title="Avertissement actif sur l'espace de l'étudiant : paiement avant le 15"
                               >
-                                <AlertTriangle className="w-3 h-3" /> Averti · Échéance le 11
+                                <AlertTriangle className="w-3 h-3" /> Averti · Échéance le 15
                               </span>
                             ) : st.statut_inscription === "valide" ? (
                               st.payment_info?.isExpired ? (
@@ -1102,8 +1102,8 @@ export default function AdminEtudiantsPage() {
                                 onClick={(e) => handleTogglePaymentWarning(st, e)}
                                 title={
                                   st.payment_warning_active
-                                    ? "Avertissement actif (échéance le 11) — Cliquer pour lever l'alerte"
-                                    : "Envoyer l'avertissement de paiement (échéance le 11)"
+                                    ? "Avertissement actif (échéance le 15) — Cliquer pour lever l'alerte"
+                                    : "Envoyer l'avertissement de paiement (échéance le 15)"
                                 }
                                 className={`p-1.5 rounded-md transition-all active:scale-95 cursor-pointer ${
                                   st.payment_warning_active
@@ -1261,8 +1261,8 @@ export default function AdminEtudiantsPage() {
                         onClick={(e) => handleTogglePaymentWarning(st, e)}
                         title={
                           st.payment_warning_active
-                            ? "Avertissement actif (échéance le 11) — Cliquer pour lever l'alerte"
-                            : "Avertir : paiement avant le 11"
+                            ? "Avertissement actif (échéance le 15) — Cliquer pour lever l'alerte"
+                            : "Avertir : paiement avant le 15"
                         }
                         className={`p-1.5 rounded transition-all active:scale-95 cursor-pointer ${
                           st.payment_warning_active
@@ -1506,22 +1506,22 @@ export default function AdminEtudiantsPage() {
                   </Button>
                 </div>
 
-                {/* Avertissement rouge de paiement (échéance le 11 du mois) */}
+                {/* Avertissement rouge de paiement (échéance le 15 du mois) */}
                 <div className="p-3.5 rounded-[14px] bg-red-50/80 dark:bg-red-950/30 border border-red-200 dark:border-red-800/60 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-red-900 dark:text-red-200">
-                      Avertissement paiement (le 11)
+                      Avertissement paiement (le 15)
                     </span>
                     <span className="text-[11px] font-semibold text-red-700 dark:text-red-300">
                       {studentDetailsModal.is_payment_warning_expired
-                        ? "Compte désactivé (11 dépassé)"
+                        ? "Compte désactivé (15 dépassé)"
                         : studentDetailsModal.payment_warning_active
                           ? "Bandeau rouge actif"
                           : "Inactif"}
                     </span>
                   </div>
                   <p className="text-[11px] text-red-800 dark:text-red-300 leading-relaxed">
-                    Affiche sur tout l&apos;espace de l&apos;étudiant : « Si vous ne renouvellez pas votre paiement d&apos;ici le 11 de ce mois - votre compte sera supprimé ». Passé le 11, le compte est désactivé (écran blanc bloqué) sans être supprimé.
+                    Affiche sur tout l&apos;espace de l&apos;étudiant : « Si vous ne renouvellez pas votre paiement d&apos;ici le 15 de ce mois - votre compte sera supprimé ». Passé le 15, le compte est désactivé (écran blanc bloqué) sans être supprimé.
                   </p>
                   <Button
                     type="button"
@@ -1540,7 +1540,7 @@ export default function AdminEtudiantsPage() {
                       ? "Mise à jour..."
                       : studentDetailsModal.payment_warning_active
                         ? "Lever l'avertissement / Réactiver l'accès"
-                        : "Avertir : paiement avant le 11"}
+                        : "Avertir : paiement avant le 15"}
                   </Button>
                 </div>
 

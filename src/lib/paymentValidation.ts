@@ -208,7 +208,7 @@ export function getStudentPaymentStatus(
 }
 
 export const PAYMENT_WARNING_BANNER_MESSAGE =
-  "Si vous ne renouvellez pas votre paiement d'ici le 11 de ce mois - votre compte sera supprimé";
+  "Si vous ne renouvellez pas votre paiement d'ici le 15 de ce mois - votre compte sera supprimé";
 
 export const PAYMENT_BLOCKED_SCREEN_MESSAGE = "Vous ne pouvez pas accéder à HAS";
 
@@ -221,18 +221,18 @@ export interface StudentPaymentWarningState {
 }
 
 /**
- * Calcule la date butoir du 11 du mois courant (23:59:59.999 UTC / Dakar).
- * Si l'administrateur déclenche l'alerte après le 11 du mois, cible le 11 du mois suivant.
+ * Calcule la date butoir du 15 du mois courant (23:59:59.999 UTC / Dakar).
+ * Si l'administrateur déclenche l'alerte après le 15 du mois, cible le 15 du mois suivant.
  */
-export function getMonthlyEleventhDeadlineISO(referenceDate: Date = new Date()): string {
+export function getMonthlyFifteenthDeadlineISO(referenceDate: Date = new Date()): string {
   const year = referenceDate.getUTCFullYear();
   const month = referenceDate.getUTCMonth();
-  const targetMonth = referenceDate.getUTCDate() > 11 ? month + 1 : month;
-  return new Date(Date.UTC(year, targetMonth, 11, 23, 59, 59, 999)).toISOString();
+  const targetMonth = referenceDate.getUTCDate() > 15 ? month + 1 : month;
+  return new Date(Date.UTC(year, targetMonth, 15, 23, 59, 59, 999)).toISOString();
 }
 
 /**
- * Évalue si un étudiant a reçu un avertissement admin ("d'ici le 11 de ce mois")
+ * Évalue si un étudiant a reçu un avertissement admin ("d'ici le 15 de ce mois")
  * et si ce délai est dépassé (désactivation avec écran blanc bloqué).
  */
 export function getPaymentWarningState(
@@ -248,6 +248,15 @@ export function getPaymentWarningState(
   if (studentData?.payment_warning_deadline) {
     const parsed = new Date(studentData.payment_warning_deadline);
     if (!isNaN(parsed.getTime())) {
+      // Migration douce : prolonge automatiquement les anciennes échéances du 11 vers le 15
+      if (
+        parsed.getUTCDate() === 11 &&
+        parsed.getUTCHours() === 23 &&
+        parsed.getUTCMinutes() === 59 &&
+        parsed.getUTCSeconds() === 59
+      ) {
+        parsed.setUTCDate(15);
+      }
       deadlineDate = parsed;
     }
   }

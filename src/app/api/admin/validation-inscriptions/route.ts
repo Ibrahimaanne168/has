@@ -9,7 +9,7 @@ import {
   getStudentPaymentStatus,
   calculateNextRenewalExpiration,
   formatPaymentDateFull,
-  getMonthlyEleventhDeadlineISO,
+  getMonthlyFifteenthDeadlineISO,
   getPaymentWarningState,
 } from "@/lib/paymentValidation";
 
@@ -368,7 +368,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Identifiant étudiant requis." }, { status: 400 });
       }
       const isSending = action === "send_payment_warning";
-      const deadlineIso = isSending ? (body.deadline || getMonthlyEleventhDeadlineISO()) : null;
+      const deadlineIso = isSending ? (body.deadline || getMonthlyFifteenthDeadlineISO()) : null;
       const sentAtIso = isSending ? new Date().toISOString() : null;
 
       let targetName = "Étudiant";
@@ -449,7 +449,7 @@ export async function POST(request: NextRequest) {
         payment_warning_active: isSending,
         payment_warning_deadline: deadlineIso,
         message: isSending
-          ? `Avertissement de paiement envoyé à ${targetName} (échéance le 11 du mois).`
+          ? `Avertissement de paiement envoyé à ${targetName} (échéance le 15 du mois).`
           : `L'avertissement de paiement de ${targetName} a été levé.`,
       });
     }

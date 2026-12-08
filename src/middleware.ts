@@ -187,7 +187,7 @@ export async function middleware(request: NextRequest) {
     }
 
     // 2. Vérification de l'échéance mensuelle de paiement (1 mois révolu)
-    // Si un avertissement admin ("d'ici le 11 de ce mois") est actif, on laisse accéder à /etudiant/*
+    // Si un avertissement admin ("d'ici le 15 de ce mois") est actif, on laisse accéder à /etudiant/*
     // afin d'afficher le bandeau rouge (avant échéance) ou l'écran blanc bloqué (après échéance).
     const warningState = getPaymentWarningState({
       payment_warning_active: Boolean(
