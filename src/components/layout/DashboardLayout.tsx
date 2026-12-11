@@ -502,23 +502,37 @@ export function DashboardLayout({
     );
   }
 
-  return (
-    <div className="min-h-screen bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
-      <NotificationBanner />
-
-      {role === "etudiant" && warningState.isWarningActive && (
-        <div
-          role="alert"
-          className="sticky top-0 w-full bg-[#8B0000] text-white border-b-2 border-[#4A0404] px-4 py-3 shadow-md z-50"
-        >
-          <div className="max-w-[1060px] mx-auto flex items-center justify-center gap-2.5 text-center">
-            <AlertTriangle className="w-5 h-5 text-white shrink-0" strokeWidth={2.2} />
-            <p className="text-xs sm:text-sm font-bold tracking-tight leading-snug">
+  const renderPaymentWarningHero = () => {
+    if (role !== "etudiant" || !warningState.isWarningActive) return null;
+    return (
+      <div
+        role="alert"
+        className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] bg-[#8B0000] text-white border-2 border-[#4A0404] p-5 sm:p-7 lg:p-8 shadow-lg mb-6"
+      >
+        <ConcentricCircles className="hidden sm:block absolute -top-12 -right-12 w-[240px] h-[240px] opacity-25 pointer-events-none" />
+        <div className="relative z-10 flex flex-col sm:flex-row items-start gap-4">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-6 h-6 sm:w-7 sm:h-7 text-white" strokeWidth={2.3} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <span className="inline-block text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-red-100 mb-1.5">
+              Avertissement important — Paiement requis
+            </span>
+            <p className="font-serif text-lg sm:text-2xl font-bold leading-snug text-white">
               {warningState.warningMessage}
+            </p>
+            <p className="mt-3 pt-2.5 border-t border-white/20 text-sm sm:text-base font-semibold text-red-100">
+              Pape Ibrahima Samb
             </p>
           </div>
         </div>
-      )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
+      <NotificationBanner />
 
       <header className="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-[#e6ebf2] dark:border-[#263241] transition-colors">
         <div className="px-3 sm:px-6 lg:px-8">
@@ -669,7 +683,10 @@ export function DashboardLayout({
                 </div>
               </div>
               <div className="relative -mt-5 lg:-mt-7 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] lg:rounded-t-[30px] px-4 sm:px-6 lg:px-10 pt-6 lg:pt-8 pb-12 flex-1 transition-colors">
-                <div className="max-w-[1060px] mx-auto">{children}</div>
+                <div className="max-w-[1060px] mx-auto">
+                  {renderPaymentWarningHero()}
+                  {children}
+                </div>
               </div>
             </>
           ) : (
@@ -688,6 +705,7 @@ export function DashboardLayout({
                 </button>
               </div>
               <div className="max-w-[1060px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-6">
+                {renderPaymentWarningHero()}
                 {children}
               </div>
             </div>
