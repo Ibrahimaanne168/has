@@ -1612,7 +1612,11 @@ export function getAccessibleSalons(
     let cleanMeet: string | null = null;
     if (meetUrl && meetUrl.trim()) {
       cleanMeet = meetUrl.trim();
-      if (!cleanMeet.startsWith("http://") && !cleanMeet.startsWith("https://")) {
+      if (
+        cleanMeet !== "has-protected://meet" &&
+        !cleanMeet.startsWith("http://") &&
+        !cleanMeet.startsWith("https://")
+      ) {
         cleanMeet = `https://${cleanMeet}`;
       }
       current[seanceId] = cleanMeet;
@@ -1771,7 +1775,12 @@ export function getAccessibleSalons(
     unmarkSeanceAsDeleted(seance.id);
 
     let cleanMeet = seance.meet_url ? seance.meet_url.trim() : null;
-    if (cleanMeet && !cleanMeet.startsWith("http://") && !cleanMeet.startsWith("https://")) {
+    if (
+      cleanMeet &&
+      cleanMeet !== "has-protected://meet" &&
+      !cleanMeet.startsWith("http://") &&
+      !cleanMeet.startsWith("https://")
+    ) {
       cleanMeet = `https://${cleanMeet}`;
     }
     const cleanSeance: SeanceEDT = {

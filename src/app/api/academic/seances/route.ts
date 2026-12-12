@@ -1,145 +1,82 @@
 import { NextRequest, NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
 import { createAdminClient } from "@/lib/supabase/service-role";
-import { DEFAULT_SEANCES_EDT, normalizeNBSeance } from "@/lib/academicStorage";
+import { createClient as createServerUserClient } from "@/lib/supabase/server";
+import { DEFAULT_SEANCES_EDT } from "@/lib/academicStorage";
+import {
+  loadServerSeances,
+  normalizeServerSeanceList,
+  PROTECTED_MEET_MARKER,
+  readSeancesFromFile,
+  readSeancesFromSupabaseStorage,
+  writeSeancesToFile,
+  writeSeancesToSupabaseStorage,
+} from "@/lib/serverSeances";
 import { SeanceEDT } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-
-const DATA_FILE = path.join(process.cwd(), "public", "uploads", "seances-data.json");
-const MANIFEST_STORAGE_KEY = "seances-manifest.json";
-const BUCKET_PRIMARY = "emplois-du-temps";
-const BUCKET_BACKUP = "cours-supports";
 
 // Cache mémoire serveur pour réponses instantanées et réduction Drastique de l'Egress Supabase
 let memorySeancesStore: SeanceEDT[] | null = null;
 let memorySlotsStore: Record<"L1" | "L2", string[]> | null = null;
 let lastSeancesFetchTime = 0;
-const SEANCES_CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes de mise en cache serveur
+const SEANCES_CACHE_TTL_MS = 3 * 60 * 1000;
 const memoryMeetLinks: Record<string, string> = {};
 
-interface SeancePayload {
-  seances: SeanceEDT[];
-  slots?: Record<"L1" | "L2", string[]>;
-  updated_at?: string;
-}
-
-/**
- * Lecture locale du fichier JSON des séances sur le serveur
- */
-async function readSeancesFromFile(): Promise<SeancePayload> {
-  try {
-    const raw = await fs.readFile(DATA_FILE, "utf-8");
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return { seances: parsed };
-    }
-    if (parsed && Array.isArray(parsed.seances)) {
-      return { seances: parsed.seances, slots: parsed.slots, updated_at: parsed.updated_at };
-    }
-  } catch {}
-  return { seances: [] };
-}
-
-/**
- * Écriture locale sur disque du registre des séances
- */
-async function writeSeancesToFile(
-  seances: SeanceEDT[],
-  slots?: Record<"L1" | "L2", string[]>
-): Promise<void> {
-  try {
-    await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
-    const payload: SeancePayload = {
-      seances,
-      slots: slots || memorySlotsStore || undefined,
-      updated_at: new Date().toISOString(),
-    };
-    await fs.writeFile(DATA_FILE, JSON.stringify(payload, null, 2), "utf-8");
-  } catch (err) {
-    console.warn("Info écriture fichier local seances-data.json:", err);
+async function isStaffSession(): Promise<boolean> {
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder")) {
+    return true;
   }
-}
 
-/**
- * Lecture cloud persistante depuis Supabase Storage (emplois-du-temps ou cours-supports)
- */
-async function readSeancesFromSupabaseStorage(): Promise<SeancePayload> {
   try {
+    const supabaseUser = await createServerUserClient();
+    const {
+      data: { user },
+      error,
+    } = await supabaseUser.auth.getUser();
+    if (error || !user) return false;
+
+    const meta = user.user_metadata || {};
+    const role = String(meta.role || "").toLowerCase();
+    const email = (user.email || "").toLowerCase();
+
+    if (
+      role === "admin" ||
+      role === "professeur" ||
+      email.includes("admin") ||
+      email.startsWith("halil@") ||
+      email.startsWith("ibou@") ||
+      email.startsWith("direction@") ||
+      email.endsWith("@has-internal.local")
+    ) {
+      return true;
+    }
+
     const supabaseAdmin = createAdminClient();
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
 
-    // 1. Essai sur le bucket principal 'emplois-du-temps'
-    let fileBlob: Blob | null = null;
-    const { data: b1, error: e1 } = await supabaseAdmin.storage
-      .from(BUCKET_PRIMARY)
-      .download(MANIFEST_STORAGE_KEY);
-    if (!e1 && b1) {
-      fileBlob = b1;
-    } else {
-      // 2. Fallback sur le bucket de secours 'cours-supports'
-      const { data: b2, error: e2 } = await supabaseAdmin.storage
-        .from(BUCKET_BACKUP)
-        .download(MANIFEST_STORAGE_KEY);
-      if (!e2 && b2) fileBlob = b2;
-    }
-
-    if (fileBlob) {
-      const text = await fileBlob.text();
-      const parsed = JSON.parse(text);
-      if (Array.isArray(parsed)) {
-        return { seances: parsed };
-      }
-      if (parsed && Array.isArray(parsed.seances)) {
-        return { seances: parsed.seances, slots: parsed.slots, updated_at: parsed.updated_at };
-      }
-    }
-  } catch (err) {
-    console.warn("Info lecture Supabase Storage seances-manifest:", err);
+    return profile?.role === "admin" || profile?.role === "professeur";
+  } catch {
+    return false;
   }
-  return { seances: [] };
 }
 
-/**
- * Sauvegarde cloud définitive dans Supabase Storage
- */
-async function writeSeancesToSupabaseStorage(
-  seances: SeanceEDT[],
-  slots?: Record<"L1" | "L2", string[]>
-): Promise<void> {
-  try {
-    const supabaseAdmin = createAdminClient();
-    const payload: SeancePayload = {
-      seances,
-      slots: slots || memorySlotsStore || undefined,
-      updated_at: new Date().toISOString(),
-    };
-    const jsonBuffer = Buffer.from(JSON.stringify(payload, null, 2), "utf-8");
-
-    // Écriture sur 'emplois-du-temps' avec cache-control 0 pour réactivité immédiate
-    await supabaseAdmin.storage.from(BUCKET_PRIMARY).upload(MANIFEST_STORAGE_KEY, jsonBuffer, {
-      contentType: "application/json",
-      cacheControl: "0",
-      upsert: true,
-    });
-
-    // Miroir de secours sur 'cours-supports'
-    supabaseAdmin.storage
-      .from(BUCKET_BACKUP)
-      .upload(MANIFEST_STORAGE_KEY, jsonBuffer, {
-        contentType: "application/json",
-        cacheControl: "0",
-        upsert: true,
-      })
-      .catch(() => {});
-  } catch (err) {
-    console.warn("Info sauvegarde Supabase Storage seances-manifest:", err);
-  }
+function sanitizeSeancesForCaller(seances: SeanceEDT[], allowRawMeetUrls: boolean): SeanceEDT[] {
+  if (allowRawMeetUrls) return seances;
+  return seances.map((s) =>
+    s.meet_url && s.meet_url.trim()
+      ? { ...s, meet_url: PROTECTED_MEET_MARKER }
+      : s
+  );
 }
 
 /**
  * GET: Récupère les séances officielles persistées (Cloud Storage + Fichier disque).
- * Garantit que TOUTES les modifications faites sont universellement visibles sur tous les appareils.
+ * Les liens bruts Google Meet ne sont exposés qu'aux enseignants et administrateurs ;
+ * pour les étudiants, ils sont masqués et protégés derrière /api/academic/seances/join.
  */
 export async function GET() {
   const noCacheHeaders = {
@@ -149,96 +86,42 @@ export async function GET() {
   };
 
   try {
-    // Si déjà en mémoire vive récente, servir immédiatement sans re-télécharger depuis Supabase Storage
+    const allowRawMeetUrls = await isStaffSession();
+
     if (
       memorySeancesStore &&
       memorySeancesStore.length > 0 &&
       Date.now() - lastSeancesFetchTime < SEANCES_CACHE_TTL_MS
     ) {
-      const hasNBInMem = memorySeancesStore.some((s) => s.niveau === "NB");
-      const servedList = (hasNBInMem
-        ? memorySeancesStore
-        : [...memorySeancesStore, ...DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB")]
-      ).map(normalizeNBSeance);
+      const normalized = normalizeServerSeanceList(memorySeancesStore);
+      const visibleList = sanitizeSeancesForCaller(normalized, allowRawMeetUrls);
       return NextResponse.json(
         {
           success: true,
           hasSavedData: true,
-          seances: servedList,
+          seances: visibleList,
           slots: memorySlotsStore || undefined,
-          count: servedList.length,
+          count: visibleList.length,
         },
         { headers: noCacheHeaders }
       );
     }
 
-    const obsoleteIds = new Set([
-      "seance-has-l1-partage-info",
-      "seance-has-l2-partage-info",
-      "seance-has-l2-magneto",
-      "seance-has-l2-analyse3",
-      "seance-has-l1-electricite",
-      "seance-has-l1-economie",
-      "seance-has-nb-mecanique-mercredi",
-    ]);
+    const { seances: cleanedList, slots: loadedSlots, hasSavedData } = await loadServerSeances();
 
-    // 1. Lire directement depuis Supabase Cloud Storage (source cloud maîtresse multi-appareils)
-    let loadedSeances: SeanceEDT[] = [];
-    let loadedSlots: Record<"L1" | "L2", string[]> | undefined = undefined;
-
-    const cloudData = await readSeancesFromSupabaseStorage();
-    if (cloudData.seances && cloudData.seances.length > 0) {
-      loadedSeances = cloudData.seances;
-      loadedSlots = cloudData.slots;
-    }
-
-    // 2. Si non trouvé dans le cloud, lire depuis le fichier disque local
-    if (loadedSeances.length === 0) {
-      const fileData = await readSeancesFromFile();
-      if (fileData.seances && fileData.seances.length > 0) {
-        loadedSeances = fileData.seances;
-        loadedSlots = fileData.slots;
-      }
-    }
-
-    // 3. Si toujours aucune donnée sauvegardée, initialiser avec DEFAULT_SEANCES_EDT
-    const isFirstInit = loadedSeances.length === 0;
-    const baseList: SeanceEDT[] = isFirstInit ? DEFAULT_SEANCES_EDT : loadedSeances;
-
-    const cleanedList = baseList
-      .filter((s) => s && s.id && !obsoleteIds.has(s.id))
-      .map((s) =>
-        normalizeNBSeance(
-          s.professeur_id === "prof-jp-ndong" ||
-            s.professeur_nom === "Jp" ||
-            s.professeur_nom === "Jean Pierre Ndong (JP)"
-            ? {
-                ...s,
-                professeur_nom: "Jean Pierre Ndong",
-                professeur_id: "33787d28-ede4-4bc1-aa39-689241d3d817",
-              }
-            : s
-        )
-      );
-
-    // Garantir la présence des cours Nouveaux Bacheliers (NB) même si le manifeste cloud date d'avant NB
-    if (!cleanedList.some((s) => s.niveau === "NB")) {
-      const nbDefaults = DEFAULT_SEANCES_EDT.filter((s) => s.niveau === "NB");
-      cleanedList.push(...nbDefaults);
-    }
-
-    // Mettre à jour le cache mémoire serveur
     memorySeancesStore = cleanedList;
     if (loadedSlots) memorySlotsStore = loadedSlots;
     lastSeancesFetchTime = Date.now();
 
+    const visibleList = sanitizeSeancesForCaller(cleanedList, allowRawMeetUrls);
+
     return NextResponse.json(
       {
         success: true,
-        hasSavedData: !isFirstInit,
-        seances: cleanedList,
+        hasSavedData,
+        seances: visibleList,
         slots: memorySlotsStore || loadedSlots || undefined,
-        count: cleanedList.length,
+        count: visibleList.length,
       },
       { headers: noCacheHeaders }
     );
@@ -259,7 +142,6 @@ export async function GET() {
 
 /**
  * POST: Sauvegarde définitive et multi-appareils des séances EDT, créneaux et liens Google Meet.
- * Persiste dans Supabase Cloud Storage, le disque local, public.logs et la mémoire.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -270,7 +152,7 @@ export async function POST(request: NextRequest) {
     const clearAllMeets: boolean = Boolean(body.clearAllMeets);
     const deletedId = body.deletedId as string | undefined;
     const seanceId = body.seanceId as string | undefined;
-    const isSingleMeetUpdate = Boolean(seanceId && ("meetUrl" in body));
+    const isSingleMeetUpdate = Boolean(seanceId && "meetUrl" in body);
 
     if (!Array.isArray(seances) && !deletedId && !clearAllMeets && !isSingleMeetUpdate) {
       return NextResponse.json({ error: "Données invalides" }, { status: 400 });
@@ -306,11 +188,12 @@ export async function POST(request: NextRequest) {
     // 1. Purge totale de tous les liens Meet
     if (clearAllMeets) {
       for (const k of Object.keys(memoryMeetLinks)) delete memoryMeetLinks[k];
-      if (memorySeancesStore) {
-        memorySeancesStore = memorySeancesStore.map((s) => ({ ...s, meet_url: null }));
-        await writeSeancesToSupabaseStorage(memorySeancesStore, memorySlotsStore || undefined);
-        await writeSeancesToFile(memorySeancesStore, memorySlotsStore || undefined);
-      }
+      const current = memorySeancesStore || (await loadServerSeances()).seances;
+      memorySeancesStore = current.map((s) => ({ ...s, meet_url: null }));
+      lastSeancesFetchTime = Date.now();
+      await writeSeancesToSupabaseStorage(memorySeancesStore, memorySlotsStore || undefined);
+      await writeSeancesToFile(memorySeancesStore, memorySlotsStore || undefined);
+
       try {
         await supabaseAdmin.from("logs").delete().like("action", "MEET:%");
         await supabaseAdmin.from("logs").insert({
@@ -329,7 +212,10 @@ export async function POST(request: NextRequest) {
     // 2. Mise à jour / suppression ciblée du lien Meet d'une séance (utilisé par le modal Prof)
     if (isSingleMeetUpdate && seanceId) {
       const rawMeet = body.meetUrl;
-      const cleanMeet = rawMeet && typeof rawMeet === "string" && rawMeet.trim() ? rawMeet.trim() : null;
+      const cleanMeet =
+        rawMeet && typeof rawMeet === "string" && rawMeet.trim() && rawMeet.trim() !== PROTECTED_MEET_MARKER
+          ? rawMeet.trim()
+          : null;
 
       try {
         await supabaseAdmin.from("logs").delete().eq("action", `MEET:${seanceId}`);
@@ -345,14 +231,13 @@ export async function POST(request: NextRequest) {
         delete memoryMeetLinks[seanceId];
       }
 
-      if (memorySeancesStore) {
-        memorySeancesStore = memorySeancesStore.map((s) =>
-          s.id === seanceId ? { ...s, meet_url: cleanMeet, updated_at: new Date().toISOString() } : s
-        );
-        lastSeancesFetchTime = Date.now();
-        await writeSeancesToSupabaseStorage(memorySeancesStore, memorySlotsStore || undefined);
-        await writeSeancesToFile(memorySeancesStore, memorySlotsStore || undefined);
-      }
+      const currentSeances = memorySeancesStore || (await loadServerSeances()).seances;
+      memorySeancesStore = currentSeances.map((s) =>
+        s.id === seanceId ? { ...s, meet_url: cleanMeet, updated_at: new Date().toISOString() } : s
+      );
+      lastSeancesFetchTime = Date.now();
+      await writeSeancesToSupabaseStorage(memorySeancesStore, memorySlotsStore || undefined);
+      await writeSeancesToFile(memorySeancesStore, memorySlotsStore || undefined);
 
       return NextResponse.json({
         success: true,
@@ -376,7 +261,6 @@ export async function POST(request: NextRequest) {
 
       delete memoryMeetLinks[deletedId];
 
-      // Charger l'existant pour retirer la séance
       let currentList = memorySeancesStore || (await readSeancesFromSupabaseStorage()).seances;
       if (!currentList || currentList.length === 0) {
         currentList = (await readSeancesFromFile()).seances;
@@ -392,9 +276,22 @@ export async function POST(request: NextRequest) {
     }
 
     // 4. Sauvegarde / synchronisation en masse des séances & créneaux horaires
+    // Préserver tout vrai lien Meet si une entrée contient accidentellement le marqueur protégé
+    const existingById = new Map<string, string>();
+    const existingSource = memorySeancesStore || (await loadServerSeances()).seances;
+    for (const ex of existingSource) {
+      if (ex.meet_url && ex.meet_url !== PROTECTED_MEET_MARKER) {
+        existingById.set(ex.id, ex.meet_url);
+      }
+    }
+
     const nowIso = new Date().toISOString();
     const cleanSeances: SeanceEDT[] = (seances || []).map((s) => ({
       ...s,
+      meet_url:
+        s.meet_url === PROTECTED_MEET_MARKER
+          ? existingById.get(s.id) || memoryMeetLinks[s.id] || null
+          : s.meet_url,
       updated_at: s.updated_at || nowIso,
       created_at: s.created_at || nowIso,
     }));
@@ -403,13 +300,9 @@ export async function POST(request: NextRequest) {
     if (slots) memorySlotsStore = slots;
     lastSeancesFetchTime = Date.now();
 
-    // A. Persistance Cloud Storage (source maîtresse cross-devices et Vercel serverless)
     await writeSeancesToSupabaseStorage(cleanSeances, slots);
-
-    // B. Persistance miroir disque local serveur
     await writeSeancesToFile(cleanSeances, slots);
 
-    // C. Synchronisation des liens Meet dans public.logs
     const meetInserts: { action: string; description: string }[] = [];
     for (const s of cleanSeances) {
       if (s.meet_url && typeof s.meet_url === "string" && s.meet_url.trim()) {
@@ -426,7 +319,6 @@ export async function POST(request: NextRequest) {
 
     if (meetInserts.length > 0) {
       try {
-        // Nettoyer les anciens Meet logs des séances concernées
         for (const ins of meetInserts) {
           await supabaseAdmin.from("logs").delete().eq("action", ins.action);
         }
@@ -436,7 +328,6 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // D. Journaliser la synchronisation EDT
     try {
       await supabaseAdmin.from("logs").insert({
         action: "EDT_SEANCES_SYNC",

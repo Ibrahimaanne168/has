@@ -11,8 +11,10 @@ import {
   Save,
   Clock,
   BookOpen,
-  Film,
   FolderOpen,
+  ShieldCheck,
+  Users,
+  RefreshCw,
 } from "lucide-react";
 import { SeanceEDT } from "@/lib/types";
 import {
@@ -32,6 +34,16 @@ interface ProfMeetModalProps {
   userEmail?: string;
 }
 
+interface MeetAccessLogItem {
+  id: string;
+  student_name: string;
+  matricule: string;
+  email: string;
+  niveau: string;
+  filiere: string;
+  accessed_at: string;
+}
+
 export function ProfMeetModal({
   seance,
   isOpen,
@@ -42,15 +54,93 @@ export function ProfMeetModal({
   const [meetUrl, setMeetUrl] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [accessLogs, setAccessLogs] = useState<MeetAccessLogItem[]>([]);
+  const [loadingLogs, setLoadingLogs] = useState(false);
+  const [copyingEmails, setCopyingEmails] = useState(false);
+
+  const loadAccessLogs = async (seanceId: string) => {
+    await Promise.resolve();
+    setLoadingLogs(true);
+    try {
+      const res = await fetch(
+        `/api/academic/seances/join?mode=logs&seanceId=${encodeURIComponent(seanceId)}`,
+        { cache: "no-store" }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.logs)) {
+          setAccessLogs(data.logs);
+        }
+      }
+    } catch {
+      // Ignore network errors cleanly
+    } finally {
+      setLoadingLogs(false);
+    }
+  };
 
   useEffect(() => {
-    if (seance) {
+    if (!isOpen || !seance) return;
+    let cancelled = false;
+    const syncInitialState = async () => {
+      await Promise.resolve();
+      if (cancelled) return;
       setMeetUrl(seance.meet_url || "");
       setToastMessage(null);
-    }
-  }, [seance]);
+      await loadAccessLogs(seance.id);
+    };
+    void syncInitialState();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, seance]);
 
   if (!isOpen || !seance) return null;
+
+  const handleCopyAllowedEmails = async () => {
+    setCopyingEmails(true);
+    try {
+      const res = await fetch("/api/professeur/students", { cache: "no-store" });
+      if (!res.ok) throw new Error("Impossible de charger la liste des étudiants.");
+      const data = await res.json();
+      const allStudents = Array.isArray(data.students) ? data.students : [];
+
+      const seanceNiveau = (seance.niveau || "L1").toUpperCase();
+      const seanceFilieres = (seance.filieres || []).map((f) => f.toUpperCase());
+
+      const emails = Array.from(
+        new Set(
+          allStudents
+            .filter((st: { niveau?: string; filiere?: string; email?: string }) => {
+              if (!st.email) return false;
+              const stNiv = (st.niveau || "L1").toUpperCase();
+              const stFil = (st.filiere || "MPI").toUpperCase();
+              if (stNiv !== seanceNiveau) return false;
+              if (seanceFilieres.length > 0 && seanceFilieres.length < 3) {
+                return seanceFilieres.includes(stFil);
+              }
+              return true;
+            })
+            .map((st: { email: string }) => st.email.trim())
+        )
+      ) as string[];
+
+      if (emails.length === 0) {
+        setToastMessage("Aucun étudiant validé trouvé pour cette promotion.");
+      } else {
+        await navigator.clipboard.writeText(emails.join(", "));
+        setToastMessage(
+          `✓ ${emails.length} e-mail(s) d'étudiants autorisés copié(s) — collez-les dans les invités Google Meet / Calendar.`
+        );
+      }
+      setTimeout(() => setToastMessage(null), 5000);
+    } catch {
+      setToastMessage("Impossible de copier les e-mails pour le moment.");
+      setTimeout(() => setToastMessage(null), 3500);
+    } finally {
+      setCopyingEmails(false);
+    }
+  };
 
   const handlePasteClipboard = async () => {
     try {
@@ -218,6 +308,73 @@ export function ProfMeetModal({
             <p className="text-[11px] text-[#8a98ab] dark:text-[#687585] mt-1.5">
               Ce lien sera immédiatement affiché aux étudiants dans leur emploi du temps et leur permettra de rejoindre votre cours.
             </p>
+          </div>
+
+          {/* Contrôle anti-intrus Google Meet (Options 1 + 2) */}
+          <div className="p-3.5 rounded-[14px] bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" strokeWidth={2} />
+                <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200">
+                  Contrôle anti-partage Google Meet
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyAllowedEmails}
+                disabled={copyingEmails}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+              >
+                <Users className="w-3 h-3" />
+                <span>{copyingEmails ? "Copie..." : "Copier e-mails classe"}</span>
+              </button>
+            </div>
+            <p className="text-[11px] text-emerald-900/85 dark:text-emerald-200/80 leading-relaxed">
+              Sur HAS, le lien Meet n&apos;est plus copiable ni accessible hors créneau. Dans Google Meet (cadenas → Commandes de l&apos;organisateur), activez <strong>Accès : « Restreint »</strong> et collez les e-mails ci-dessus ou n&apos;acceptez que les élèves listés ci-dessous.
+            </p>
+
+            {/* Journal des connexions HAS en direct (24h) */}
+            <div className="pt-2 border-t border-emerald-200/70 dark:border-emerald-800/50 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-semibold text-emerald-900 dark:text-emerald-300">
+                  Élèves ayant cliqué « Rejoindre » via HAS ({accessLogs.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void loadAccessLogs(seance.id)}
+                  disabled={loadingLogs}
+                  className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-300 hover:underline font-semibold cursor-pointer"
+                >
+                  <RefreshCw className={`w-3 h-3 ${loadingLogs ? "animate-spin" : ""}`} />
+                  Actualiser
+                </button>
+              </div>
+              {accessLogs.length > 0 ? (
+                <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
+                  {accessLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="flex items-center justify-between gap-2 text-[11px] bg-white/80 dark:bg-[#111821] px-2.5 py-1 rounded-[8px] border border-emerald-100 dark:border-emerald-900/40"
+                    >
+                      <span className="font-semibold text-[#0e2643] dark:text-[#F5F7FA] truncate">
+                        {log.student_name}
+                        {log.matricule ? ` (${log.matricule})` : ""}
+                      </span>
+                      <span className="text-[10px] text-[#5a6a80] dark:text-[#AAB4C0] shrink-0">
+                        {new Date(log.accessed_at).toLocaleTimeString("fr-FR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[10px] text-emerald-800/75 dark:text-emerald-300/70">
+                  Aucun clic d&apos;accès enregistré pour cette séance sur les dernières 24h.
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Rappel Enregistrement Vidéo pour les Absents */}

@@ -5,13 +5,13 @@ import {
   Clock,
   Video,
   ExternalLink,
-  Copy,
-  CheckCircle2,
+  ShieldCheck,
+  AlertCircle,
+  X,
   Download,
   Calendar,
   Table as TableIcon,
   BookOpen,
-  Filter,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useCurrentUser } from "@/lib/useCurrentUser";
@@ -65,7 +65,14 @@ export default function EtudiantEDTPage() {
     if (typeof window === "undefined") return [];
     return getStoredEDTs();
   });
-  const [copiedLink, setCopiedLink] = useState<string | null>(null);
+  const [meetError, setMeetError] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      return new URLSearchParams(window.location.search).get("meetError");
+    } catch {
+      return null;
+    }
+  });
 
   // Détection robuste du niveau (classe, metadata ou profil stocké)
   const detectedNiveau = useMemo<"L1" | "L2" | "NB">(() => {
@@ -171,11 +178,8 @@ export default function EtudiantEDTPage() {
     });
   }, [promoSeances, userFiliere]);
 
-  const handleCopyMeet = (url: string) => {
-    navigator?.clipboard?.writeText(url);
-    setCopiedLink(url);
-    setTimeout(() => setCopiedLink(null), 2500);
-  };
+  const getJoinUrl = (seanceId: string) =>
+    `/api/academic/seances/join?id=${encodeURIComponent(seanceId)}`;
 
   const currentEDT = edts.find((e) => e.classe?.niveau === activeNiveau);
 
@@ -196,6 +200,26 @@ export default function EtudiantEDTPage() {
       pageSubtitle={`Promotion ${promotionLabel} · Filière ${userFiliere}.`}
     >
       <div className="space-y-4">
+        {meetError && (
+          <div
+            role="alert"
+            className="p-3.5 sm:p-4 rounded-[14px] bg-red-50 dark:bg-rose-950/40 border border-red-200 dark:border-rose-800 text-red-900 dark:text-rose-200 flex items-start justify-between gap-3"
+          >
+            <div className="flex items-start gap-2.5 text-xs sm:text-sm font-medium leading-snug">
+              <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-red-600 dark:text-rose-400 shrink-0 mt-0.5" strokeWidth={2} />
+              <span>{meetError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMeetError(null)}
+              aria-label="Fermer l'alerte"
+              className="p-1 text-red-600 dark:text-rose-300 hover:bg-red-100 dark:hover:bg-rose-900/40 rounded-lg cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {/* En-tête fixe de l'espace étudiant */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#0e2643] dark:bg-[#e0511b] text-white">
@@ -277,32 +301,24 @@ export default function EtudiantEDTPage() {
                         </div>
                       </div>
 
-                      {/* Bouton d'accès Google Meet */}
+                      {/* Bouton d'accès contrôlé Google Meet */}
                       <div className="pt-2.5 border-t border-[#e6ebf2] dark:border-[#263241]">
                         {s.meet_url ? (
-                          <div className="flex items-center gap-2">
+                          <div className="space-y-1.5">
                             <a
-                              href={s.meet_url}
+                              href={getJoinUrl(s.id)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white font-bold text-xs transition-colors"
+                              className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white font-bold text-xs transition-colors"
                             >
                               <Video className="w-4 h-4" strokeWidth={1.8} />
                               <span>Rejoindre Google Meet</span>
                               <ExternalLink className="w-3 h-3 opacity-80" />
                             </a>
-                            <button
-                              type="button"
-                              onClick={() => handleCopyMeet(s.meet_url!)}
-                              title="Copier le lien Meet"
-                              className="w-10 h-10 rounded-[10px] border border-[#e6ebf2] dark:border-[#263241] bg-[#f5f7fa] dark:bg-[#111821] text-[#42526a] dark:text-slate-300 flex items-center justify-center cursor-pointer"
-                            >
-                              {copiedLink === s.meet_url ? (
-                                <CheckCircle2 className="w-4 h-4 text-[#0d8a53]" />
-                              ) : (
-                                <Copy className="w-4 h-4" />
-                              )}
-                            </button>
+                            <p className="text-[10px] text-center text-[#5a6a80] dark:text-[#687585] flex items-center justify-center gap-1">
+                              <ShieldCheck className="w-3 h-3 text-[#0d8a53]" />
+                              Accès nominatif contrôlé · Réservé aux inscrits
+                            </p>
                           </div>
                         ) : (
                           <div className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-xs text-[#5a6a80]">
@@ -325,7 +341,7 @@ export default function EtudiantEDTPage() {
                       Emploi du Temps {promotionLabel} · {userFiliere} ({displayedSeances.length} séance{displayedSeances.length !== 1 ? "s" : ""})
                     </h2>
                     <p className="text-xs text-slate-400 dark:text-[#687585]">
-                      Du Lundi au Dimanche · Liens Google Meet synchronisés en temps réel
+                      Du Lundi au Dimanche · Accès Google Meet contrôlé par compte HAS
                     </p>
                   </div>
                 </div>
@@ -391,29 +407,21 @@ export default function EtudiantEDTPage() {
 
                             <td className="py-3.5 px-4 text-center">
                               {s.meet_url ? (
-                                <div className="flex items-center justify-center gap-1.5">
+                                <div className="flex flex-col items-center gap-1">
                                   <a
-                                    href={s.meet_url}
+                                    href={getJoinUrl(s.id)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition-colors"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition-colors"
                                   >
                                     <Video className="w-3.5 h-3.5" />
                                     Rejoindre Meet
                                     <ExternalLink className="w-2.5 h-2.5" />
                                   </a>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCopyMeet(s.meet_url!)}
-                                    title="Copier le lien Meet"
-                                    className="p-1.5 rounded-lg border border-slate-200 dark:border-[#263241] hover:bg-slate-100 dark:hover:bg-[#151D27] text-slate-500 cursor-pointer"
-                                  >
-                                    {copiedLink === s.meet_url ? (
-                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                                    ) : (
-                                      <Copy className="w-3.5 h-3.5" />
-                                    )}
-                                  </button>
+                                  <span className="text-[10px] text-slate-400 dark:text-[#687585] inline-flex items-center gap-1">
+                                    <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                                    Accès contrôlé
+                                  </span>
                                 </div>
                               ) : (
                                 <span className="text-[11px] text-[#5a6a80]">Bientôt disponible</span>
