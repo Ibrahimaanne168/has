@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/service-role";
+import { MOCK_PROFESSEURS } from "@/lib/data/mock-data";
 
 // Limitation de débit en mémoire pour empêcher le scraping/l'énumération massive
 const RESOLVE_RATE_LIMIT = new Map<string, { count: number; lastTime: number }>();
@@ -46,64 +47,119 @@ export async function GET(request: NextRequest) {
     const supabaseAdmin = createAdminClient();
     const cleanId = identifier.toLowerCase();
 
-    // 1. Recherche prioritaire dans Supabase Auth (auth.users est la source réelle pour signInWithPassword)
-    const { data: usersData, error: usersError } = await supabaseAdmin.auth.admin.listUsers({
-      perPage: 1000,
-    });
+    // Alias connus pour les enseignants (ex: "ibusaki" -> "ibrahima.anne@has-academie.online")
+    const matchingMockProfs = MOCK_PROFESSEURS.filter(
+      (p) =>
+        (p.username && p.username.toLowerCase() === cleanId) ||
+        (p.email && p.email.toLowerCase() === cleanId) ||
+        (p.matricule && p.matricule.toLowerCase() === cleanId) ||
+        (p.full_name && p.full_name.toLowerCase() === cleanId)
+    );
+    const profEmailPrefixes = new Set(
+      matchingMockProfs
+        .map((p) => (p.email || "").toLowerCase().split("@")[0])
+        .filter(Boolean)
+    );
+    const profFullNames = new Set(
+      matchingMockProfs.map((p) => (p.full_name || "").toLowerCase()).filter(Boolean)
+    );
 
-    if (!usersError && usersData?.users) {
+    const resolveUserRole = (
+      uEmail: string,
+      rawRole?: string | null,
+      uUsername?: string,
+      uFullName?: string
+    ): string => {
+      const role = rawRole || "";
+      const isAdmin =
+        role === "admin" ||
+        cleanId === "ibou" ||
+        cleanId === "halil" ||
+        cleanId === "el hadji" ||
+        uUsername === "ibou" ||
+        uUsername === "halil" ||
+        uEmail.startsWith("ibou@") ||
+        uEmail.startsWith("halil@") ||
+        uEmail.startsWith("direction@") ||
+        uEmail.includes("admin") ||
+        uFullName === "el hadji";
+
+      if (isAdmin) return "admin";
+      if (role) return role;
+      return uEmail.includes("prof") ? "professeur" : "etudiant";
+    };
+
+    // 1. Recherche prioritaire dans Supabase Auth (auth.users est la source réelle pour signInWithPassword)
+    const authUsers: { email?: string; user_metadata?: Record<string, unknown> }[] = [];
+    for (let page = 1; page <= 10; page++) {
+      const { data: usersData, error: usersError } = await supabaseAdmin.auth.admin.listUsers({
+        page,
+        perPage: 1000,
+      });
+      if (usersError || !usersData?.users || usersData.users.length === 0) break;
+      authUsers.push(...usersData.users);
+      if (usersData.users.length < 1000) break;
+    }
+
+    if (authUsers.length > 0) {
       const cleanPrefix = cleanId.includes("@") ? cleanId.split("@")[0] : cleanId;
       const isInternalAliasDomain =
         cleanId.endsWith("@halil-academie.com") ||
         cleanId.endsWith("@has-academie.online") ||
         cleanId.endsWith("@has.sn");
 
-      const matchedUser = usersData.users.find((u) => {
-        const email = (u.email || "").toLowerCase();
-        const username = (u.user_metadata?.username || "").toLowerCase();
-        const fullName = (u.user_metadata?.full_name || "").toLowerCase();
-        const matricule = (u.user_metadata?.matricule || "").toLowerCase();
+      const candidateScores = new Map<string, { email: string; role: string; score: number }>();
+
+      for (const u of authUsers) {
+        const rawEmail = u.email || "";
+        if (!rawEmail) continue;
+        const email = rawEmail.toLowerCase();
+        const meta = u.user_metadata || {};
+        const username = String(meta.username || "").toLowerCase();
+        const fullName = String(meta.full_name || "").toLowerCase();
+        const matricule = String(meta.matricule || "").toLowerCase();
         const prefix = email.split("@")[0];
         const firstToken = prefix.includes(".") ? prefix.split(".")[0] : "";
-        return (
+
+        const isDirectMatch =
           email === cleanId ||
           username === cleanId ||
           prefix === cleanId ||
           (!cleanId.includes("@") && !cleanId.includes(".") && firstToken === cleanId) ||
           (matricule && matricule === cleanId) ||
           (fullName && fullName === cleanId) ||
-          (isInternalAliasDomain && prefix === cleanPrefix)
-        );
-      });
+          (isInternalAliasDomain && prefix === cleanPrefix);
 
-      if (matchedUser?.email) {
-        const uEmail = (matchedUser.email || "").toLowerCase();
-        const uUsername = (matchedUser.user_metadata?.username || "").toLowerCase();
-        const uFullName = (matchedUser.user_metadata?.full_name || "").toLowerCase();
+        const isProfAliasMatch =
+          profEmailPrefixes.has(prefix) || (fullName && profFullNames.has(fullName));
 
-        let role = matchedUser.user_metadata?.role;
-        const isAdmin =
-          role === "admin" ||
-          cleanId === "ibou" ||
-          cleanId === "halil" ||
-          cleanId === "el hadji" ||
-          uUsername === "ibou" ||
-          uUsername === "halil" ||
-          uEmail.startsWith("ibou@") ||
-          uEmail.startsWith("halil@") ||
-          uEmail.startsWith("direction@") ||
-          uEmail.includes("admin") ||
-          uFullName === "el hadji";
+        if (!isDirectMatch && !isProfAliasMatch) continue;
 
-        if (isAdmin) {
-          role = "admin";
-        } else if (!role) {
-          role = uEmail.includes("prof") ? "professeur" : "etudiant";
+        const role = resolveUserRole(email, meta.role as string | undefined, username, fullName);
+        let score = 0;
+        if (email === cleanId) score += 100;
+        else if (username === cleanId) score += 80;
+        else if (isProfAliasMatch) score += 75;
+        else if (prefix === cleanId) score += 60;
+        else score += 40;
+
+        if (role === "admin" || role === "professeur") score += 20;
+
+        const existing = candidateScores.get(email);
+        if (!existing || score > existing.score) {
+          candidateScores.set(email, { email: rawEmail, role, score });
         }
+      }
 
+      const candidates = Array.from(candidateScores.values())
+        .sort((a, b) => b.score - a.score)
+        .map(({ email, role }) => ({ email, role }));
+
+      if (candidates.length > 0) {
         return NextResponse.json({
-          email: matchedUser.email,
-          role,
+          email: candidates[0].email,
+          role: candidates[0].role,
+          candidates,
         });
       }
     }

@@ -5,7 +5,6 @@ import {
   Clock,
   Video,
   ExternalLink,
-  ShieldCheck,
   AlertCircle,
   X,
   Download,
@@ -301,25 +300,19 @@ export default function EtudiantEDTPage() {
                         </div>
                       </div>
 
-                      {/* Bouton d'accès contrôlé Google Meet */}
+                      {/* Bouton d'accès Google Meet */}
                       <div className="pt-2.5 border-t border-[#e6ebf2] dark:border-[#263241]">
                         {s.meet_url ? (
-                          <div className="space-y-1.5">
-                            <a
-                              href={getJoinUrl(s.id)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white font-bold text-xs transition-colors"
-                            >
-                              <Video className="w-4 h-4" strokeWidth={1.8} />
-                              <span>Rejoindre Google Meet</span>
-                              <ExternalLink className="w-3 h-3 opacity-80" />
-                            </a>
-                            <p className="text-[10px] text-center text-[#5a6a80] dark:text-[#687585] flex items-center justify-center gap-1">
-                              <ShieldCheck className="w-3 h-3 text-[#0d8a53]" />
-                              Accès nominatif contrôlé · Réservé aux inscrits
-                            </p>
-                          </div>
+                          <a
+                            href={getJoinUrl(s.id)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white font-bold text-xs transition-colors"
+                          >
+                            <Video className="w-4 h-4" strokeWidth={1.8} />
+                            <span>Rejoindre Google Meet</span>
+                            <ExternalLink className="w-3 h-3 opacity-80" />
+                          </a>
                         ) : (
                           <div className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-[10px] bg-[#f5f7fa] dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] text-xs text-[#5a6a80]">
                             <Video className="w-3.5 h-3.5" strokeWidth={1.8} />
@@ -341,7 +334,7 @@ export default function EtudiantEDTPage() {
                       Emploi du Temps {promotionLabel} · {userFiliere} ({displayedSeances.length} séance{displayedSeances.length !== 1 ? "s" : ""})
                     </h2>
                     <p className="text-xs text-slate-400 dark:text-[#687585]">
-                      Du Lundi au Dimanche · Accès Google Meet contrôlé par compte HAS
+                      Du Lundi au Dimanche · Liens Google Meet synchronisés en temps réel
                     </p>
                   </div>
                 </div>
@@ -407,22 +400,16 @@ export default function EtudiantEDTPage() {
 
                             <td className="py-3.5 px-4 text-center">
                               {s.meet_url ? (
-                                <div className="flex flex-col items-center gap-1">
-                                  <a
-                                    href={getJoinUrl(s.id)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition-colors"
-                                  >
-                                    <Video className="w-3.5 h-3.5" />
-                                    Rejoindre Meet
-                                    <ExternalLink className="w-2.5 h-2.5" />
-                                  </a>
-                                  <span className="text-[10px] text-slate-400 dark:text-[#687585] inline-flex items-center gap-1">
-                                    <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                                    Accès contrôlé
-                                  </span>
-                                </div>
+                                <a
+                                  href={getJoinUrl(s.id)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition-colors"
+                                >
+                                  <Video className="w-3.5 h-3.5" />
+                                  Rejoindre Meet
+                                  <ExternalLink className="w-2.5 h-2.5" />
+                                </a>
                               ) : (
                                 <span className="text-[11px] text-[#5a6a80]">Bientôt disponible</span>
                               )}

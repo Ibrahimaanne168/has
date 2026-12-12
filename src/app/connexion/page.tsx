@@ -111,12 +111,16 @@ function ConnexionForm() {
 
         let authEmail = emailOrUsername.trim();
         let detectedRole: string | null = null;
+        let authCandidates: { email: string; role?: string | null }[] = [];
 
         // Résolution de l'identifiant (ex: identifiant username ou email)
         try {
           const res = await fetch(`/api/auth/resolve-identifier?identifier=${encodeURIComponent(authEmail)}`);
           if (res.ok) {
             const resolved = await res.json();
+            if (Array.isArray(resolved?.candidates) && resolved.candidates.length > 0) {
+              authCandidates = resolved.candidates;
+            }
             if (resolved?.email) {
               authEmail = resolved.email;
             }
@@ -128,14 +132,29 @@ function ConnexionForm() {
           console.warn("Erreur résolution identifiant:", fetchErr);
         }
 
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: authEmail,
-          password,
-        });
+        if (authCandidates.length === 0) {
+          authCandidates = [{ email: authEmail, role: detectedRole }];
+        }
 
-        if (error) {
+        let authResult: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>> | null = null;
+        for (const candidate of authCandidates) {
+          const attempt = await supabase.auth.signInWithPassword({
+            email: candidate.email,
+            password,
+          });
+          if (!attempt.error && attempt.data?.user) {
+            authResult = attempt;
+            authEmail = candidate.email;
+            if (candidate.role) detectedRole = candidate.role;
+            break;
+          }
+          authResult = attempt;
+        }
+
+        if (!authResult || authResult.error || !authResult.data?.user) {
           throw new Error("Identifiant ou mot de passe incorrect.");
         }
+        const data = authResult.data;
 
         // Détection du rôle de l'utilisateur
         let role = detectedRole || data.user?.user_metadata?.role;

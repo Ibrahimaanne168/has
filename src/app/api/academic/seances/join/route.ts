@@ -252,16 +252,6 @@ export async function GET(request: NextRequest) {
 
     // Les enseignants et administrateurs peuvent rejoindre sans restriction d'horaire ni de cohorte
     if (!isAdmin && !isProf) {
-      const statut = (dbProfile?.statut_inscription as string) || (meta.statut_inscription as string);
-      const isActive = (dbProfile?.is_active as boolean) ?? meta.is_active === true;
-
-      if (!isActive || statut === "refuse" || statut === "en_attente") {
-        return redirectBackWithError(
-          request,
-          "Votre compte étudiant doit être actif et validé par l'administration pour rejoindre ce cours."
-        );
-      }
-
       const warningState = getPaymentWarningState({
         payment_warning_active: Boolean(
           meta.payment_warning_active === true || dbProfile?.payment_warning_active === true
@@ -274,6 +264,24 @@ export async function GET(request: NextRequest) {
 
       if (warningState.isDeadlinePassed) {
         return redirectBackWithError(request, warningState.blockedMessage);
+      }
+
+      const isWarnedWithinDeadline = warningState.isWarningActive && !warningState.isDeadlinePassed;
+      const statut = (dbProfile?.statut_inscription as string) || (meta.statut_inscription as string);
+      const isActive = (dbProfile?.is_active as boolean) ?? meta.is_active === true;
+
+      if (statut === "refuse") {
+        return redirectBackWithError(
+          request,
+          "Votre demande d'inscription a été refusée par l'administration."
+        );
+      }
+
+      if (!isWarnedWithinDeadline && (!isActive || statut === "en_attente")) {
+        return redirectBackWithError(
+          request,
+          "Votre compte étudiant doit être actif et validé par l'administration pour rejoindre ce cours."
+        );
       }
 
       if (!warningState.isWarningActive) {
@@ -327,7 +335,7 @@ export async function GET(request: NextRequest) {
       if (!isWithinSeanceWindow(seance)) {
         return redirectBackWithError(
           request,
-          `Accès contrôlé : le cours « ${seance.matiere_nom} » est ouvert uniquement le ${seance.jour} autour du créneau ${seance.heure_debut}–${seance.heure_fin} (45 min avant).`
+          `Le cours « ${seance.matiere_nom} » est ouvert uniquement le ${seance.jour} autour du créneau ${seance.heure_debut}–${seance.heure_fin} (45 min avant).`
         );
       }
 
