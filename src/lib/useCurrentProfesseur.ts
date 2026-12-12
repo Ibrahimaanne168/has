@@ -78,10 +78,16 @@ export function useCurrentProfesseur() {
 
           const allProfs = getStoredProfesseurs();
 
-          // Recherche précise du professeur connecté par ID, email, username, matricule ou nom complet
+          // Recherche précise du professeur connecté par ID, email, préfixe email, username, matricule ou nom complet
+          const authEmailPrefix = authEmail.includes("@") ? authEmail.split("@")[0] : "";
           let found = allProfs.find((p) => p.id === authUser.id);
           if (!found && authEmail) {
             found = allProfs.find((p) => p.email && p.email.toLowerCase().trim() === authEmail);
+          }
+          if (!found && authEmailPrefix) {
+            found = allProfs.find(
+              (p) => p.email && p.email.toLowerCase().trim().split("@")[0] === authEmailPrefix
+            );
           }
           if (!found && authUsername) {
             found = allProfs.find((p) => p.username && p.username.toLowerCase().trim() === authUsername);

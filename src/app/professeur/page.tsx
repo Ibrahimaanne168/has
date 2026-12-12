@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   Video,
   Clock,
-  Edit2,
   Copy,
   User,
   GraduationCap,
@@ -99,6 +98,8 @@ export default function ProfesseurDashboard() {
         s.professeur_nom && (s.professeur_nom.toLowerCase().includes("diop") || s.professeur_nom.toLowerCase().includes("sow"))) ||
       ((prof.username === "mamour" || (prof.full_name && prof.full_name.toLowerCase().includes("mamour"))) &&
         s.professeur_nom && (s.professeur_nom.toLowerCase().includes("mamour") || s.professeur_nom.toLowerCase().includes("diop"))) ||
+      ((prof.username === "ibusaki" || prof.email?.toLowerCase().startsWith("ibrahima.anne")) &&
+        s.professeur_nom && s.professeur_nom.toLowerCase().includes("ibrahima anne")) ||
       (prof.nom && prof.nom.toLowerCase().includes("ndiaye") && s.professeur_nom && s.professeur_nom.toLowerCase().includes("ndiogou"))
     );
   });
@@ -394,15 +395,15 @@ export default function ProfesseurDashboard() {
                                 <Copy className="w-4 h-4" />
                               )}
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => setEditingMeetSeance(s)}
-                              title="Modifier le lien"
-                              className="w-10 h-10 rounded-[10px] bg-[#fdf1eb] dark:bg-[#111821] border border-[#f5d5c6] dark:border-[#263241] text-[#c2410c] dark:text-[#f69562] flex items-center justify-center cursor-pointer transition-colors"
-                            >
-                              <Edit2 className="w-4 h-4" strokeWidth={1.8} />
-                            </button>
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => setEditingMeetSeance(s)}
+                            className="w-full min-h-[38px] py-1.5 px-3 rounded-[10px] bg-[#fdf1eb] hover:bg-[#fae4d8] dark:bg-[#111821] dark:hover:bg-[#1b2432] border border-[#f5d5c6] dark:border-[#263241] text-[#c2410c] dark:text-[#f69562] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            <Users className="w-3.5 h-3.5" strokeWidth={1.8} />
+                            <span>Gérer mon Meet (Présences &amp; E-mails)</span>
+                          </button>
                         </div>
                       ) : (
                         <div className="space-y-2">
@@ -415,7 +416,7 @@ export default function ProfesseurDashboard() {
                             className="w-full min-h-[42px] py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                           >
                             <Video className="w-4 h-4" strokeWidth={1.8} />
-                            Créer ou ajouter mon Meet
+                            Gérer / Ajouter mon Meet
                           </button>
                         </div>
                       )}

@@ -82,6 +82,8 @@ export default function ProfesseurEDTPage() {
         s.professeur_nom && (s.professeur_nom.toLowerCase().includes("diop") || s.professeur_nom.toLowerCase().includes("sow"))) ||
       ((prof.username === "mamour" || (prof.full_name && prof.full_name.toLowerCase().includes("mamour"))) &&
         s.professeur_nom && (s.professeur_nom.toLowerCase().includes("mamour") || s.professeur_nom.toLowerCase().includes("diop"))) ||
+      ((prof.username === "ibusaki" || prof.email?.toLowerCase().startsWith("ibrahima.anne")) &&
+        s.professeur_nom && s.professeur_nom.toLowerCase().includes("ibrahima anne")) ||
       (prof.nom && prof.nom.toLowerCase().includes("ndiaye") && s.professeur_nom && s.professeur_nom.toLowerCase().includes("ndiogou"))
     );
   }, [prof]);
@@ -379,7 +381,7 @@ export default function ProfesseurEDTPage() {
                                       className="w-full min-h-[38px] py-1.5 px-3 rounded-[10px] border border-[#e6ebf2] dark:border-orange-800 bg-[#f5f7fa] hover:bg-[#eef2f7] dark:bg-orange-950/40 text-[#c2410c] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                                     >
                                       <Edit2 className="w-3.5 h-3.5" strokeWidth={1.8} />
-                                      <span>Modifier mon lien Meet</span>
+                                      <span>Gérer mon Meet · Présences</span>
                                     </button>
                                   </div>
                                 ) : (
@@ -389,7 +391,7 @@ export default function ProfesseurEDTPage() {
                                     className="w-full min-h-[42px] py-2 px-3 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                                   >
                                     <Video className="w-4 h-4" strokeWidth={1.8} />
-                                    <span>Créer ou ajouter mon Meet</span>
+                                    <span>Gérer / Ajouter mon Meet</span>
                                   </button>
                                 )
                               ) : s.meet_url ? (
@@ -563,10 +565,10 @@ export default function ProfesseurEDTPage() {
                                       <button
                                         type="button"
                                         onClick={() => setEditingMeetSeance(s)}
-                                        title="Modifier mon lien Meet"
-                                        className="px-2 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 text-[#e0521c] text-[11px] font-bold transition-colors cursor-pointer"
+                                        title="Gérer mon Meet et voir les élèves connectés"
+                                        className="px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 text-[#e0521c] text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
                                       >
-                                        Modifier
+                                        Gérer Meet
                                       </button>
                                     </div>
                                   ) : (
@@ -576,7 +578,7 @@ export default function ProfesseurEDTPage() {
                                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#e0511b] hover:bg-[#c84418] text-white text-[11px] font-semibold transition-colors cursor-pointer"
                                     >
                                       <Video className="w-3.5 h-3.5" />
-                                      + Ajouter mon Meet
+                                      Gérer / Ajouter Meet
                                     </button>
                                   )
                                 ) : (
