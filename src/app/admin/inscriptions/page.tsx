@@ -23,7 +23,7 @@ import {
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { markAccountAsDeleted, isAccountDeleted } from "@/lib/academicStorage";
+import { markAccountAsDeleted, unmarkAccountAsDeleted } from "@/lib/academicStorage";
 import { StudentPaymentStatus } from "@/lib/paymentValidation";
 import { Card } from "@/components/ui/Card";
 
@@ -40,6 +40,8 @@ interface StudentCandidate {
   date_expiration_paiement?: string | null;
   statut_paiement?: string | null;
   payment_info?: StudentPaymentStatus;
+  filiere?: string;
+  niveau?: string;
   created_at: string;
   updated_at?: string;
   user_metadata?: {
@@ -60,11 +62,25 @@ export default function AdminInscriptionsPage() {
   const loadCandidates = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetch(`/api/admin/validation-inscriptions?status=${statusFilter}`);
+      const res = await fetch(`/api/admin/validation-inscriptions?status=${statusFilter}`, {
+        cache: "no-store",
+      });
       const data = await res.json();
       if (data.success) {
-        const activeList = (data.students || []).filter((s: StudentCandidate) => !isAccountDeleted(s.id, s.email));
-        setCandidates(activeList);
+        const list: StudentCandidate[] = Array.isArray(data.students) ? data.students : [];
+        // Si un compte réinscrit apparaît en attente côté serveur, lever tout ancien marqueur local sur cet email
+        list.forEach((s) => {
+          if (s.statut_inscription === "en_attente" || (!s.statut_inscription && !s.is_active)) {
+            unmarkAccountAsDeleted(s.id, s.email, s.username, s.full_name);
+          }
+        });
+        list.sort((a, b) => {
+          const aPending = !a.statut_inscription || a.statut_inscription === "en_attente" ? 0 : 1;
+          const bPending = !b.statut_inscription || b.statut_inscription === "en_attente" ? 0 : 1;
+          if (aPending !== bPending) return aPending - bPending;
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+        setCandidates(list);
         if (data.counts) setCounts(data.counts);
       }
     } catch (err) {
@@ -462,9 +478,10 @@ export default function AdminInscriptionsPage() {
                             </span>
                           )}
 
-                          {c.user_metadata?.niveau && (
+                          {(c.niveau || c.user_metadata?.niveau) && (
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef2f7] dark:bg-[#151D27] text-[#0e2643] dark:text-[#AAB4C0]">
-                              {c.user_metadata.niveau}{c.user_metadata.filiere ? ` · ${c.user_metadata.filiere}` : ""}
+                              {c.niveau || c.user_metadata?.niveau}
+                              {(c.filiere || c.user_metadata?.filiere) ? ` · ${c.filiere || c.user_metadata?.filiere}` : ""}
                             </span>
                           )}
                         </div>
@@ -474,10 +491,16 @@ export default function AdminInscriptionsPage() {
                         <p className="font-medium text-[#42526a] dark:text-[#F5F7FA] truncate">{c.email}</p>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
                           <span>
+                            Créé le{" "}
                             {new Date(c.created_at).toLocaleDateString("fr-FR", {
                               day: "2-digit",
                               month: "short",
                               year: "numeric",
+                            })}{" "}
+                            à{" "}
+                            {new Date(c.created_at).toLocaleTimeString("fr-FR", {
+                              hour: "2-digit",
+                              minute: "2-digit",
                             })}
                           </span>
                         </div>

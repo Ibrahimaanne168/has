@@ -13,6 +13,44 @@ import {
   getPaymentWarningState,
 } from "@/lib/paymentValidation";
 
+export const dynamic = "force-dynamic";
+
+function isStaffAccount(
+  email?: string | null,
+  role?: string | null,
+  username?: string | null
+): boolean {
+  const r = (role || "").toLowerCase();
+  if (r === "admin" || r === "professeur") return true;
+  const e = (email || "").toLowerCase();
+  const u = (username || "").toLowerCase();
+  return (
+    e.endsWith("@has-internal.local") ||
+    e.startsWith("admin@") ||
+    e.startsWith("direction@") ||
+    e.startsWith("ibou@") ||
+    e.startsWith("halil@") ||
+    e.includes("prof") ||
+    u === "ibou" ||
+    u === "halil"
+  );
+}
+
+function getValidationPriority(s: {
+  statut_inscription?: string | null;
+  is_active?: boolean;
+  payment_info?: { isExpired?: boolean };
+}): number {
+  const isPending =
+    (s.statut_inscription === "en_attente" || (!s.statut_inscription && s.is_active !== true)) &&
+    s.statut_inscription !== "refuse" &&
+    s.statut_inscription !== "valide";
+  if (isPending) return 0;
+  if (s.statut_inscription === "valide" && s.payment_info?.isExpired) return 1;
+  if (s.statut_inscription === "valide" || (s.is_active === true && s.statut_inscription !== "refuse")) return 2;
+  return 3;
+}
+
 async function verifyAdminCaller(): Promise<{ authorized: boolean; error?: string; status?: number }> {
   const isPlaceholder = process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder");
   if (isPlaceholder) return { authorized: true };
@@ -72,13 +110,22 @@ export async function GET(request: NextRequest) {
 
     const studentsMap = new Map<string, any>();
 
-    // 1. Récupération directe depuis Supabase Auth (source de vérité fiable)
+    // 1. Récupération paginée complète depuis Supabase Auth (source de vérité fiable)
     try {
-      const { data: authList, error: authErr } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
-      if (!authErr && authList?.users) {
+      const perPage = 1000;
+      for (let page = 1; page <= 20; page++) {
+        const { data: authList, error: authErr } = await supabaseAdmin.auth.admin.listUsers({
+          page,
+          perPage,
+        });
+        if (authErr || !authList?.users || authList.users.length === 0) break;
+
         for (const u of authList.users) {
           const meta = u.user_metadata || {};
-          if (meta.role === "etudiant") {
+          if (isStaffAccount(u.email, meta.role, meta.username || meta.original_username)) {
+            continue;
+          }
+          if (meta.role === "etudiant" || !meta.role) {
             const isActive = meta.is_active === true;
             let statut = meta.statut_inscription;
             if (!statut) {
@@ -105,6 +152,8 @@ export async function GET(request: NextRequest) {
             });
           }
         }
+
+        if (authList.users.length < perPage) break;
       }
     } catch (authErr) {
       console.warn("[AUTH-LIST-USERS-WARN]", authErr);
@@ -114,26 +163,33 @@ export async function GET(request: NextRequest) {
     try {
       const { data: profileList } = await supabaseAdmin
         .from("profiles")
-        .select("*")
-        .eq("role", "etudiant");
+        .select("*");
 
       if (profileList) {
         for (const p of profileList) {
+          if (isStaffAccount(p.email, p.role, p.username)) continue;
+          if (p.role && p.role !== "etudiant") continue;
+
           const existing = studentsMap.get(p.id) || {};
           const resolvedStatut =
             p.statut_inscription ||
             existing.statut_inscription ||
-            (p.is_active || existing.is_active ? "valide" : "en_attente");
+            (p.is_active === true || existing.is_active === true ? "valide" : "en_attente");
           const resolvedActive =
             resolvedStatut === "valide"
               ? true
               : resolvedStatut === "refuse"
+              ? false
+              : resolvedStatut === "en_attente"
               ? false
               : Boolean(p.is_active ?? existing.is_active);
           studentsMap.set(p.id, {
             ...existing,
             ...p,
             username: p.username || existing.username || null,
+            filiere: existing.filiere || p.filiere || "MPI",
+            niveau: existing.niveau || p.niveau || "L1",
+            created_at: existing.created_at || p.created_at || new Date().toISOString(),
             is_active: resolvedActive,
             statut_inscription: resolvedStatut,
             date_validation_paiement: p.date_validation_paiement || existing.date_validation_paiement || null,
@@ -160,9 +216,11 @@ export async function GET(request: NextRequest) {
         is_payment_warning_expired: wStat.isDeadlinePassed,
         payment_info: pStat,
       };
-    }).sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    );
+    }).sort((a, b) => {
+      const prioDiff = getValidationPriority(a) - getValidationPriority(b);
+      if (prioDiff !== 0) return prioDiff;
+      return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+    });
 
     // Candidatures en attente initiale
     const pendingList = studentsList.filter(
@@ -197,19 +255,26 @@ export async function GET(request: NextRequest) {
     else if (statusParam === "expired" || statusParam === "expire") filtered = expiredPaymentList;
     else if (statusParam === "refuse" || statusParam === "rejected") filtered = rejectedList;
 
-    return NextResponse.json({
-      success: true,
-      pendingStudents: pendingList,
-      expiredStudents: expiredPaymentList,
-      students: filtered,
-      counts: {
-        pending: pendingList.length,
-        validated: validatedList.length,
-        expired: expiredPaymentList.length,
-        rejected: rejectedList.length,
-        total: studentsList.length,
+    return NextResponse.json(
+      {
+        success: true,
+        pendingStudents: pendingList,
+        expiredStudents: expiredPaymentList,
+        students: filtered,
+        counts: {
+          pending: pendingList.length,
+          validated: validatedList.length,
+          expired: expiredPaymentList.length,
+          rejected: rejectedList.length,
+          total: studentsList.length,
+        },
       },
-    });
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
+    );
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Erreur";
     return NextResponse.json({ error: msg }, { status: 500 });

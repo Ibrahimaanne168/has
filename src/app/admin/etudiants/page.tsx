@@ -271,22 +271,24 @@ export default function AdminEtudiantsPage() {
 
       // 1. Charger les comptes réels depuis l'API serveur Supabase
       try {
-        const res = await fetch("/api/admin/validation-inscriptions?status=all");
+        const res = await fetch("/api/admin/validation-inscriptions?status=all", {
+          cache: "no-store",
+        });
         if (res.ok) {
           const data = await res.json();
           const serverList = [
-            ...(data.students || []),
             ...(data.pendingStudents || []),
+            ...(data.students || []),
           ];
 
           for (const s of serverList) {
             if (
-              !isAccountDeleted(s.id, s.email) &&
+              !isAccountDeleted(s.id) &&
               !s.id?.startsWith("s-l1-") &&
               !s.id?.startsWith("s-l2-")
             ) {
               const norm = normalizeStudent(s);
-              studentMap.set(norm.email.toLowerCase() || norm.id, norm);
+              studentMap.set(norm.id || norm.email.toLowerCase(), norm);
             }
           }
         }
@@ -295,10 +297,17 @@ export default function AdminEtudiantsPage() {
       }
 
       // 2. Fusionner avec les étudiants locaux réels sans écraser les données serveur
+      const loadedEmails = new Set(
+        Array.from(studentMap.values())
+          .map((x) => x.email?.toLowerCase())
+          .filter(Boolean)
+      );
       for (const st of localStudents) {
-        if (!studentMap.has(st.email?.toLowerCase() || st.id)) {
+        const stEmail = st.email?.toLowerCase();
+        if (!studentMap.has(st.id) && (!stEmail || !loadedEmails.has(stEmail))) {
           const norm = normalizeStudent(st);
-          studentMap.set(norm.email?.toLowerCase() || norm.id, norm);
+          studentMap.set(norm.id || norm.email.toLowerCase(), norm);
+          if (norm.email) loadedEmails.add(norm.email.toLowerCase());
         }
       }
 
@@ -339,6 +348,12 @@ export default function AdminEtudiantsPage() {
         return true;
       })
       .sort((a, b) => {
+        const aPending = a.statut_inscription === "en_attente" ? 0 : 1;
+        const bPending = b.statut_inscription === "en_attente" ? 0 : 1;
+        if (aPending !== bPending) return aPending - bPending;
+        if (aPending === 0 && bPending === 0) {
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        }
         if (sortBy === "name-asc") {
           return a.full_name.localeCompare(b.full_name, "fr", { sensitivity: "base" });
         }
