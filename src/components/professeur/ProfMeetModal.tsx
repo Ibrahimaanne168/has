@@ -330,7 +330,7 @@ export function ProfMeetModal({
               </button>
             </div>
             <p className="text-[11px] text-emerald-900/85 dark:text-emerald-200/80 leading-relaxed">
-              Sur HAS, le lien Meet n&apos;est plus copiable ni accessible hors créneau. Dans Google Meet (cadenas → Commandes de l&apos;organisateur), activez <strong>Accès : « Restreint »</strong> et collez les e-mails ci-dessus ou n&apos;acceptez que les élèves listés ci-dessous.
+              Sur HAS, le lien Meet n&apos;est plus copiable directement. Dans Google Meet (cadenas → Commandes de l&apos;organisateur), activez <strong>Accès : « Restreint »</strong> et collez les e-mails ci-dessus ou n&apos;acceptez que les élèves listés ci-dessous.
             </p>
 
             {/* Journal des connexions HAS en direct (24h) */}

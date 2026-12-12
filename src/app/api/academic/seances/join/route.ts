@@ -3,100 +3,8 @@ import { createClient as createServerUserClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/service-role";
 import { loadServerSeances, PROTECTED_MEET_MARKER } from "@/lib/serverSeances";
 import { getPaymentWarningState, getStudentPaymentStatus } from "@/lib/paymentValidation";
-import { JourSemaine, SeanceEDT } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-
-const JOURS_FR: JourSemaine[] = [
-  "Dimanche",
-  "Lundi",
-  "Mardi",
-  "Mercredi",
-  "Jeudi",
-  "Vendredi",
-  "Samedi",
-];
-
-function parseTimeToMinutes(raw?: string | null): number | null {
-  if (!raw) return null;
-  const match = raw.trim().match(/^(\d{1,2})\s*[:hH]\s*(\d{2})$/);
-  if (!match) return null;
-  const hh = parseInt(match[1], 10);
-  const mm = parseInt(match[2], 10);
-  if (isNaN(hh) || isNaN(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
-  return hh * 60 + mm;
-}
-
-function getDakarNowInfo(now: Date = new Date()): {
-  weekdayIndex: number;
-  minutesSinceMidnight: number;
-} {
-  try {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Africa/Dakar",
-      weekday: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).formatToParts(now);
-
-    const wd = parts.find((p) => p.type === "weekday")?.value || "Mon";
-    const hh = parseInt(parts.find((p) => p.type === "hour")?.value || "0", 10);
-    const mm = parseInt(parts.find((p) => p.type === "minute")?.value || "0", 10);
-
-    const weekdayMap: Record<string, number> = {
-      Sun: 0,
-      Mon: 1,
-      Tue: 2,
-      Wed: 3,
-      Thu: 4,
-      Fri: 5,
-      Sat: 6,
-    };
-    return {
-      weekdayIndex: weekdayMap[wd] ?? now.getUTCDay(),
-      minutesSinceMidnight: (isNaN(hh) ? 0 : hh) * 60 + (isNaN(mm) ? 0 : mm),
-    };
-  } catch {
-    return {
-      weekdayIndex: now.getUTCDay(),
-      minutesSinceMidnight: now.getUTCHours() * 60 + now.getUTCMinutes(),
-    };
-  }
-}
-
-function isWithinSeanceWindow(seance: SeanceEDT): boolean {
-  const { weekdayIndex, minutesSinceMidnight } = getDakarNowInfo();
-  const targetDayIdx = JOURS_FR.indexOf(seance.jour);
-  if (targetDayIdx < 0) return true;
-
-  const startMin = parseTimeToMinutes(seance.heure_debut);
-  const endMin = parseTimeToMinutes(seance.heure_fin);
-  if (startMin === null || endMin === null) {
-    return weekdayIndex === targetDayIdx;
-  }
-
-  const openFrom = startMin - 45;
-  const closeAt = endMin + 45;
-
-  if (weekdayIndex === targetDayIdx) {
-    return minutesSinceMidnight >= openFrom && minutesSinceMidnight <= closeAt;
-  }
-
-  // Gestion du débordement après minuit (ex: cours 22h-00h + 45 min)
-  const nextDayIdx = (targetDayIdx + 1) % 7;
-  if (weekdayIndex === nextDayIdx && closeAt >= 1440) {
-    return minutesSinceMidnight <= closeAt - 1440;
-  }
-
-  // Gestion d'un cours très tôt (ex: 00:15 - 45 min)
-  const prevDayIdx = (targetDayIdx + 6) % 7;
-  if (weekdayIndex === prevDayIdx && openFrom < 0) {
-    return minutesSinceMidnight >= 1440 + openFrom;
-  }
-
-  return false;
-}
 
 function normalizeNiveau(raw?: string | null): "NB" | "L2" | "L1" {
   const up = (raw || "").toUpperCase();
@@ -331,15 +239,7 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      // Vérifier que le cours est ouvert sur le créneau (45 min avant jusqu'à 45 min après)
-      if (!isWithinSeanceWindow(seance)) {
-        return redirectBackWithError(
-          request,
-          `Le cours « ${seance.matiere_nom} » est ouvert uniquement le ${seance.jour} autour du créneau ${seance.heure_debut}–${seance.heure_fin} (45 min avant).`
-        );
-      }
-
-      // Journaliser l'accès authentifié de l'étudiant
+      // Journaliser l'accès authentifié de l'étudiant (accessible à tout moment en cas de décalage de séance)
       try {
         await supabaseAdmin.from("audit_logs").insert({
           user_id: user.id,
