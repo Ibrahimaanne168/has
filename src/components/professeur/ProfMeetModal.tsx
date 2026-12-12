@@ -69,7 +69,16 @@ export function ProfMeetModal({
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.logs)) {
-          setAccessLogs(data.logs);
+          const deduped: MeetAccessLogItem[] = [];
+          const seen = new Set<string>();
+          for (const item of data.logs as MeetAccessLogItem[]) {
+            const key = (item.email || item.student_name || item.id).toLowerCase().trim();
+            if (!seen.has(key)) {
+              seen.add(key);
+              deduped.push(item);
+            }
+          }
+          setAccessLogs(deduped);
         }
       }
     } catch {
@@ -310,71 +319,62 @@ export function ProfMeetModal({
             </p>
           </div>
 
-          {/* Contrôle anti-intrus Google Meet (Options 1 + 2) */}
+          {/* Présences & e-mails classe (concis) */}
           <div className="p-3.5 rounded-[14px] bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" strokeWidth={2} />
                 <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200">
-                  Contrôle anti-partage Google Meet
+                  Connectés via HAS ({accessLogs.length})
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={handleCopyAllowedEmails}
-                disabled={copyingEmails}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
-              >
-                <Users className="w-3 h-3" />
-                <span>{copyingEmails ? "Copie..." : "Copier e-mails classe"}</span>
-              </button>
-            </div>
-            <p className="text-[11px] text-emerald-900/85 dark:text-emerald-200/80 leading-relaxed">
-              Sur HAS, le lien Meet n&apos;est plus copiable directement. Dans Google Meet (cadenas → Commandes de l&apos;organisateur), activez <strong>Accès : « Restreint »</strong> et collez les e-mails ci-dessus ou n&apos;acceptez que les élèves listés ci-dessous.
-            </p>
-
-            {/* Journal des connexions HAS en direct (24h) */}
-            <div className="pt-2 border-t border-emerald-200/70 dark:border-emerald-800/50 space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-emerald-900 dark:text-emerald-300">
-                  Élèves ayant cliqué « Rejoindre » via HAS ({accessLogs.length})
-                </span>
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => void loadAccessLogs(seance.id)}
                   disabled={loadingLogs}
-                  className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-300 hover:underline font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] text-emerald-800 dark:text-emerald-300 hover:underline font-semibold cursor-pointer"
                 >
                   <RefreshCw className={`w-3 h-3 ${loadingLogs ? "animate-spin" : ""}`} />
                   Actualiser
                 </button>
+                <button
+                  type="button"
+                  onClick={handleCopyAllowedEmails}
+                  disabled={copyingEmails}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  <Users className="w-3 h-3" />
+                  <span>{copyingEmails ? "Copie..." : "Copier e-mails"}</span>
+                </button>
               </div>
-              {accessLogs.length > 0 ? (
-                <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
-                  {accessLogs.map((log) => (
-                    <div
-                      key={log.id}
-                      className="flex items-center justify-between gap-2 text-[11px] bg-white/80 dark:bg-[#111821] px-2.5 py-1 rounded-[8px] border border-emerald-100 dark:border-emerald-900/40"
-                    >
-                      <span className="font-semibold text-[#0e2643] dark:text-[#F5F7FA] truncate">
-                        {log.student_name}
-                        {log.matricule ? ` (${log.matricule})` : ""}
-                      </span>
-                      <span className="text-[10px] text-[#5a6a80] dark:text-[#AAB4C0] shrink-0">
-                        {new Date(log.accessed_at).toLocaleTimeString("fr-FR", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-[10px] text-emerald-800/75 dark:text-emerald-300/70">
-                  Aucun clic d&apos;accès enregistré pour cette séance sur les dernières 24h.
-                </p>
-              )}
             </div>
+
+            {accessLogs.length > 0 ? (
+              <div className="max-h-32 overflow-y-auto space-y-1 pr-1">
+                {accessLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="flex items-center justify-between gap-2 text-[11px] bg-white/80 dark:bg-[#111821] px-2.5 py-1.5 rounded-[8px] border border-emerald-100 dark:border-emerald-900/40"
+                  >
+                    <span className="font-semibold text-[#0e2643] dark:text-[#F5F7FA] truncate">
+                      {log.student_name}
+                      {log.matricule ? ` (${log.matricule})` : ""}
+                    </span>
+                    <span className="text-[10px] text-[#5a6a80] dark:text-[#AAB4C0] shrink-0">
+                      {new Date(log.accessed_at).toLocaleTimeString("fr-FR", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[11px] text-emerald-800/75 dark:text-emerald-300/70">
+                Aucun élève connecté pour le moment.
+              </p>
+            )}
           </div>
 
           {/* Rappel Enregistrement Vidéo pour les Absents */}
