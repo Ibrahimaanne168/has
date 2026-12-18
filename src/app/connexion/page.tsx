@@ -349,37 +349,25 @@ function ConnexionForm() {
     setForgotSuccess(null);
 
     try {
-      let targetEmail = input.toLowerCase();
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: input }),
+      });
+      const data = await res.json().catch(() => ({}));
 
-      // Résoudre si l'utilisateur a saisi son nom d'utilisateur au lieu de son email
-      if (!targetEmail.includes("@")) {
-        try {
-          const res = await fetch(`/api/auth/resolve-identifier?identifier=${encodeURIComponent(targetEmail)}`);
-          if (res.ok) {
-            const resolved = await res.json();
-            if (resolved?.email) targetEmail = resolved.email.toLowerCase();
-          }
-        } catch { }
+      if (!res.ok) {
+        setForgotSuccess(
+          data?.error || "Impossible d'envoyer l'email de réinitialisation. Réessayez dans un instant."
+        );
+      } else {
+        setForgotSuccess(
+          data?.message ||
+            `Si un compte existe pour « ${input} », un lien sécurisé de réinitialisation a été envoyé par email.`
+        );
       }
-
-      const supabase = createClient();
-      const isPlaceholder = process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder");
-
-      if (!isPlaceholder) {
-        const origin = window.location.origin || "https://www.has-academie.online";
-        await supabase.auth.resetPasswordForEmail(targetEmail, {
-          redirectTo: `${origin}/reinitialisation-mot-de-passe`,
-        });
-      }
-
-      setForgotSuccess(
-        `Si un compte existe pour « ${input} », un lien sécurisé de réinitialisation a été envoyé par email.`
-      );
-    } catch (err: unknown) {
-      // Protection contre l'énumération d'utilisateurs : message identique
-      setForgotSuccess(
-        `Si un compte existe pour « ${input} », un lien sécurisé de réinitialisation a été envoyé par email.`
-      );
+    } catch {
+      setForgotSuccess("Erreur réseau lors de l'envoi de l'email. Veuillez réessayer.");
     } finally {
       setForgotLoading(false);
     }

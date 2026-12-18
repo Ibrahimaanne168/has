@@ -22,19 +22,67 @@ function ResetPasswordContent() {
   const [accountIdentifier, setAccountIdentifier] = useState("");
   const [accountName, setAccountName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [verifyingToken, setVerifyingToken] = useState(true);
+  const [hasValidSession, setHasValidSession] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      if (data?.user) {
-        const meta = data.user.user_metadata || {};
-        setAccountIdentifier(meta.username || data.user.email || "");
-        setAccountName(meta.full_name || data.user.email || "");
+    let active = true;
+
+    async function verifyAndLoadRecoverySession() {
+      const supabase = createClient();
+      try {
+        const search = new URLSearchParams(window.location.search);
+        const tokenHash = search.get("token_hash");
+        const typeParam = search.get("type");
+        const codeParam = search.get("code");
+
+        if (tokenHash && typeParam === "recovery") {
+          const { error: otpErr } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: "recovery",
+          });
+          if (otpErr && active) {
+            setErrorMsg("Ce lien de réinitialisation a expiré ou a déjà été utilisé. Veuillez en demander un nouveau.");
+            setVerifyingToken(false);
+            return;
+          }
+        } else if (codeParam) {
+          const { error: codeErr } = await supabase.auth.exchangeCodeForSession(codeParam);
+          if (codeErr && active) {
+            setErrorMsg("Ce lien de réinitialisation a expiré ou n'est plus valide. Veuillez en demander un nouveau.");
+            setVerifyingToken(false);
+            return;
+          }
+        }
+
+        const { data } = await supabase.auth.getUser();
+        if (!active) return;
+
+        if (data?.user) {
+          const meta = data.user.user_metadata || {};
+          setAccountIdentifier((meta.username as string) || data.user.email || "");
+          setAccountName((meta.full_name as string) || data.user.email || "");
+          setHasValidSession(true);
+        } else {
+          setErrorMsg("Session de réinitialisation introuvable ou expirée. Veuillez refaire une demande depuis la page de connexion.");
+        }
+      } catch {
+        if (active) {
+          setErrorMsg("Impossible de vérifier le lien de réinitialisation.");
+        }
+      } finally {
+        if (active) setVerifyingToken(false);
       }
-    });
+    }
+
+    void verifyAndLoadRecoverySession();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -81,7 +129,14 @@ function ResetPasswordContent() {
       title="Nouveau mot de passe"
       subtitle="Définissez votre nouveau mot de passe pour sécuriser votre compte HAS."
     >
-      {success ? (
+      {verifyingToken ? (
+        <div className="py-10 text-center space-y-3">
+          <div className="w-8 h-8 rounded-full border-2 border-[#0e2643] border-t-transparent animate-spin mx-auto" />
+          <p className="text-xs sm:text-sm text-[#5a6a80] dark:text-[#AAB4C0]">
+            Vérification du lien de réinitialisation...
+          </p>
+        </div>
+      ) : success ? (
         <div className="space-y-6 text-center py-2">
           <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-7 h-7" strokeWidth={1.8} />
@@ -175,6 +230,7 @@ function ResetPasswordContent() {
               variant="accent"
               size="lg"
               isLoading={isLoading}
+              disabled={!hasValidSession || isLoading}
               className="w-full min-h-[48px] mt-1"
             >
               Enregistrer le nouveau mot de passe
