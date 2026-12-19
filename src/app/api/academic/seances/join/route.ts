@@ -27,6 +27,8 @@ function redirectBackWithError(request: NextRequest, message: string, targetPath
 export async function GET(request: NextRequest) {
   try {
     const mode = request.nextUrl.searchParams.get("mode");
+    const format = request.nextUrl.searchParams.get("format");
+    const isTrackOnly = format === "track";
     const seanceIdParam = request.nextUrl.searchParams.get("seanceId") || request.nextUrl.searchParams.get("id");
 
     const supabaseUser = await createServerUserClient();
@@ -151,6 +153,9 @@ export async function GET(request: NextRequest) {
     const seance = seances.find((s) => s.id === seanceIdParam);
 
     if (!seance || !seance.meet_url || seance.meet_url === PROTECTED_MEET_MARKER) {
+      if (isTrackOnly) {
+        return NextResponse.json({ success: false, error: "Lien Meet indisponible." }, { status: 404 });
+      }
       return redirectBackWithError(
         request,
         "Le lien Google Meet pour cette séance n'est pas encore disponible.",
@@ -271,6 +276,10 @@ export async function GET(request: NextRequest) {
           ip_address: request.headers.get("x-forwarded-for") || "student",
         });
       } catch {}
+    }
+
+    if (isTrackOnly) {
+      return NextResponse.json({ success: true });
     }
 
     return NextResponse.redirect(seance.meet_url);

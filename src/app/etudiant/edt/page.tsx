@@ -177,8 +177,20 @@ export default function EtudiantEDTPage() {
     });
   }, [promoSeances, userFiliere]);
 
-  const getJoinUrl = (seanceId: string) =>
-    `/api/academic/seances/join?id=${encodeURIComponent(seanceId)}`;
+  const getMeetHref = (seance: SeanceEDT) => {
+    const raw = (seance.meet_url || "").trim();
+    if (raw && raw !== "has-protected://meet") {
+      return raw;
+    }
+    return `/api/academic/seances/join?id=${encodeURIComponent(seance.id)}`;
+  };
+
+  const trackMeetJoin = (seanceId: string) => {
+    const url = `/api/academic/seances/join?id=${encodeURIComponent(seanceId)}&format=track`;
+    fetch(url, { method: "GET", keepalive: true, cache: "no-store" }).catch(
+      () => {},
+    );
+  };
 
   const currentEDT = edts.find((e) => e.classe?.niveau === activeNiveau);
 
@@ -304,7 +316,8 @@ export default function EtudiantEDTPage() {
                       <div className="pt-2.5 border-t border-[#e6ebf2] dark:border-[#263241]">
                         {s.meet_url ? (
                           <a
-                            href={getJoinUrl(s.id)}
+                            href={getMeetHref(s)}
+                            onClick={() => trackMeetJoin(s.id)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 py-2 px-3 rounded-[10px] bg-[#0d8a53] hover:bg-[#0a7345] text-white font-bold text-xs transition-colors"
@@ -401,7 +414,8 @@ export default function EtudiantEDTPage() {
                             <td className="py-3.5 px-4 text-center">
                               {s.meet_url ? (
                                 <a
-                                  href={getJoinUrl(s.id)}
+                                  href={getMeetHref(s)}
+                                  onClick={() => trackMeetJoin(s.id)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition-colors"

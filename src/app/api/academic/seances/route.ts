@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/service-role";
 import { createClient as createServerUserClient } from "@/lib/supabase/server";
 import { DEFAULT_SEANCES_EDT } from "@/lib/academicStorage";
+import { getPaymentWarningState, getStudentPaymentStatus } from "@/lib/paymentValidation";
 import {
   loadServerSeances,
   normalizeServerSeanceList,
@@ -22,9 +23,23 @@ let lastSeancesFetchTime = 0;
 const SEANCES_CACHE_TTL_MS = 3 * 60 * 1000;
 const memoryMeetLinks: Record<string, string> = {};
 
-async function isStaffSession(): Promise<boolean> {
+interface CallerMeetPolicy {
+  allowAll: boolean;
+  studentNiveau?: "NB" | "L2" | "L1";
+  studentFiliere?: "MPI" | "SML" | "MIASS";
+  blockAll?: boolean;
+}
+
+function normalizeNiveauCode(raw?: string | null): "NB" | "L2" | "L1" {
+  const up = (raw || "").toUpperCase();
+  if (up.includes("NB")) return "NB";
+  if (up.includes("L2") || up === "2") return "L2";
+  return "L1";
+}
+
+async function getCallerMeetPolicy(): Promise<CallerMeetPolicy> {
   if (process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("placeholder")) {
-    return true;
+    return { allowAll: true };
   }
 
   try {
@@ -33,7 +48,7 @@ async function isStaffSession(): Promise<boolean> {
       data: { user },
       error,
     } = await supabaseUser.auth.getUser();
-    if (error || !user) return false;
+    if (error || !user) return { allowAll: false, blockAll: true };
 
     const meta = user.user_metadata || {};
     const role = String(meta.role || "").toLowerCase();
@@ -48,35 +63,116 @@ async function isStaffSession(): Promise<boolean> {
       email.startsWith("direction@") ||
       email.endsWith("@has-internal.local")
     ) {
-      return true;
+      return { allowAll: true };
     }
 
     const supabaseAdmin = createAdminClient();
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle();
+    let dbProfile: Record<string, unknown> | null = null;
+    try {
+      const { data } = await supabaseAdmin
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (data) dbProfile = data as Record<string, unknown>;
+    } catch {}
 
-    return profile?.role === "admin" || profile?.role === "professeur";
+    const profileRole = String(dbProfile?.role || "").toLowerCase();
+    if (profileRole === "admin" || profileRole === "professeur") {
+      return { allowAll: true };
+    }
+
+    const warningState = getPaymentWarningState({
+      payment_warning_active: Boolean(
+        meta.payment_warning_active === true || dbProfile?.payment_warning_active === true
+      ),
+      payment_warning_deadline:
+        (meta.payment_warning_deadline as string | null) ||
+        (dbProfile?.payment_warning_deadline as string | null) ||
+        null,
+    });
+
+    if (warningState.isDeadlinePassed) {
+      return { allowAll: false, blockAll: true };
+    }
+
+    const metaStatut = (meta.statut_inscription as string) || "";
+    const dbStatut = (dbProfile?.statut_inscription as string) || "";
+    const isRejected = metaStatut === "refuse" || dbStatut === "refuse";
+    const isExplicitlyValidated = metaStatut === "valide" || dbStatut === "valide";
+    const isActive =
+      !isRejected &&
+      (isExplicitlyValidated || meta.is_active === true || dbProfile?.is_active === true);
+    const isWarnedWithinDeadline = warningState.isWarningActive && !warningState.isDeadlinePassed;
+
+    if (isRejected || (!isWarnedWithinDeadline && !isActive)) {
+      return { allowAll: false, blockAll: true };
+    }
+
+    if (!warningState.isWarningActive) {
+      const paymentCheck = getStudentPaymentStatus({
+        created_at: user.created_at,
+        is_active: isActive,
+        statut_inscription: isExplicitlyValidated ? "valide" : metaStatut || dbStatut,
+        date_validation_paiement:
+          (meta.date_validation_paiement as string | null) ||
+          (dbProfile?.date_validation_paiement as string | null) ||
+          null,
+        date_expiration_paiement:
+          (meta.date_expiration_paiement as string | null) ||
+          (dbProfile?.date_expiration_paiement as string | null) ||
+          null,
+      });
+      if (paymentCheck.isExpired) {
+        return { allowAll: false, blockAll: true };
+      }
+    }
+
+    const studentNiveau = normalizeNiveauCode(
+      (meta.niveau as string) || (meta.classe as string) || (dbProfile?.niveau as string)
+    );
+    const studentFiliere = String(
+      (meta.filiere as string) ||
+        ((meta.classe as string)?.includes("SML")
+          ? "SML"
+          : (meta.classe as string)?.includes("MIASS")
+          ? "MIASS"
+          : "MPI")
+    ).toUpperCase() as "MPI" | "SML" | "MIASS";
+
+    return {
+      allowAll: false,
+      studentNiveau,
+      studentFiliere,
+    };
   } catch {
-    return false;
+    return { allowAll: false, blockAll: true };
   }
 }
 
-function sanitizeSeancesForCaller(seances: SeanceEDT[], allowRawMeetUrls: boolean): SeanceEDT[] {
-  if (allowRawMeetUrls) return seances;
-  return seances.map((s) =>
-    s.meet_url && s.meet_url.trim()
-      ? { ...s, meet_url: PROTECTED_MEET_MARKER }
-      : s
-  );
+function sanitizeSeancesForCaller(seances: SeanceEDT[], policy: CallerMeetPolicy): SeanceEDT[] {
+  if (policy.allowAll) return seances;
+  return seances.map((s) => {
+    if (!s.meet_url || !s.meet_url.trim()) return s;
+    if (policy.blockAll) {
+      return { ...s, meet_url: PROTECTED_MEET_MARKER };
+    }
+    const sameNiveau = normalizeNiveauCode(s.niveau) === policy.studentNiveau;
+    const sameFiliere =
+      !s.filieres ||
+      s.filieres.length === 0 ||
+      s.filieres.length >= 3 ||
+      (policy.studentFiliere ? s.filieres.includes(policy.studentFiliere) : true);
+    if (sameNiveau && sameFiliere) {
+      return { ...s, meet_url: s.meet_url.trim() };
+    }
+    return { ...s, meet_url: PROTECTED_MEET_MARKER };
+  });
 }
 
 /**
  * GET: Récupère les séances officielles persistées (Cloud Storage + Fichier disque).
- * Les liens bruts Google Meet ne sont exposés qu'aux enseignants et administrateurs ;
- * pour les étudiants, ils sont masqués et protégés derrière /api/academic/seances/join.
+ * Les liens Meet directs ne sont fournis qu'aux enseignants/admin et aux étudiants autorisés de la promotion concernée.
  */
 export async function GET() {
   const noCacheHeaders = {
@@ -86,7 +182,7 @@ export async function GET() {
   };
 
   try {
-    const allowRawMeetUrls = await isStaffSession();
+    const policy = await getCallerMeetPolicy();
 
     if (
       memorySeancesStore &&
@@ -94,7 +190,7 @@ export async function GET() {
       Date.now() - lastSeancesFetchTime < SEANCES_CACHE_TTL_MS
     ) {
       const normalized = normalizeServerSeanceList(memorySeancesStore);
-      const visibleList = sanitizeSeancesForCaller(normalized, allowRawMeetUrls);
+      const visibleList = sanitizeSeancesForCaller(normalized, policy);
       return NextResponse.json(
         {
           success: true,
@@ -113,7 +209,7 @@ export async function GET() {
     if (loadedSlots) memorySlotsStore = loadedSlots;
     lastSeancesFetchTime = Date.now();
 
-    const visibleList = sanitizeSeancesForCaller(cleanedList, allowRawMeetUrls);
+    const visibleList = sanitizeSeancesForCaller(cleanedList, policy);
 
     return NextResponse.json(
       {
