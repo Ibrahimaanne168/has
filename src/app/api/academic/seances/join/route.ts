@@ -175,17 +175,22 @@ export async function GET(request: NextRequest) {
       }
 
       const isWarnedWithinDeadline = warningState.isWarningActive && !warningState.isDeadlinePassed;
-      const statut = (dbProfile?.statut_inscription as string) || (meta.statut_inscription as string);
-      const isActive = (dbProfile?.is_active as boolean) ?? meta.is_active === true;
+      const metaStatut = (meta.statut_inscription as string) || "";
+      const dbStatut = (dbProfile?.statut_inscription as string) || "";
+      const isRejected = metaStatut === "refuse" || dbStatut === "refuse";
+      const isExplicitlyValidated = metaStatut === "valide" || dbStatut === "valide";
+      const isActive =
+        !isRejected &&
+        (isExplicitlyValidated || meta.is_active === true || dbProfile?.is_active === true);
 
-      if (statut === "refuse") {
+      if (isRejected) {
         return redirectBackWithError(
           request,
           "Votre demande d'inscription a été refusée par l'administration."
         );
       }
 
-      if (!isWarnedWithinDeadline && (!isActive || statut === "en_attente")) {
+      if (!isWarnedWithinDeadline && !isActive) {
         return redirectBackWithError(
           request,
           "Votre compte étudiant doit être actif et validé par l'administration pour rejoindre ce cours."
@@ -195,8 +200,16 @@ export async function GET(request: NextRequest) {
       if (!warningState.isWarningActive) {
         const paymentCheck = getStudentPaymentStatus({
           created_at: user.created_at,
-          ...meta,
-          ...(dbProfile || {}),
+          is_active: isActive,
+          statut_inscription: isExplicitlyValidated ? "valide" : metaStatut || dbStatut,
+          date_validation_paiement:
+            (meta.date_validation_paiement as string | null) ||
+            (dbProfile?.date_validation_paiement as string | null) ||
+            null,
+          date_expiration_paiement:
+            (meta.date_expiration_paiement as string | null) ||
+            (dbProfile?.date_expiration_paiement as string | null) ||
+            null,
         });
         if (paymentCheck.isExpired) {
           return redirectBackWithError(
