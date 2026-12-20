@@ -70,7 +70,7 @@ export const metadata: Metadata = {
       { url: "/apple-touch-icon-152x152.png?v=4", sizes: "152x152", type: "image/png" },
     ],
   },
-  manifest: "/site.webmanifest?v=4",
+  manifest: "/site.webmanifest",
   openGraph: {
     title: "Halil Académie Scientifique (HAS) | Portail Officiel",
     description:

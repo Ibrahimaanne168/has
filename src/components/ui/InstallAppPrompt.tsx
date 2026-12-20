@@ -152,10 +152,9 @@ export function InstallAppPrompt() {
         await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
       }
 
-      // 2. Recharger les nouveaux manifests et icônes PWA sans cache
+      // 2. Recharger le manifest d'origine et les icônes PWA sans cache
       const urlsToRefresh = [
         "/site.webmanifest",
-        "/site.webmanifest?v=4",
         "/android-chrome-192x192.png?v=4",
         "/android-chrome-512x512.png?v=4",
         "/apple-touch-icon.png?v=4",
@@ -165,12 +164,6 @@ export function InstallAppPrompt() {
       await Promise.all(
         urlsToRefresh.map((u) => fetch(u, { cache: "reload" }).catch(() => null))
       );
-
-      // Rafraîchir les balises manifest / icônes dans le document courant
-      const manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
-      if (manifestLink) {
-        manifestLink.href = "/site.webmanifest?v=4";
-      }
 
       // 3. Forcer l'activation du nouveau Service Worker
       if ("serviceWorker" in navigator) {
