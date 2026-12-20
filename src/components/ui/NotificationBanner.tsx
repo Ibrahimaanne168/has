@@ -30,9 +30,10 @@ export function NotificationBanner() {
     if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
 
     // 1. Demander permission si pas encore répondue
-    if (Notification.permission === "default") {
-      setAskVisible(true);
-    }
+    const askTimer =
+      Notification.permission === "default"
+        ? setTimeout(() => setAskVisible(true), 0)
+        : null;
 
     // 2. Flush notifs manquées à la connexion (délai court pour laisser le SW démarrer)
     const timer = setTimeout(async () => {
@@ -45,7 +46,10 @@ export function NotificationBanner() {
       } catch {}
     }, 1500);
 
-    return () => clearTimeout(timer);
+    return () => {
+      if (askTimer) clearTimeout(askTimer);
+      clearTimeout(timer);
+    };
   }, []);
 
   const handleAccept = async () => {
@@ -75,7 +79,7 @@ export function NotificationBanner() {
               <div className="w-11 h-11 rounded-xl overflow-hidden bg-white shadow-md ring-1 ring-white/20 flex items-center justify-center p-0.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/logo-has.jpg"
+                  src="/images/logo-has.jpg?v=3"
                   alt="Logo HAS"
                   className="w-full h-full object-contain"
                 />
@@ -147,7 +151,7 @@ export function NotificationBanner() {
                 <div className="w-7 h-7 rounded-lg overflow-hidden bg-white shadow-xs flex items-center justify-center p-0.5 shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/logo-has.jpg"
+                    src="/images/logo-has.jpg?v=3"
                     alt="Logo HAS"
                     className="w-full h-full object-contain"
                   />

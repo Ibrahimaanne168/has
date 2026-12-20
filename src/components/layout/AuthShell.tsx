@@ -56,9 +56,9 @@ export function AuthShell({
             <div className="w-10 h-10 rounded-full overflow-hidden bg-white ring-1 ring-white/25 shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-has.jpg"
+                src="/images/logo-has.jpg?v=3"
                 alt="Logo HAS"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
             <span className="font-serif text-[20px] font-bold text-white leading-none tracking-tight">
@@ -143,9 +143,9 @@ export function AuthShell({
             <div className="w-9 h-9 rounded-full overflow-hidden bg-white ring-1 ring-white/25 shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-has.jpg"
+                src="/images/logo-has.jpg?v=3"
                 alt="Logo HAS"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
             <span className="font-serif text-lg font-bold text-white leading-none">

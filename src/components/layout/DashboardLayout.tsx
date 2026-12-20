@@ -36,6 +36,11 @@ import { DriveRecordingsModal, GoogleDriveIcon } from "@/components/cours/DriveR
 import { DRIVE_RECORDINGS } from "@/lib/driveLinks";
 import { UserRole } from "@/lib/types";
 import { getPaymentWarningState } from "@/lib/paymentValidation";
+import {
+  NoelDecorations,
+  NoelLogoHat,
+  useNoelSeason,
+} from "@/components/ui/NoelDecorations";
 
 interface NavItem {
   label: string;
@@ -67,6 +72,7 @@ export function DashboardLayout({
 }: DashboardLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const noelActive = useNoelSeason();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [driveModalOpen, setDriveModalOpen] = useState(false);
   const [paymentWarningData, setPaymentWarningData] = useState<{
@@ -530,8 +536,11 @@ export function DashboardLayout({
     );
   };
 
+  const sidebarLogoSrc = "/images/logo-has-disc.jpg";
+
   return (
     <div className="min-h-screen bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
+      <NoelDecorations />
       <NotificationBanner />
 
       <header className="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-[#111821]/95 backdrop-blur-md border-b border-[#e6ebf2] dark:border-[#263241] transition-colors">
@@ -548,13 +557,16 @@ export function DashboardLayout({
               </button>
 
               <Link href="/" className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-full overflow-hidden bg-white shadow-2xs ring-1 ring-[#e6ebf2] dark:ring-[#263241] flex items-center justify-center shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/logo-has.jpg"
-                    alt="Logo HAS"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="noel-logo-wrap">
+                  <div className="w-9 h-9 rounded-full overflow-hidden bg-white shadow-2xs ring-1 ring-[#e6ebf2] dark:ring-[#263241] flex items-center justify-center shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={sidebarLogoSrc}
+                      alt="Logo HAS"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <NoelLogoHat />
                 </div>
                 <div className="min-w-0">
                   <span className="font-serif text-[15px] sm:text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] block leading-tight">
@@ -596,16 +608,19 @@ export function DashboardLayout({
 
       <div className="flex-1 flex">
         {/* Sidebar Desktop fixe 240 px (1024px+) */}
-        <aside className="hidden lg:flex lg:flex-col w-[240px] shrink-0 bg-white dark:bg-[#111821] border-r border-[#e6ebf2] dark:border-[#263241] sticky top-0 h-screen transition-colors">
+        <aside className="hidden lg:flex lg:flex-col w-[240px] shrink-0 bg-white dark:bg-[#111821] border-r border-[#e6ebf2] dark:border-[#263241] sticky top-0 z-20 h-screen transition-colors">
           <div className="px-4 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] shrink-0">
             <Link href="/" className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-full overflow-hidden bg-white shadow-2xs ring-1 ring-[#e6ebf2] dark:ring-[#263241] flex items-center justify-center shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/logo-has.jpg"
-                  alt="Logo HAS"
-                  className="w-full h-full object-cover"
-                />
+              <div className="noel-logo-wrap">
+                <div className="w-9 h-9 rounded-full overflow-hidden bg-white shadow-2xs ring-1 ring-[#e6ebf2] dark:ring-[#263241] flex items-center justify-center shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={sidebarLogoSrc}
+                    alt="Logo HAS"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <NoelLogoHat />
               </div>
               <div className="min-w-0">
                 <span className="font-serif text-[18px] font-bold text-[#0e2643] dark:text-[#F5F7FA] block leading-none tracking-tight">
@@ -620,6 +635,7 @@ export function DashboardLayout({
           <div className="flex-1 overflow-y-auto p-3.5">
             {renderSidebarBody(false)}
           </div>
+          {noelActive && <div className="noel-sidebar-frost" aria-hidden="true" />}
         </aside>
 
         {/* Drawer Mobile & Tablette (<1024px) */}
@@ -653,7 +669,7 @@ export function DashboardLayout({
             <>
               <div className="relative z-0 overflow-hidden bg-[#0e2643] dark:bg-[#081729] px-5 sm:px-8 lg:px-10 pt-5 sm:pt-6 lg:pt-6 pb-10 sm:pb-11 lg:pb-13">
                 <ConcentricCircles className="absolute -top-10 -right-10 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] lg:w-[400px] lg:h-[400px] opacity-95" />
-                <div className="relative z-10 max-w-[1060px] mx-auto">
+                <div className="relative z-20 max-w-[1060px] mx-auto">
                   {/* Barre actions PC intégrée au bandeau marine */}
                   <div className="hidden lg:flex items-center justify-end gap-2.5 mb-2">
                     <ThemeToggle
@@ -682,15 +698,15 @@ export function DashboardLayout({
                   )}
                 </div>
               </div>
-              <div className="relative -mt-5 lg:-mt-7 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] lg:rounded-t-[30px] px-4 sm:px-6 lg:px-10 pt-6 lg:pt-8 pb-12 flex-1 transition-colors">
-                <div className="max-w-[1060px] mx-auto">
+              <div className="relative z-[5] -mt-5 lg:-mt-7 bg-[#f5f7fa] dark:bg-[#0B0F14] rounded-t-[28px] lg:rounded-t-[30px] px-4 sm:px-6 lg:px-10 pt-6 lg:pt-8 pb-12 flex-1 transition-colors">
+                <div className="relative z-20 max-w-[1060px] mx-auto">
                   {renderPaymentWarningHero()}
                   {children}
                 </div>
               </div>
             </>
           ) : (
-            <div className="flex-1 flex flex-col">
+            <div className="relative z-20 flex-1 flex flex-col">
               <div className="hidden lg:flex items-center justify-end gap-2.5 px-10 pt-5">
                 <ThemeToggle minimal />
                 {getRoleBadge()}

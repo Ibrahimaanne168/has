@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Download, X, Share2, PlusSquare, CheckCircle, Smartphone, Monitor, Laptop } from "lucide-react";
+import { Download, X, Share2, PlusSquare, CheckCircle, Smartphone, Monitor, Laptop, RefreshCw } from "lucide-react";
+
+const PWA_LOGO_VERSION = "2026-12-noel-v3";
+const PWA_UPDATED_KEY = "has_pwa_updated_version";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -16,24 +19,43 @@ export function InstallAppPrompt() {
   const [showIOSModal, setShowIOSModal] = useState(false);
   const [showPCModal, setShowPCModal] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
+  const [updateVisible, setUpdateVisible] = useState(false);
+  const [updatingApp, setUpdatingApp] = useState(false);
+  const [updateDone, setUpdateDone] = useState(false);
 
   useEffect(() => {
+    // 0. Toujours enregistrer / vérifier la mise à jour du Service Worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {});
+    }
+
     // 1. Vérification si l'application est déjà exécutée en mode PWA standalone
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
 
     if (isStandalone) {
-      setIsInstalled(true);
-      return;
+      const needsUpdate = localStorage.getItem(PWA_UPDATED_KEY) !== PWA_LOGO_VERSION;
+      const t = window.setTimeout(() => {
+        setIsInstalled(true);
+        if (needsUpdate) {
+          setUpdateVisible(true);
+        }
+      }, 0);
+      return () => window.clearTimeout(t);
     }
 
     // 2. Détection du type d'appareil (PC vs Mobile)
     const ua = window.navigator.userAgent.toLowerCase();
     const isMobileDevice = /iphone|ipad|ipod|android|mobile/.test(ua);
     const isIOSDevice = /iphone|ipad|ipod/.test(ua) && !(window as unknown as { MSStream?: unknown }).MSStream;
-    setIsIOS(isIOSDevice);
-    setIsPC(!isMobileDevice);
+    queueMicrotask(() => {
+      setIsIOS(isIOSDevice);
+      setIsPC(!isMobileDevice);
+    });
 
     // 3. Vérification si l'utilisateur a fermé la notification récemment (cooldown de 24h)
     const dismissedTime = localStorage.getItem("has_install_prompt_dismissed_time");
@@ -42,11 +64,6 @@ export function InstallAppPrompt() {
       if (diff < 24 * 60 * 60 * 1000) {
         return;
       }
-    }
-
-    // 4. Enregistrement du Service Worker si supporté
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => { });
     }
 
     // 5. Écoute de l'événement natif Chrome / Edge (PC et Mobile)
@@ -120,7 +137,114 @@ export function InstallAppPrompt() {
     }
   };
 
-  if (isInstalled || !isVisible) {
+  const handleUpdateApp = async () => {
+    if (updatingApp) return;
+    setUpdatingApp(true);
+    try {
+      localStorage.setItem(PWA_UPDATED_KEY, PWA_LOGO_VERSION);
+
+      // 1. Purger les anciens caches locaux du navigateur / SW
+      if (typeof caches !== "undefined") {
+        const keys = await caches.keys().catch(() => []);
+        await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
+      }
+
+      // 2. Recharger les nouveaux manifests et icônes PWA sans cache
+      const urlsToRefresh = [
+        "/site.webmanifest?v=3",
+        "/android-chrome-192x192.png?v=3",
+        "/android-chrome-512x512.png?v=3",
+        "/apple-touch-icon.png?v=3",
+        "/images/logo-has.jpg?v=3",
+      ];
+      await Promise.all(
+        urlsToRefresh.map((u) => fetch(u, { cache: "reload" }).catch(() => null))
+      );
+
+      // 3. Forcer l'activation du nouveau Service Worker
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker
+          .register("/sw.js", { scope: "/", updateViaCache: "none" })
+          .catch(() => null);
+        if (reg) {
+          await reg.update().catch(() => {});
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          }
+        }
+      }
+
+      setUpdateDone(true);
+      setTimeout(() => {
+        window.location.reload();
+      }, 650);
+    } catch {
+      setUpdatingApp(false);
+    }
+  };
+
+  if (isInstalled) {
+    if (!updateVisible) return null;
+    return (
+      <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 max-w-sm w-auto animate-in fade-in slide-in-from-bottom-5 duration-500">
+        <div className="relative bg-white/95 dark:bg-[#111821]/95 backdrop-blur-xl border border-slate-200/90 dark:border-[#263241] rounded-2xl p-4 shadow-[0_12px_36px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.5)] flex items-center justify-between gap-3.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0 shadow-xs border border-slate-200 dark:border-[#263241] bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/apple-touch-icon.png?v=3"
+                alt="HAS"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA] truncate">
+                Mise à jour disponible
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0] truncate">
+                Appliquer le nouveau logo HAS
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              disabled={updatingApp}
+              onClick={handleUpdateApp}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-[#0f2744] to-[#1e3a8a] dark:from-[#e0521c] dark:to-[#f97316] text-white text-xs font-bold shadow-sm hover:opacity-95 active:scale-95 transition-all cursor-pointer disabled:opacity-70"
+            >
+              {updateDone ? (
+                <>
+                  <CheckCircle className="w-3.5 h-3.5" />
+                  <span>À jour</span>
+                </>
+              ) : (
+                <>
+                  <RefreshCw className={`w-3.5 h-3.5 ${updatingApp ? "animate-spin" : ""}`} />
+                  <span>{updatingApp ? "Mise à jour..." : "Mettre à jour l'app"}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.setItem(PWA_UPDATED_KEY, PWA_LOGO_VERSION);
+                setUpdateVisible(false);
+              }}
+              aria-label="Fermer"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151D27] transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isVisible) {
     return null;
   }
 
@@ -134,7 +258,7 @@ export function InstallAppPrompt() {
             <div className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0 shadow-xs border border-slate-200 dark:border-[#263241] bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/apple-touch-icon.png"
+                src="/apple-touch-icon.png?v=3"
                 alt="HAS"
                 className="w-full h-full object-contain"
               />
@@ -266,7 +390,7 @@ export function InstallAppPrompt() {
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-[12px] overflow-hidden border border-[#e6ebf2] dark:border-[#263241] bg-white p-0.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/apple-touch-icon.png" alt="HAS" className="w-full h-full object-contain" />
+                  <img src="/apple-touch-icon.png?v=3" alt="HAS" className="w-full h-full object-contain" />
                 </div>
                 <div>
                   <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">

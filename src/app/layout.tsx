@@ -56,21 +56,21 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico?v=2", sizes: "any" },
-      { url: "/favicon-32x32.png?v=2", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-16x16.png?v=2", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-48x48.png?v=2", sizes: "48x48", type: "image/png" },
-      { url: "/android-chrome-192x192.png?v=2", sizes: "192x192", type: "image/png" },
-      { url: "/android-chrome-512x512.png?v=2", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.ico?v=3", sizes: "any" },
+      { url: "/favicon-32x32.png?v=3", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png?v=3", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-48x48.png?v=3", sizes: "48x48", type: "image/png" },
+      { url: "/android-chrome-192x192.png?v=3", sizes: "192x192", type: "image/png" },
+      { url: "/android-chrome-512x512.png?v=3", sizes: "512x512", type: "image/png" },
     ],
-    shortcut: "/favicon.ico?v=2",
+    shortcut: "/favicon.ico?v=3",
     apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-      { url: "/apple-touch-icon-167x167.png", sizes: "167x167", type: "image/png" },
-      { url: "/apple-touch-icon-152x152.png", sizes: "152x152", type: "image/png" },
+      { url: "/apple-touch-icon.png?v=3", sizes: "180x180", type: "image/png" },
+      { url: "/apple-touch-icon-167x167.png?v=3", sizes: "167x167", type: "image/png" },
+      { url: "/apple-touch-icon-152x152.png?v=3", sizes: "152x152", type: "image/png" },
     ],
   },
-  manifest: "/site.webmanifest",
+  manifest: "/site.webmanifest?v=3",
   openGraph: {
     title: "Halil Académie Scientifique (HAS) | Portail Officiel",
     description:
@@ -79,9 +79,9 @@ export const metadata: Metadata = {
     siteName: "Halil Académie Scientifique",
     images: [
       {
-        url: "/images/logo-has.jpg",
-        width: 756,
-        height: 756,
+        url: "/images/logo-has.jpg?v=3",
+        width: 1024,
+        height: 1024,
         alt: "Logo officiel Halil Académie Scientifique",
       },
     ],
@@ -93,7 +93,7 @@ export const metadata: Metadata = {
     title: "Halil Académie Scientifique (HAS)",
     description:
       "Portail officiel de l'Académie scientifique d'excellence — Formations et recherche appliquée.",
-    images: ["/images/logo-has.jpg"],
+    images: ["/images/logo-has.jpg?v=3"],
   },
   robots: {
     index: true,
@@ -162,13 +162,13 @@ export default function RootLayout({
           }}
         />
         {/* Liens favicon et icônes iOS Apple PWA optimisées */}
-        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-        <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/apple-touch-icon.png" />
-        <link rel="apple-touch-icon" sizes="167x167" href="/apple-touch-icon-167x167.png" />
-        <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=3" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+        <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+        <link rel="apple-touch-icon" sizes="167x167" href="/apple-touch-icon-167x167.png?v=3" />
+        <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png?v=3" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="HAS" />

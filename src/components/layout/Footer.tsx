@@ -16,9 +16,9 @@ export function Footer() {
             <div className="w-8 h-8 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/20">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-has.jpg"
+                src="/images/logo-has.jpg?v=3"
                 alt="Logo HAS"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
             <span className="font-serif font-bold text-white text-base">

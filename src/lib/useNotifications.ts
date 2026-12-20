@@ -22,8 +22,8 @@ interface PendingNotif extends HASNotifPayload {
   stored_at: number;
 }
 
-const ICON = "/images/logo-has.jpg";
-const BADGE = "/android-chrome-192x192.png";
+const ICON = "/images/logo-has.jpg?v=3";
+const BADGE = "/android-chrome-192x192.png?v=3";
 const PENDING_KEY = "has_pending_notifs_v2";
 const LAST_SYNC_KEY = "has_last_sync_publications_v2";
 

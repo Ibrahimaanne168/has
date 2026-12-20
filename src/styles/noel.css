@@ -1,0 +1,223 @@
+/* ============================================================================
+   DÉCORATIONS DE NOËL SOBRES — HAS (admin, professeur, étudiant)
+   Préfixe exclusif "noel-" — Aucune collision, aucun blocage d'interaction
+   ============================================================================ */
+
+.noel-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  overflow: hidden;
+  user-select: none;
+}
+
+.noel-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* ── Guirlande lumineuse fine tout en haut ─────────────────────────────────── */
+.noel-garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  pointer-events: none;
+  z-index: 45;
+  overflow: hidden;
+  opacity: 0.78;
+}
+
+.noel-garland-svg {
+  width: 100%;
+  height: 20px;
+  display: block;
+}
+
+.noel-garland-wire {
+  fill: none;
+  stroke: rgba(31, 122, 77, 0.7);
+  stroke-width: 1.5;
+}
+
+.noel-bulb {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: noelTwinkle 3.2s ease-in-out infinite;
+}
+
+.noel-bulb-delay-1 {
+  animation-delay: 0.45s;
+}
+
+.noel-bulb-delay-2 {
+  animation-delay: 1.1s;
+}
+
+.noel-bulb-delay-3 {
+  animation-delay: 1.85s;
+}
+
+.noel-bulb-delay-4 {
+  animation-delay: 2.4s;
+}
+
+.noel-bulb-orange {
+  fill: #ff6b00;
+}
+
+.noel-bulb-ice {
+  fill: #8fc2ff;
+}
+
+.noel-bulb-white {
+  fill: #ffffff;
+  stroke: rgba(148, 163, 184, 0.7);
+  stroke-width: 0.7;
+}
+
+.noel-bulb-red {
+  fill: #e5383b;
+}
+
+.noel-bulb-gold {
+  fill: #f5b942;
+}
+
+.noel-bulb-desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .noel-bulb-desktop {
+    display: initial;
+  }
+}
+
+/* ── Étoiles dorées discrètes dans les coins vides ─────────────────────────── */
+.noel-star {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0.55;
+  color: #eab308;
+  animation: noelStarPulse 3.8s ease-in-out infinite;
+}
+
+.dark .noel-star {
+  color: #fde047;
+  opacity: 0.6;
+}
+
+.noel-star-tr {
+  top: 28px;
+  right: 16px;
+  animation-delay: 0.3s;
+}
+
+.noel-star-br {
+  bottom: 18px;
+  right: 18px;
+  animation-delay: 1.4s;
+}
+
+.noel-star-bl {
+  bottom: 18px;
+  left: 16px;
+  animation-delay: 2.2s;
+}
+
+@media (min-width: 1024px) {
+  .noel-star-bl {
+    left: 256px;
+  }
+}
+
+/* ── Fine bordure de neige en bas de la sidebar desktop ────────────────────── */
+.noel-sidebar-frost {
+  position: relative;
+  height: 10px;
+  width: 100%;
+  flex-shrink: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(203, 213, 225, 0.55),
+    rgba(203, 213, 225, 0)
+  );
+  border-bottom: 2px solid rgba(148, 163, 184, 0.4);
+}
+
+.dark .noel-sidebar-frost {
+  background: linear-gradient(
+    to top,
+    rgba(143, 194, 255, 0.24),
+    rgba(143, 194, 255, 0)
+  );
+  border-bottom: 2px solid rgba(226, 241, 255, 0.35);
+}
+
+/* ── Petit bonnet de Noël sur le logo HAS (header / sidebar) ───────────────── */
+.noel-logo-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.noel-logo-hat {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  width: 21px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 5;
+  transform: rotate(22deg);
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.25));
+}
+
+/* ── Pause quand l'onglet est caché + respect prefers-reduced-motion ──────── */
+.noel-paused .noel-bulb,
+.noel-paused .noel-star {
+  animation-play-state: paused;
+}
+
+@keyframes noelTwinkle {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes noelStarPulse {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noel-bulb,
+  .noel-star {
+    animation: none !important;
+    opacity: 0.65;
+  }
+}

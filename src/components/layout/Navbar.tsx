@@ -56,9 +56,9 @@ export function Navbar() {
               <div className="w-8 h-8 sm:w-9 sm:h-9 lg:w-9.5 lg:h-9.5 rounded-full overflow-hidden shrink-0 bg-white ring-1 ring-[#e6ebf2] dark:ring-[#263241]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/logo-has.jpg"
+                  src="/images/logo-has.jpg?v=3"
                   alt="Logo HAS"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
               </div>
               <span className="font-serif text-base sm:text-lg lg:text-[20px] font-bold text-[#0e2643] dark:text-[#F5F7FA] leading-tight truncate tracking-tight">

@@ -273,6 +273,29 @@ html.has-splash-pending body {
   opacity: 0;
 }
 
+@keyframes hasSplashHatIn {
+  from {
+    opacity: 0;
+    transform: rotate(45deg) translateY(-40%) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+.has-splash-hat {
+  transform: rotate(45deg);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+  animation: hasSplashHatIn 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.85s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .has-splash-hat {
+    animation: none;
+  }
+}
+
 @media print {
   .has-no-print-reader {
     display: none !important;

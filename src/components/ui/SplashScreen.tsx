@@ -49,6 +49,15 @@ interface RainCol {
   hot: boolean;
 }
 
+interface SnowFlake {
+  x: number;
+  y0: number;
+  r: number;
+  sp: number;
+  sw: number;
+  ph: number;
+}
+
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const sm = (a: number, b: number, t: number) => clamp((t - a) / (b - a));
 const eo = (u: number) => 1 - Math.pow(1 - u, 3);
@@ -68,6 +77,7 @@ export function SplashScreen() {
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fxCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const logoWrapRef = useRef<HTMLDivElement | null>(null);
   const glowRef = useRef<HTMLDivElement | null>(null);
 
@@ -116,7 +126,7 @@ export function SplashScreen() {
 
     if (!forceSplash && Number.isNaN(tParam) && alreadySeen && !window.__hasSplashActive) {
       clearSplashRootClass();
-      setPhase("hidden");
+      queueMicrotask(() => setPhase("hidden"));
       return;
     }
 
@@ -133,7 +143,7 @@ export function SplashScreen() {
 
     document.documentElement.classList.add("has-splash-pending");
     t0Ref.current = performance.now();
-    setPhase("active");
+    queueMicrotask(() => setPhase("active"));
   }, [clearSplashRootClass]);
 
   // Boucle d'animation canvas + synchronisation DOM
@@ -142,12 +152,14 @@ export function SplashScreen() {
 
     const stage = stageRef.current;
     const cvs = canvasRef.current;
+    const fxc = fxCanvasRef.current;
     const wrap = logoWrapRef.current;
     const glow = glowRef.current;
-    if (!stage || !cvs || !wrap || !glow) return;
+    if (!stage || !cvs || !fxc || !wrap || !glow) return;
 
     const ctx = cvs.getContext("2d");
-    if (!ctx) return;
+    const fx = fxc.getContext("2d");
+    if (!ctx || !fx) return;
 
     let W = 0;
     let H = 0;
@@ -157,6 +169,7 @@ export function SplashScreen() {
     let isLandscape = false;
     let isDesktop = false;
     let cols: RainCol[] = [];
+    let flakes: SnowFlake[] = [];
     let cancelled = false;
 
     const computedStyle = getComputedStyle(document.documentElement);
@@ -175,6 +188,9 @@ export function SplashScreen() {
       cvs.width = Math.round(W * dpr);
       cvs.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fxc.width = cvs.width;
+      fxc.height = cvs.height;
+      fx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       isLandscape = W >= 768 && W > H;
       isDesktop = W >= 1024 && W > H;
@@ -190,6 +206,25 @@ export function SplashScreen() {
       wrap.style.height = `${2 * R}px`;
       wrap.style.left = `${cx}px`;
       wrap.style.top = `${cy}px`;
+
+      const flakeCount = Math.min(180, Math.max(40, Math.round(W / 6)));
+      flakes = [];
+      for (let q = 0; q < flakeCount; q++) {
+        let h1 = Math.sin(q * 91.7) * 43758.5453;
+        h1 -= Math.floor(h1);
+        let h2 = Math.sin(q * 37.3 + 5) * 12345.6789;
+        h2 -= Math.floor(h2);
+        let h3 = Math.sin(q * 53.1 + 9) * 9876.5432;
+        h3 -= Math.floor(h3);
+        flakes.push({
+          x: h1 * W,
+          y0: h2 * H,
+          r: 0.8 + h3 * 2.2,
+          sp: 22 + h3 * 45,
+          sw: 6 + h2 * 14,
+          ph: h1 * TAU,
+        });
+      }
 
       const colStep = isLandscape ? 28 : 22;
       const n = Math.max(8, Math.floor(W / colStep));
@@ -371,8 +406,8 @@ export function SplashScreen() {
       const bw = isLandscape
         ? clamp(W * (isDesktop ? 0.21 : 0.24), 210, 310)
         : clamp(0.72 * W, 240, 440);
-      const by = isLandscape ? H * 0.17 : H * 0.095;
-      const bh = isLandscape ? clamp(H * 0.21, 105, 165) : H * 0.125;
+      const by = isLandscape ? H * 0.175 : H * 0.12;
+      const bh = isLandscape ? clamp(H * 0.21, 105, 165) : H * 0.12;
 
       const f = (x: number) => x * x;
       const X = (x: number) => bx + x * bw;
@@ -595,6 +630,166 @@ export function SplashScreen() {
       ctx.restore();
     };
 
+    const drawGarland = (t: number, a: number) => {
+      if (a <= 0) return;
+      const pal = ["242,106,27", "143,194,255", "255,255,255", "229,56,59"];
+      const arches = isDesktop ? 4 : isLandscape ? 3 : 2;
+      const k = isLandscape ? clamp(W / 960, 0.85, 1.3) : W / 390;
+      const sag = isLandscape ? clamp(H * 0.032, 16, 30) : 0.028 * H;
+      const y0 = 4;
+      const archW = W / arches;
+
+      for (let s = 0; s < arches; s++) {
+        const xa = s * archW;
+        fx.strokeStyle = `rgba(31,122,77,${0.8 * a})`;
+        fx.lineWidth = 2;
+        fx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const u = i / 40;
+          const x = xa + u * archW;
+          const y = y0 + sag * Math.sin(u * Math.PI);
+          if (i === 0) fx.moveTo(x, y);
+          else fx.lineTo(x, y);
+        }
+        fx.stroke();
+
+        const bulbs = isLandscape ? 7 : 6;
+        for (let b = 0; b < bulbs; b++) {
+          const uu = (b + 1) / (bulbs + 1);
+          const bx = xa + uu * archW;
+          const by = y0 + sag * Math.sin(uu * Math.PI);
+          const col = pal[(b + s * 2) % 4];
+          const tw = reduceMotionRef.current
+            ? 0.85
+            : 0.55 + 0.45 * Math.sin(t * 3 + b * 1.7 + s);
+          fx.strokeStyle = `rgba(31,122,77,${0.8 * a})`;
+          fx.lineWidth = 1.5;
+          fx.beginPath();
+          fx.moveTo(bx, by);
+          fx.lineTo(bx, by + 6 * k);
+          fx.stroke();
+
+          fx.fillStyle = `rgba(${col},${tw * a})`;
+          fx.shadowColor = `rgba(${col},1)`;
+          fx.shadowBlur = 10 * tw * a;
+          fx.beginPath();
+          fx.arc(bx, by + 10 * k, 4.5 * k, 0, TAU);
+          fx.fill();
+          fx.shadowBlur = 0;
+        }
+      }
+    };
+
+    const drawSnow = (t: number, a: number) => {
+      if (a <= 0) return;
+      const motionT = reduceMotionRef.current ? 1.5 : t;
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        const y = ((f.y0 + motionT * f.sp) % (H + 10)) - 5;
+        const x = f.x + Math.sin(motionT * 0.8 + f.ph) * f.sw;
+        fx.fillStyle = `rgba(255,255,255,${(0.35 + 0.5 * (f.r / 3)) * a})`;
+        fx.beginPath();
+        fx.arc(x, y, f.r, 0, TAU);
+        fx.fill();
+      }
+    };
+
+    const drawOrnaments = (t: number, a: number) => {
+      if (a <= 0) return;
+      const arches = isDesktop ? 4 : isLandscape ? 3 : 2;
+      const k = isLandscape ? clamp(W / 960, 0.85, 1.3) : W / 390;
+      const sag = isLandscape ? clamp(H * 0.032, 16, 30) : 0.028 * H;
+      const y0 = 4;
+      const archW = W / arches;
+      const items: Array<[number, number, string]> = isDesktop
+        ? [
+            [0.125, 14, "229,56,59"],
+            [0.375, 12, "242,106,27"],
+            [0.625, 12, "143,194,255"],
+            [0.875, 14, "229,56,59"],
+          ]
+        : isLandscape
+          ? [
+              [1 / 6, 14, "229,56,59"],
+              [0.5, 12, "242,106,27"],
+              [5 / 6, 14, "143,194,255"],
+            ]
+          : [
+              [0.25, 14, "229,56,59"],
+              [0.5, 12, "242,106,27"],
+              [0.75, 14, "143,194,255"],
+            ];
+
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const x = it[0] * W;
+        const u = (x % archW) / archW;
+        const y = y0 + sag * Math.sin(Math.PI * u);
+        const r = 7.5 * k;
+        const sway = reduceMotionRef.current ? 0 : Math.sin(t * 1.5 + i * 2) * 2 * k;
+        const bx = x + sway;
+        const by = y + it[1] * k + r;
+        fx.save();
+        fx.globalAlpha = a;
+        fx.strokeStyle = "rgba(255,230,170,0.8)";
+        fx.lineWidth = 1;
+        fx.beginPath();
+        fx.moveTo(x, y);
+        fx.lineTo(bx, by - r);
+        fx.stroke();
+
+        fx.fillStyle = "#e8c15a";
+        fx.fillRect(bx - 2 * k, by - r - 2 * k, 4 * k, 3 * k);
+
+        fx.fillStyle = `rgb(${it[2]})`;
+        fx.shadowColor = `rgba(${it[2]},0.8)`;
+        fx.shadowBlur = 8;
+        fx.beginPath();
+        fx.arc(bx, by, r, 0, TAU);
+        fx.fill();
+        fx.shadowBlur = 0;
+
+        fx.fillStyle = "rgba(255,255,255,0.55)";
+        fx.beginPath();
+        fx.arc(bx - r * 0.35, by - r * 0.35, r * 0.25, 0, TAU);
+        fx.fill();
+        fx.restore();
+      }
+    };
+
+    const drawSparkles = (t: number, a: number) => {
+      if (a <= 0) return;
+      const P: Array<[number, number, number]> = [
+        [190, 1.2, 0],
+        [150, 1.34, 1.3],
+        [20, 1.22, 2.1],
+        [60, 1.16, 3.2],
+        [110, 1.32, 4.4],
+        [235, 1.28, 5.1],
+      ];
+      const k = clamp(R / 115, 0.78, 1.22);
+      for (let i = 0; i < P.length; i++) {
+        const ang = (P[i][0] * Math.PI) / 180;
+        const x = cx + Math.cos(ang) * R * P[i][1];
+        const y = cy + Math.sin(ang) * R * P[i][1];
+        const tw = reduceMotionRef.current
+          ? 0.75
+          : 0.5 + 0.5 * Math.sin(t * 2.4 + P[i][2]);
+        const s = (4 + 6 * tw) * k;
+        fx.fillStyle = `rgba(255,236,170,${(0.35 + 0.6 * tw) * a})`;
+        fx.shadowColor = "rgba(255,220,130,0.9)";
+        fx.shadowBlur = 8;
+        fx.beginPath();
+        fx.moveTo(x, y - s);
+        fx.quadraticCurveTo(x, y, x + s, y);
+        fx.quadraticCurveTo(x, y, x, y + s);
+        fx.quadraticCurveTo(x, y, x - s, y);
+        fx.quadraticCurveTo(x, y, x, y - s);
+        fx.fill();
+        fx.shadowBlur = 0;
+      }
+    };
+
     const frame = (now: number) => {
       if (cancelled) return;
 
@@ -614,6 +809,12 @@ export function SplashScreen() {
       drawRings(t);
       drawIntegral(t, sm(0.5, 1.0, t));
       drawPhysics(t, sm(1.2, 1.8, t));
+
+      fx.clearRect(0, 0, W, H);
+      drawGarland(t, sm(0.3, 1, t));
+      drawOrnaments(t, sm(0.6, 1.3, t));
+      drawSparkles(t, sm(1.2, 2, t));
+      drawSnow(t, sm(0, 1, t));
 
       const k = sm(0.35, 1.3, t);
       const breathe = reduceMotionRef.current
@@ -703,6 +904,10 @@ export function SplashScreen() {
       }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
+      <canvas
+        ref={fxCanvasRef}
+        className="absolute inset-0 w-full h-full z-[2] pointer-events-none block"
+      />
 
       {/* Logo central dans son disque */}
       <div
@@ -718,7 +923,7 @@ export function SplashScreen() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/logo-has.jpg"
+            src="/images/logo-has-disc.jpg"
             alt="Halil Académie Scientifique"
             className="absolute inset-0 w-full h-full max-w-none scale-[1.05] block object-cover"
           />
@@ -732,11 +937,29 @@ export function SplashScreen() {
             }}
           />
         </div>
+
+        <svg
+          className="has-splash-hat pointer-events-none absolute left-[65.4%] -top-[12.1%] w-[40%] h-[33%] origin-[50%_81%]"
+          viewBox="0 0 120 100"
+          aria-hidden="true"
+        >
+          <path
+            d="M16 74 C 20 36, 52 12, 88 24 C 98 28, 104 36, 106 46 C 110 56, 112 66, 108 74 Z"
+            fill="#d7263d"
+          />
+          <path
+            d="M16 74 C 20 46, 40 26, 62 20 C 46 34, 38 52, 38 74 Z"
+            fill="#a81a2d"
+            opacity="0.55"
+          />
+          <rect x="6" y="68" width="108" height="22" rx="11" fill="#ffffff" />
+          <circle cx="104" cy="40" r="11" fill="#ffffff" />
+        </svg>
       </div>
 
       {/* HUD inférieur : binaire HAS, barre de progression et état « Prêt » */}
       <div
-        className="absolute z-[2] left-1/2 -translate-x-1/2 w-[min(380px,calc(100%-3rem))] md:w-[min(420px,calc(100%-4rem))] flex flex-col items-center gap-2.5"
+        className="absolute z-[3] left-1/2 -translate-x-1/2 w-[min(380px,calc(100%-3rem))] md:w-[min(420px,calc(100%-4rem))] flex flex-col items-center gap-2.5"
         style={{
           bottom: "max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem))",
         }}

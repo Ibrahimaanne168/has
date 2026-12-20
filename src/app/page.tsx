@@ -138,9 +138,9 @@ export default function HomePage() {
                 <div className="relative w-[255px] xl:w-[290px] h-[255px] xl:h-[290px] rounded-full overflow-hidden bg-white ring-1 ring-white/25 shadow-[0_24px_60px_rgba(5,13,31,0.48)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/logo-has.jpg"
+                    src="/images/logo-has.jpg?v=3"
                     alt="Halil Académie Scientifique"
-                    className="w-full h-full object-cover scale-[1.03]"
+                    className="w-full h-full object-contain"
                   />
                 </div>
               </div>
