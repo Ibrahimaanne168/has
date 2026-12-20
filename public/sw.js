@@ -1,5 +1,5 @@
-// HAS University - Service Worker for Push Notifications v3.0.0
-// Logo festif (PNG 192px) + mise à jour PWA + stockage des notifs manquées
+// HAS University - Service Worker for Push Notifications v4.0.0
+// Logo transparent (PNG 192px) + mise à jour PWA + stockage des notifs manquées
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
@@ -13,8 +13,8 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-const ICON = "/images/logo-has.jpg?v=3";
-const BADGE = "/android-chrome-192x192.png?v=3";
+const ICON = "/images/logo-has.png?v=4";
+const BADGE = "/android-chrome-192x192.png?v=4";
 const PENDING_STORE = "has_pending_notifs_sw";
 
 // ── Utilitaire IDB minimaliste ─────────────────────────────────────────────

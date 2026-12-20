@@ -133,14 +133,14 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Visuel logo dans le disque blanc sur PC */}
+              {/* Visuel logo transparent sur PC */}
               <div className="hidden lg:flex items-center justify-center">
-                <div className="relative w-[255px] xl:w-[290px] h-[255px] xl:h-[290px] rounded-full overflow-hidden bg-white ring-1 ring-white/25 shadow-[0_24px_60px_rgba(5,13,31,0.48)]">
+                <div className="relative w-[290px] xl:w-[330px] h-[290px] xl:h-[330px] flex items-center justify-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/logo-has.jpg?v=3"
+                    src="/images/logo-has.png?v=4"
                     alt="Halil Académie Scientifique"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain drop-shadow-[0_20px_50px_rgba(5,13,31,0.55)]"
                   />
                 </div>
               </div>

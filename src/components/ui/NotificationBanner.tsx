@@ -76,10 +76,10 @@ export function NotificationBanner() {
           <div className="bg-[#0f2744] text-white rounded-2xl shadow-2xl px-5 py-4 flex items-start gap-4 border border-white/10">
             {/* Icône officielle nette HAS */}
             <div className="mt-0.5 shrink-0">
-              <div className="w-11 h-11 rounded-xl overflow-hidden bg-white shadow-md ring-1 ring-white/20 flex items-center justify-center p-0.5">
+              <div className="w-11 h-11 flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/logo-has.jpg?v=3"
+                  src="/images/logo-has.png?v=4"
                   alt="Logo HAS"
                   className="w-full h-full object-contain"
                 />
@@ -148,10 +148,10 @@ export function NotificationBanner() {
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 bg-[#0f2744] dark:bg-[#151D27] text-white border-b border-transparent dark:border-[#263241]">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg overflow-hidden bg-white shadow-xs flex items-center justify-center p-0.5 shrink-0">
+                <div className="w-7 h-7 flex items-center justify-center shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/logo-has.jpg?v=3"
+                    src="/images/logo-has.png?v=4"
                     alt="Logo HAS"
                     className="w-full h-full object-contain"
                   />

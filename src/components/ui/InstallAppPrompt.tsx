@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Download, X, Share2, PlusSquare, CheckCircle, Smartphone, Monitor, Laptop, RefreshCw } from "lucide-react";
 
-const PWA_LOGO_VERSION = "2026-12-noel-v3";
+const PWA_LOGO_VERSION = "2026-12-noel-v4";
 const PWA_UPDATED_KEY = "has_pwa_updated_version";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -151,11 +151,11 @@ export function InstallAppPrompt() {
 
       // 2. Recharger les nouveaux manifests et icônes PWA sans cache
       const urlsToRefresh = [
-        "/site.webmanifest?v=3",
-        "/android-chrome-192x192.png?v=3",
-        "/android-chrome-512x512.png?v=3",
-        "/apple-touch-icon.png?v=3",
-        "/images/logo-has.jpg?v=3",
+        "/site.webmanifest?v=4",
+        "/android-chrome-192x192.png?v=4",
+        "/android-chrome-512x512.png?v=4",
+        "/apple-touch-icon.png?v=4",
+        "/images/logo-has.png?v=4",
       ];
       await Promise.all(
         urlsToRefresh.map((u) => fetch(u, { cache: "reload" }).catch(() => null))
@@ -189,10 +189,10 @@ export function InstallAppPrompt() {
       <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 max-w-sm w-auto animate-in fade-in slide-in-from-bottom-5 duration-500">
         <div className="relative bg-white/95 dark:bg-[#111821]/95 backdrop-blur-xl border border-slate-200/90 dark:border-[#263241] rounded-2xl p-4 shadow-[0_12px_36px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.5)] flex items-center justify-between gap-3.5">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0 shadow-xs border border-slate-200 dark:border-[#263241] bg-white">
+            <div className="relative w-11 h-11 shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/apple-touch-icon.png?v=3"
+                src="/images/logo-has.png?v=4"
                 alt="HAS"
                 className="w-full h-full object-contain"
               />
@@ -255,10 +255,10 @@ export function InstallAppPrompt() {
         <div className="relative bg-white/95 dark:bg-[#111821]/95 backdrop-blur-xl border border-slate-200/90 dark:border-[#263241] rounded-2xl p-4 shadow-[0_12px_36px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.5)] flex items-center justify-between gap-3.5 transition-all hover:border-[#0f2744]/30 dark:hover:border-[#e0521c]/40">
           {/* Logo et infos */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0 shadow-xs border border-slate-200 dark:border-[#263241] bg-white">
+            <div className="relative w-11 h-11 shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/apple-touch-icon.png?v=3"
+                src="/images/logo-has.png?v=4"
                 alt="HAS"
                 className="w-full h-full object-contain"
               />
@@ -388,9 +388,9 @@ export function InstallAppPrompt() {
           <div className="bg-white dark:bg-[#111821] border border-[#e6ebf2] dark:border-[#263241] rounded-t-[24px] sm:rounded-[20px] max-w-md w-full p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-[12px] overflow-hidden border border-[#e6ebf2] dark:border-[#263241] bg-white p-0.5">
+                <div className="w-10 h-10 overflow-hidden shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/apple-touch-icon.png?v=3" alt="HAS" className="w-full h-full object-contain" />
+                  <img src="/images/logo-has.png?v=4" alt="HAS" className="w-full h-full object-contain" />
                 </div>
                 <div>
                   <h3 className="font-serif text-base font-bold text-[#0e2643] dark:text-[#F5F7FA]">

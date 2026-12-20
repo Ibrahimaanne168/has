@@ -53,10 +53,10 @@ export function Navbar() {
               className="flex items-center gap-2.5 min-w-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6093cb] rounded-lg"
               onClick={close}
             >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 lg:w-9.5 lg:h-9.5 rounded-full overflow-hidden shrink-0 bg-white ring-1 ring-[#e6ebf2] dark:ring-[#263241]">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/logo-has.jpg?v=3"
+                  src="/images/logo-has.png?v=4"
                   alt="Logo HAS"
                   className="w-full h-full object-contain"
                 />

@@ -53,10 +53,10 @@ export function AuthShell({
             href="/"
             className="inline-flex items-center gap-2.5 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff] rounded-lg"
           >
-            <div className="w-10 h-10 rounded-full overflow-hidden bg-white ring-1 ring-white/25 shrink-0">
+            <div className="w-11 h-11 shrink-0 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-has.jpg?v=3"
+                src="/images/logo-has.png?v=4"
                 alt="Logo HAS"
                 className="w-full h-full object-contain"
               />
@@ -140,10 +140,10 @@ export function AuthShell({
             href="/"
             className="flex items-center gap-2.5 min-w-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fc2ff] rounded-lg"
           >
-            <div className="w-9 h-9 rounded-full overflow-hidden bg-white ring-1 ring-white/25 shrink-0">
+            <div className="w-10 h-10 shrink-0 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-has.jpg?v=3"
+                src="/images/logo-has.png?v=4"
                 alt="Logo HAS"
                 className="w-full h-full object-contain"
               />

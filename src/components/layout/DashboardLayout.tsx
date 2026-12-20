@@ -38,7 +38,6 @@ import { UserRole } from "@/lib/types";
 import { getPaymentWarningState } from "@/lib/paymentValidation";
 import {
   NoelDecorations,
-  NoelLogoHat,
   useNoelSeason,
 } from "@/components/ui/NoelDecorations";
 
@@ -536,7 +535,7 @@ export function DashboardLayout({
     );
   };
 
-  const sidebarLogoSrc = "/images/logo-has-disc.jpg";
+  const sidebarLogoSrc = "/images/logo-has.png?v=4";
 
   return (
     <div className="min-h-screen bg-[#f5f7fa] dark:bg-[#0B0F14] text-[#0d1b2f] dark:text-[#F5F7FA] flex flex-col transition-colors duration-200">
@@ -557,16 +556,13 @@ export function DashboardLayout({
               </button>
 
               <Link href="/" className="flex items-center gap-2.5 min-w-0">
-                <div className="noel-logo-wrap">
-                  <div className="w-9 h-9 rounded-full overflow-hidden bg-white shadow-2xs ring-1 ring-[#e6ebf2] dark:ring-[#263241] flex items-center justify-center shrink-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={sidebarLogoSrc}
-                      alt="Logo HAS"
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                  <NoelLogoHat />
+                <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={sidebarLogoSrc}
+                    alt="Logo HAS"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div className="min-w-0">
                   <span className="font-serif text-[15px] sm:text-base font-bold text-[#0e2643] dark:text-[#F5F7FA] block leading-tight">
@@ -611,16 +607,13 @@ export function DashboardLayout({
         <aside className="hidden lg:flex lg:flex-col w-[240px] shrink-0 bg-white dark:bg-[#111821] border-r border-[#e6ebf2] dark:border-[#263241] sticky top-0 z-20 h-screen transition-colors">
           <div className="px-4 py-3.5 border-b border-[#e6ebf2] dark:border-[#263241] shrink-0">
             <Link href="/" className="flex items-center gap-2.5 min-w-0">
-              <div className="noel-logo-wrap">
-                <div className="w-9 h-9 rounded-full overflow-hidden bg-white shadow-2xs ring-1 ring-[#e6ebf2] dark:ring-[#263241] flex items-center justify-center shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={sidebarLogoSrc}
-                    alt="Logo HAS"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <NoelLogoHat />
+              <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={sidebarLogoSrc}
+                  alt="Logo HAS"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div className="min-w-0">
                 <span className="font-serif text-[18px] font-bold text-[#0e2643] dark:text-[#F5F7FA] block leading-none tracking-tight">

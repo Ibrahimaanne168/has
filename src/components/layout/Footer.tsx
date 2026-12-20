@@ -13,10 +13,10 @@ export function Footer() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#e6ebf2]/75">
           {/* Logo + Nom */}
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full overflow-hidden bg-white shrink-0 ring-1 ring-white/20">
+            <div className="w-9 h-9 shrink-0 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-has.jpg?v=3"
+                src="/images/logo-has.png?v=4"
                 alt="Logo HAS"
                 className="w-full h-full object-contain"
               />
