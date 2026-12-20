@@ -32,9 +32,12 @@ export function InstallAppPrompt() {
         .catch(() => {});
     }
 
-    // 1. Vérification si l'application est déjà exécutée en mode PWA standalone
+    // 1. Vérification si l'application est déjà exécutée en mode PWA installée (mobile & desktop)
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: minimal-ui)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      document.referrer.startsWith("android-app://") ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
 
     if (isStandalone) {
@@ -151,15 +154,23 @@ export function InstallAppPrompt() {
 
       // 2. Recharger les nouveaux manifests et icônes PWA sans cache
       const urlsToRefresh = [
+        "/site.webmanifest",
         "/site.webmanifest?v=4",
         "/android-chrome-192x192.png?v=4",
         "/android-chrome-512x512.png?v=4",
         "/apple-touch-icon.png?v=4",
+        "/favicon.ico?v=4",
         "/images/logo-has.png?v=4",
       ];
       await Promise.all(
         urlsToRefresh.map((u) => fetch(u, { cache: "reload" }).catch(() => null))
       );
+
+      // Rafraîchir les balises manifest / icônes dans le document courant
+      const manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+      if (manifestLink) {
+        manifestLink.href = "/site.webmanifest?v=4";
+      }
 
       // 3. Forcer l'activation du nouveau Service Worker
       if ("serviceWorker" in navigator) {
@@ -187,24 +198,38 @@ export function InstallAppPrompt() {
     if (!updateVisible) return null;
     return (
       <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 max-w-sm w-auto animate-in fade-in slide-in-from-bottom-5 duration-500">
-        <div className="relative bg-white/95 dark:bg-[#111821]/95 backdrop-blur-xl border border-slate-200/90 dark:border-[#263241] rounded-2xl p-4 shadow-[0_12px_36px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.5)] flex items-center justify-between gap-3.5">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="relative w-11 h-11 shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/logo-has.png?v=4"
-                alt="HAS"
-                className="w-full h-full object-contain"
-              />
+        <div className="relative bg-white/95 dark:bg-[#111821]/95 backdrop-blur-xl border border-slate-200/90 dark:border-[#263241] rounded-2xl p-4 shadow-[0_12px_36px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.5)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative w-11 h-11 shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/logo-has.png?v=4"
+                  alt="HAS"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA] truncate">
+                  Mise à jour disponible
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0] truncate">
+                  Appliquer le nouveau logo HAS
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA] truncate">
-                Mise à jour disponible
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-[#AAB4C0] truncate">
-                Appliquer le nouveau logo HAS
-              </p>
-            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.setItem(PWA_UPDATED_KEY, PWA_LOGO_VERSION);
+                setUpdateVisible(false);
+              }}
+              aria-label="Fermer"
+              className="sm:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151D27] transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -212,7 +237,7 @@ export function InstallAppPrompt() {
               type="button"
               disabled={updatingApp}
               onClick={handleUpdateApp}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-[#0f2744] to-[#1e3a8a] dark:from-[#e0521c] dark:to-[#f97316] text-white text-xs font-bold shadow-sm hover:opacity-95 active:scale-95 transition-all cursor-pointer disabled:opacity-70"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#0f2744] to-[#1e3a8a] dark:from-[#e0521c] dark:to-[#f97316] text-white text-xs font-bold shadow-sm hover:opacity-95 active:scale-95 transition-all cursor-pointer disabled:opacity-70"
             >
               {updateDone ? (
                 <>
@@ -234,7 +259,7 @@ export function InstallAppPrompt() {
                 setUpdateVisible(false);
               }}
               aria-label="Fermer"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151D27] transition-colors cursor-pointer"
+              className="hidden sm:flex p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#F5F7FA] hover:bg-slate-100 dark:hover:bg-[#151D27] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
