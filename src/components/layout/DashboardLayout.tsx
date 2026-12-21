@@ -215,6 +215,7 @@ export function DashboardLayout({
   const professeurNav: NavItem[] = [
     { label: "Tableau de bord", href: "/professeur", icon: <LayoutDashboard className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Liste des Étudiants", href: "/professeur/etudiants", icon: <GraduationCap className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Corps Professoral", href: "/professeur/professeurs", icon: <Users className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Gestion des Cours", href: "/professeur/cours", icon: <FolderPlus className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Emplois du temps", href: "/professeur/edt", icon: <Calendar className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Messagerie Étudiants", href: "/professeur/messages", icon: <MessageSquare className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
@@ -227,6 +228,7 @@ export function DashboardLayout({
     { label: "Marketplace PDF", href: "/admin/marketplace", icon: <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.8} />, badge: "Vente" },
     { label: "Validation Inscriptions", href: "/admin/inscriptions", icon: <UserCheck className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Liste des Étudiants", href: "/admin/etudiants", icon: <GraduationCap className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
+    { label: "Professeurs", href: "/admin/professeurs", icon: <Users className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Gestion des Comptes", href: "/admin/comptes", icon: <Users className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Cours et Chapitres", href: "/admin/cours", icon: <BookOpen className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
     { label: "Emplois du Temps", href: "/admin/edt", icon: <Calendar className="w-[18px] h-[18px]" strokeWidth={1.8} /> },
